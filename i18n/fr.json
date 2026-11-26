@@ -50,7 +50,6 @@
   "main.app.utils.migrateMacAppStore.dialog.message": "Importer une configuration existante",
   "main.autoUpdater.download.dialog.button.download": "Télécharger",
   "main.autoUpdater.download.dialog.button.remindMeLater": "Me le rappeler plus tard",
-  "main.autoUpdater.download.dialog.detail": "Une nouvelle version de l'application de bureau {nom de l'application} est disponible pour que vous puissiez la télécharger et l'installer maintenant.",
   "main.autoUpdater.download.dialog.message": "Nouvelle version de bureau disponible",
   "main.autoUpdater.noUpdate.detail": "Vous utilisez la dernière version de l'application de bureau {appName} (version {version}). Vous serez averti lorsqu'une nouvelle version sera disponible pour l'installation.",
   "main.autoUpdater.noUpdate.message": "Vous êtes à jour",
