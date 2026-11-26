@@ -20,10 +20,18 @@ import SessionAttributesSetting from './components/SessionAttributesSetting';
 import SpellCheckerSetting from './components/SpellCheckerSetting';
 import UpdatesSetting from './components/UpdatesSetting';
 
+import {languageInfo} from '../../../../i18n/languages';
+
 const getLanguages = async (func: () => Promise<string[]>) => {
     return (await func()).filter((language) => localeTranslations[language]).
         map((language) => ({label: localeTranslations[language], value: language})).
         sort((a, b) => a.label.localeCompare(b.label));
+};
+
+const getAppLanguages = async () => {
+    return (await window.desktop.getAvailableLanguages()).filter((language) => languageInfo[language]).
+        sort((a, b) => languageInfo[a].order - languageInfo[b].order).
+        map((language) => ({label: languageInfo[language].name, value: language}));
 };
 
 const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl: IntlShape) => {
@@ -350,7 +358,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                                 defaultMessage='Use system default'
                             />
                         ),
-                        options: await getLanguages(window.desktop.getAvailableLanguages),
+                        options: await getAppLanguages(),
                     },
                 },
                 {

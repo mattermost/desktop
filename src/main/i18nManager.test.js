@@ -3,6 +3,9 @@
 
 import i18nManager, {I18nManager, localizeMessage} from 'main/i18nManager';
 
+import {languages} from '../../i18n/i18n';
+import {resolveLanguage} from '../../i18n/languages';
+
 jest.mock('electron', () => ({
     ipcMain: {
         handle: jest.fn(),
@@ -28,6 +31,48 @@ describe('main/i18nManager', () => {
         expect(i18n.currentLanguage.value).toBe('fr');
         expect(i18n.setLocale('zz')).toBe(false);
         expect(i18n.currentLanguage.value).toBe('fr');
+    });
+
+    it('should resolve system locales to a supported language', () => {
+        const i18n = new I18nManager();
+
+        expect(i18n.setLocale('pt-PT')).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('pt');
+        expect(i18n.setLocale('ar')).toBe(false);
+        expect(i18n.currentLanguage.value).toBe('pt');
+    });
+});
+
+describe('i18n/languages', () => {
+    it('should offer exactly the monorepo locales', () => {
+        expect(Object.keys(languages).sort()).toEqual([
+            'bg', 'cs', 'da', 'de', 'en', 'en-AU', 'es', 'fa', 'fi', 'fr', 'hr', 'hu', 'it', 'ja', 'ko',
+            'lt', 'nb-NO', 'nl', 'pl', 'pt', 'pt-BR', 'ro', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW',
+        ]);
+    });
+
+    it.each([
+        ['de', 'de'],
+        ['de-DE', 'de'],
+        ['en-US', 'en'],
+        ['en-GB', 'en'],
+        ['en_AU', 'en-AU'],
+        ['es-419', 'es'],
+        ['nb', 'nb-NO'],
+        ['nb-NO', 'nb-NO'],
+        ['no', 'nb-NO'],
+        ['pt-BR', 'pt-BR'],
+        ['pt-PT', 'pt'],
+        ['zh-CN', 'zh-CN'],
+        ['zh-TW', 'zh-TW'],
+        ['zh-Hant-HK', 'zh-TW'],
+        ['zh-SG', 'zh-CN'],
+    ])('should resolve %s to %s', (locale, language) => {
+        expect(resolveLanguage(locale)).toBe(language);
+    });
+
+    it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
+        expect(resolveLanguage(locale)).toBeUndefined();
     });
 });
 

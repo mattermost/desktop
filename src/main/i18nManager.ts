@@ -8,6 +8,7 @@ import {Logger} from 'common/log';
 
 import type {Language} from '../../i18n/i18n';
 import {languages} from '../../i18n/i18n';
+import {resolveLanguage} from '../../i18n/languages';
 
 export function localizeMessage(s: string, defaultString = '', values: any = {}) {
     let str = i18nManager.currentLanguage.url[s] || defaultString;
@@ -32,9 +33,10 @@ export class I18nManager {
     setLocale = (locale: string) => {
         log.debug('setLocale', {locale});
 
-        if (this.isLanguageAvailable(locale)) {
-            this.currentLanguage = this.getLanguages()[locale];
-            log.info('Set new language', {locale});
+        const language = resolveLanguage(locale);
+        if (language && this.isLanguageAvailable(language)) {
+            this.currentLanguage = this.getLanguages()[language];
+            log.info('Set new language', {locale, language});
             return true;
         }
 
