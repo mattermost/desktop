@@ -1,0 +1,74 @@
+{
+  "tab": {
+    "target": "välilehti"
+  },
+  "view": {
+    "target": "näkymä",
+    "note": "'View limit reached' is rendered 'Katseluraja saavutettu'; use 'näkymä' for an open server page."
+  },
+  "main window": {
+    "target": "pääikkuna"
+  },
+  "popout window": {
+    "target": "ponnahdusikkuna",
+    "note": "Existing rendering ('Ponnahdusvalikko' for the menu)."
+  },
+  "system tray": {
+    "target": "ilmaisinalue",
+    "note": "Windows term; existing rendering."
+  },
+  "notification area": {
+    "target": "ilmaisinalue",
+    "note": "Same as system tray; one string uses 'ilmoitusalue', avoid."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name. Existing strings use 'telakka'; keep the platform name 'Dock'."
+  },
+  "taskbar": {
+    "target": "tehtäväpalkki"
+  },
+  "badge": {
+    "target": "merkki",
+    "note": "Existing: 'punaisella merkillä'."
+  },
+  "flash": {
+    "target": "vilkkua",
+    "note": "Existing: 'Vilkuta tehtäväpalkin kuvaketta'."
+  },
+  "check for updates": {
+    "target": "tarkista päivitykset"
+  },
+  "downloads": {
+    "target": "lataukset"
+  },
+  "developer tools": {
+    "target": "kehittäjätyökalut",
+    "note": "Majority rendering; one string uses 'Kehitystyökalut'."
+  },
+  "spell checker": {
+    "target": "oikoluku",
+    "note": "Existing rendering; 'Check spelling' = 'Tarkista oikeinkirjoitus'."
+  },
+  "certificate": {
+    "target": "varmenne",
+    "note": "Existing rendering, as in Finnish Windows ('Varmennevirhe')."
+  },
+  "authentication secret": {
+    "target": "todennussalaisuus"
+  },
+  "title bar": {
+    "target": "otsikkopalkki",
+    "note": "Existing strings mix 'otsikkorivi' and 'otsikkopalkki'; prefer 'otsikkopalkki'."
+  },
+  "zoom": {
+    "target": "zoomaus",
+    "note": "'Zoom In' = 'Lähennä', 'Zoom Out' = 'Loitonna'."
+  },
+  "full screen": {
+    "target": "koko näyttö"
+  },
+  "clear data": {
+    "target": "tyhjennä tiedot"
+  }
+}

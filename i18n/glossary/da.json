@@ -1,0 +1,73 @@
+{
+  "tab": {
+    "target": "fane"
+  },
+  "view": {
+    "target": "visning",
+    "note": "'View limit reached' = 'Visningsgrænsen er nået'."
+  },
+  "main window": {
+    "target": "hovedvindue"
+  },
+  "popout window": {
+    "target": "popout-vindue",
+    "note": "Existing strings keep 'Popout' ('Popout-menu')."
+  },
+  "system tray": {
+    "target": "systembakke",
+    "note": "Existing rendering ('i systembakken'); 'Minimize to Tray' = 'Minimer til bakke'."
+  },
+  "notification area": {
+    "target": "meddelelsesområde",
+    "note": "Existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name; 'Dock-ikonet'."
+  },
+  "taskbar": {
+    "target": "proceslinje",
+    "note": "Windows term; 'proceslinje-ikonet'."
+  },
+  "badge": {
+    "target": "mærke",
+    "note": "Existing: 'et rødt mærke'."
+  },
+  "flash": {
+    "target": "blinke"
+  },
+  "check for updates": {
+    "target": "søg efter opdateringer"
+  },
+  "downloads": {
+    "target": "Downloads",
+    "note": "Existing rendering, as in Danish Windows and browsers."
+  },
+  "developer tools": {
+    "target": "udviklerværktøjer",
+    "note": "Majority rendering; avoid 'Udvikler Værktøjer' and 'Udviklingsværktøjer'."
+  },
+  "spell checker": {
+    "target": "stavekontrol"
+  },
+  "certificate": {
+    "target": "certifikat"
+  },
+  "authentication secret": {
+    "target": "godkendelseshemmelighed"
+  },
+  "title bar": {
+    "target": "titellinje"
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "'Zoom In' = 'Zoom ind', 'Zoom Out' = 'Zoom ud'."
+  },
+  "full screen": {
+    "target": "fuld skærm"
+  },
+  "clear data": {
+    "target": "slet data",
+    "note": "Existing strings mix 'Ryd' and 'Slet'; prefer 'Slet data'."
+  }
+}

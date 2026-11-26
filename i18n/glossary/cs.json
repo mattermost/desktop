@@ -1,0 +1,77 @@
+{
+  "tab": {
+    "target": "panel",
+    "note": "Existing rendering: 'Otevřít v novém panelu', 'aktuální panel'. Masculine."
+  },
+  "view": {
+    "target": "zobrazení",
+    "note": "'View limit reached' is rendered 'Limit počtu pohledů dosažen'; use 'zobrazení' for an open server page."
+  },
+  "main window": {
+    "target": "hlavní okno"
+  },
+  "popout window": {
+    "target": "vyskakovací okno",
+    "note": "Existing rendering ('vyskakovací okno widgetu hovoru')."
+  },
+  "system tray": {
+    "target": "systémová lišta",
+    "note": "Existing rendering ('v systémové liště')."
+  },
+  "notification area": {
+    "target": "oznamovací oblast",
+    "note": "Windows term; existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name, inflected: 'v Docku', 'na Docku'."
+  },
+  "taskbar": {
+    "target": "hlavní panel",
+    "note": "Windows term; existing rendering ('ikona na hlavním panelu')."
+  },
+  "badge": {
+    "target": "odznak",
+    "note": "Existing strings say 'červenou ikonou' (red icon), which loses the meaning; use 'odznak'."
+  },
+  "flash": {
+    "target": "blikat",
+    "note": "Existing: 'ikona ... se rozbliká'."
+  },
+  "check for updates": {
+    "target": "zkontrolovat aktualizace"
+  },
+  "downloads": {
+    "target": "stažené soubory",
+    "note": "Existing menu title is 'Stažení'; for the list of downloaded files prefer 'Stažené soubory'."
+  },
+  "developer tools": {
+    "target": "nástroje pro vývojáře",
+    "note": "Majority rendering; one string uses 'Vývojářské nástroje'."
+  },
+  "spell checker": {
+    "target": "kontrola pravopisu"
+  },
+  "certificate": {
+    "target": "certifikát"
+  },
+  "authentication secret": {
+    "target": "autentizační klíč",
+    "note": "Majority rendering; one string uses 'autentizační tajemství'."
+  },
+  "title bar": {
+    "target": "záhlaví okna",
+    "note": "Not yet translated in this catalog."
+  },
+  "zoom": {
+    "target": "přiblížení",
+    "note": "'Zoom In' = 'Přiblížit', 'Zoom Out' = 'Oddálit'."
+  },
+  "full screen": {
+    "target": "celá obrazovka",
+    "note": "'režim celé obrazovky' for full screen mode."
+  },
+  "clear data": {
+    "target": "vymazat data"
+  }
+}
