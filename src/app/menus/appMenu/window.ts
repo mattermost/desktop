@@ -15,7 +15,7 @@ export default function createWindowMenu(): MenuItemConstructorOptions {
     const windowSubMenu: MenuItemConstructorOptions[] = [];
     windowSubMenu.push({
         role: 'minimize',
-        label: localizeMessage('main.menus.app.window.minimize', 'Minimize'),
+        label: localizeMessage({id: 'main.menus.app.window.minimize', defaultMessage: 'Minimize'}),
 
         // empty string removes shortcut on Windows; null will default by OS
         accelerator: process.platform === 'win32' ? '' : undefined,
@@ -23,12 +23,12 @@ export default function createWindowMenu(): MenuItemConstructorOptions {
     if (process.platform === 'darwin') {
         windowSubMenu.push({
             role: 'zoom',
-            label: localizeMessage('main.menus.app.window.zoom', 'Zoom'),
+            label: localizeMessage({id: 'main.menus.app.window.zoom', defaultMessage: 'Zoom'}),
         }, {type: 'separator'});
     }
     if (ServerManager.hasServers()) {
         windowSubMenu.push({
-            label: localizeMessage('main.menus.app.window.showServers', 'Show Servers'),
+            label: localizeMessage({id: 'main.menus.app.window.showServers', defaultMessage: 'Show Servers'}),
             accelerator: `${process.platform === 'darwin' ? 'Cmd+Ctrl' : 'Ctrl+Shift'}+S`,
             click() {
                 ipcMain.emit(OPEN_SERVERS_DROPDOWN);
@@ -62,13 +62,13 @@ export default function createWindowMenu(): MenuItemConstructorOptions {
     windowSubMenu.push({type: 'separator'});
     if (currentServerId) {
         windowSubMenu.push({
-            label: localizeMessage('main.menus.app.window.selectNextTab', 'Select Next Tab'),
+            label: localizeMessage({id: 'main.menus.app.window.selectNextTab', defaultMessage: 'Select Next Tab'}),
             accelerator: 'Ctrl+Tab',
             click() {
                 TabManager.switchToNextTab();
             },
         }, {
-            label: localizeMessage('main.menus.app.window.selectPreviousTab', 'Select Previous Tab'),
+            label: localizeMessage({id: 'main.menus.app.window.selectPreviousTab', defaultMessage: 'Select Previous Tab'}),
             accelerator: 'Ctrl+Shift+Tab',
             click() {
                 TabManager.switchToPreviousTab();
@@ -78,12 +78,12 @@ export default function createWindowMenu(): MenuItemConstructorOptions {
     if (process.platform === 'darwin') {
         windowSubMenu.push({type: 'separator'}, {
             role: 'front',
-            label: localizeMessage('main.menus.app.window.bringAllToFront', 'Bring All to Front'),
+            label: localizeMessage({id: 'main.menus.app.window.bringAllToFront', defaultMessage: 'Bring All to Front'}),
         });
     }
     return {
         id: 'window',
-        label: localizeMessage('main.menus.app.window', '&Window'),
+        label: localizeMessage({id: 'main.menus.app.window', defaultMessage: '&Window'}),
         role: process.platform === 'darwin' ? 'windowMenu' : undefined,
         submenu: windowSubMenu,
     };

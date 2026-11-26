@@ -5,15 +5,16 @@ import {ipcMain} from 'electron';
 
 import {GET_AVAILABLE_LANGUAGES, GET_LANGUAGE_INFORMATION} from 'common/communication';
 import {Logger} from 'common/log';
+import type {MessageDescriptor} from 'common/utils/messages';
 
 import type {Language} from '../../i18n/i18n';
 import {languages} from '../../i18n/i18n';
 import {resolveLanguage} from '../../i18n/languages';
 
-export function localizeMessage(s: string, defaultString = '', values: any = {}) {
-    let str = i18nManager.currentLanguage.url[s] || defaultString;
+export function localizeMessage({id, defaultMessage}: MessageDescriptor, values: Record<string, unknown> = {}) {
+    let str = i18nManager.currentLanguage.url[id] || defaultMessage;
     for (const key of Object.keys(values)) {
-        str = str.replace(new RegExp(`{${key}}`, 'g'), values[key]);
+        str = str.replace(new RegExp(`{${key}}`, 'g'), String(values[key]));
     }
     return str;
 }

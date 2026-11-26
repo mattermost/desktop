@@ -482,7 +482,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
     private handleSelectDownload = (event: IpcMainInvokeEvent, startFrom: string) => {
         return this.selectDefaultDownloadDirectory(
             startFrom,
-            localizeMessage('main.downloadsManager.specifyDownloadsFolder', 'Specify the folder where files will download'),
+            localizeMessage({id: 'main.downloadsManager.specifyDownloadsFolder', defaultMessage: 'Specify the folder where files will download'}),
         );
     };
 
@@ -510,7 +510,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
             } catch (e) {
                 downloadLocation = await this.selectDefaultDownloadDirectory(
                     downloadLocation,
-                    localizeMessage('main.downloadsManager.resetDownloadsFolder', 'Please reset the folder where files will download'),
+                    localizeMessage({id: 'main.downloadsManager.resetDownloadsFolder', defaultMessage: 'Please reset the folder where files will download'}),
                 );
                 Config.set('downloadLocation', downloadLocation);
             }
@@ -782,7 +782,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
         }));
 
         filters.push({
-            name: localizeMessage('main.app.initialize.downloadBox.allFiles', 'All files'),
+            name: localizeMessage({id: 'main.app.initialize.downloadBox.allFiles', defaultMessage: 'All files'}),
             extensions: ['*'],
         });
 

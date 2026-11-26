@@ -14,7 +14,7 @@ const assetsDir = path.resolve(app.getAppPath(), 'assets');
 const appIconURL = path.resolve(assetsDir, 'appicon_48.png');
 
 const defaultOptions = {
-    title: localizeMessage('main.notifications.download.complete.title', 'Download Complete'),
+    title: localizeMessage({id: 'main.notifications.download.complete.title', defaultMessage: 'Download Complete'}),
     silent: false,
     icon: appIconURL,
     urgency: 'normal' as Notification['urgency'],
@@ -31,8 +31,8 @@ export class DownloadNotification extends Notification {
             Reflect.deleteProperty(options, 'icon');
         }
 
-        options.title = process.platform === 'win32' ? serverName : localizeMessage('main.notifications.download.complete.title', 'Download Complete');
-        options.body = process.platform === 'win32' ? localizeMessage('main.notifications.download.complete.body', 'Download Complete \n {fileName}', {fileName}) : fileName;
+        options.title = process.platform === 'win32' ? serverName : localizeMessage({id: 'main.notifications.download.complete.title', defaultMessage: 'Download Complete'});
+        options.body = process.platform === 'win32' ? localizeMessage({id: 'main.notifications.download.complete.body', defaultMessage: 'Download Complete \n {fileName}'}, {fileName}) : fileName;
 
         super(options);
 

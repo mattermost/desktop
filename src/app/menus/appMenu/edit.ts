@@ -8,34 +8,34 @@ import {localizeMessage} from 'main/i18nManager';
 export default function createEditMenu(): MenuItemConstructorOptions {
     return {
         id: 'edit',
-        label: localizeMessage('main.menus.app.edit', '&Edit'),
+        label: localizeMessage({id: 'main.menus.app.edit', defaultMessage: '&Edit'}),
         submenu: [{
             role: 'undo',
-            label: localizeMessage('main.menus.app.edit.undo', 'Undo'),
+            label: localizeMessage({id: 'main.menus.app.edit.undo', defaultMessage: 'Undo'}),
             accelerator: 'CmdOrCtrl+Z',
         }, {
             role: 'redo',
-            label: localizeMessage('main.menus.app.edit.redo', 'Redo'),
+            label: localizeMessage({id: 'main.menus.app.edit.redo', defaultMessage: 'Redo'}),
             accelerator: 'CmdOrCtrl+SHIFT+Z',
         }, {type: 'separator'}, {
             role: 'cut',
-            label: localizeMessage('main.menus.app.edit.cut', 'Cut'),
+            label: localizeMessage({id: 'main.menus.app.edit.cut', defaultMessage: 'Cut'}),
             accelerator: 'CmdOrCtrl+X',
         }, {
             role: 'copy',
-            label: localizeMessage('main.menus.app.edit.copy', 'Copy'),
+            label: localizeMessage({id: 'main.menus.app.edit.copy', defaultMessage: 'Copy'}),
             accelerator: 'CmdOrCtrl+C',
         }, {
             role: 'paste',
-            label: localizeMessage('main.menus.app.edit.paste', 'Paste'),
+            label: localizeMessage({id: 'main.menus.app.edit.paste', defaultMessage: 'Paste'}),
             accelerator: 'CmdOrCtrl+V',
         }, {
             role: 'pasteAndMatchStyle',
-            label: localizeMessage('main.menus.app.edit.pasteAndMatchStyle', 'Paste and Match Style'),
+            label: localizeMessage({id: 'main.menus.app.edit.pasteAndMatchStyle', defaultMessage: 'Paste and Match Style'}),
             accelerator: 'CmdOrCtrl+SHIFT+V',
         }, {
             role: 'selectAll',
-            label: localizeMessage('main.menus.app.edit.selectAll', 'Select All'),
+            label: localizeMessage({id: 'main.menus.app.edit.selectAll', defaultMessage: 'Select All'}),
             accelerator: 'CmdOrCtrl+A',
         }],
     };

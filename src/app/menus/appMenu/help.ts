@@ -20,7 +20,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     const submenu: MenuItemConstructorOptions[] = [];
     if (Config.canUpgrade) {
         submenu.push({
-            label: localizeMessage('main.menus.app.help.checkForUpdates', 'Check for Updates'),
+            label: localizeMessage({id: 'main.menus.app.help.checkForUpdates', defaultMessage: 'Check for Updates'}),
             click() {
                 UpdateManager.checkForUpdates(true);
             },
@@ -34,7 +34,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     const helpLink = currentRemoteInfo?.helpLink ?? Config.helpLink;
     if (isHttpLink(helpLink)) {
         submenu.push({
-            label: localizeMessage('main.menus.app.help.userGuide', 'User guide'),
+            label: localizeMessage({id: 'main.menus.app.help.userGuide', defaultMessage: 'User guide'}),
             click() {
                 openExternalSafely(helpLink);
             },
@@ -45,7 +45,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     const academyLink = Config.academyLink;
     if (isHttpLink(academyLink)) {
         submenu.push({
-            label: localizeMessage('main.menus.app.help.academy', 'Mattermost Academy'),
+            label: localizeMessage({id: 'main.menus.app.help.academy', defaultMessage: 'Mattermost Academy'}),
             click() {
                 openExternalSafely(academyLink);
             },
@@ -57,7 +57,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
 
     submenu.push({
         id: 'Show logs',
-        label: localizeMessage('main.menus.app.help.ShowLogs', 'Show logs'),
+        label: localizeMessage({id: 'main.menus.app.help.ShowLogs', defaultMessage: 'Show logs'}),
         click() {
             shell.showItemInFolder(transports.file.getFile().path);
         },
@@ -65,7 +65,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
 
     submenu.push({
         id: 'diagnostics',
-        label: localizeMessage('main.menus.app.help.RunDiagnostics', 'Run diagnostics'),
+        label: localizeMessage({id: 'main.menus.app.help.RunDiagnostics', defaultMessage: 'Run diagnostics'}),
         click() {
             Diagnostics.run();
         },
@@ -85,7 +85,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     }
     if (isHttpLink(reportProblemLink)) {
         submenu.push({
-            label: localizeMessage('main.menus.app.help.reportProblem', 'Report a problem'),
+            label: localizeMessage({id: 'main.menus.app.help.reportProblem', defaultMessage: 'Report a problem'}),
             click() {
                 openExternalSafely(reportProblemLink!);
             },
@@ -95,12 +95,12 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     }
     submenu.push({type: 'separator'});
 
-    const version = localizeMessage('main.menus.app.help.versionString.desktop', 'Desktop App Version {version}{commit}', {
+    const version = localizeMessage({id: 'main.menus.app.help.versionString.desktop', defaultMessage: 'Desktop App Version {version}{commit}'}, {
         version: app.getVersion(),
         // eslint-disable-next-line no-undef
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
-        commit: __HASH_VERSION__ ? localizeMessage('main.menus.app.help.commitString', ' commit: {hashVersion}', {hashVersion: __HASH_VERSION__}) : '',
+        commit: __HASH_VERSION__ ? localizeMessage({id: 'main.menus.app.help.commitString', defaultMessage: ' commit: {hashVersion}'}, {hashVersion: __HASH_VERSION__}) : '',
     });
     submenu.push({
         label: version,
@@ -117,9 +117,9 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
             enabled: false,
         });
         const version = ServerManager.getRemoteInfo(server.id)?.serverVersion;
-        const versionLabel = localizeMessage('main.menus.app.help.versionString.server', 'Server Version {version}', {
+        const versionLabel = localizeMessage({id: 'main.menus.app.help.versionString.server', defaultMessage: 'Server Version {version}'}, {
             name: server.name,
-            version: version ?? localizeMessage('main.menus.app.help.versionString.server.unavailable', 'Unavailable'),
+            version: version ?? localizeMessage({id: 'main.menus.app.help.versionString.server.unavailable', defaultMessage: 'Unavailable'}),
         });
         submenu.push({
             label: `    ${versionLabel}`,
@@ -134,5 +134,5 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
         });
     });
 
-    return {id: 'help', label: localizeMessage('main.menus.app.help', 'Hel&p'), submenu};
+    return {id: 'help', label: localizeMessage({id: 'main.menus.app.help', defaultMessage: 'Hel&p'}), submenu};
 }

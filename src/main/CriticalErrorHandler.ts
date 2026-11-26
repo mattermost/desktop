@@ -40,9 +40,9 @@ export class CriticalErrorHandler {
         fs.writeFileSync(file, report.replace(new RegExp('\\n', 'g'), os.EOL));
 
         const buttons = [
-            localizeMessage('main.CriticalErrorHandler.uncaughtException.button.showDetails', 'Show Details'),
-            localizeMessage('label.ok', 'OK'),
-            localizeMessage('main.CriticalErrorHandler.uncaughtException.button.reopen', 'Reopen'),
+            localizeMessage({id: 'main.CriticalErrorHandler.uncaughtException.button.showDetails', defaultMessage: 'Show Details'}),
+            localizeMessage({id: 'label.ok', defaultMessage: 'OK'}),
+            localizeMessage({id: 'main.CriticalErrorHandler.uncaughtException.button.reopen', defaultMessage: 'Reopen'}),
         ];
         let indexOfReopen = 2;
         let indexOfShowDetails = 0;
@@ -56,12 +56,11 @@ export class CriticalErrorHandler {
                 type: 'error',
                 title: app.name,
                 message: localizeMessage(
-                    'main.CriticalErrorHandler.uncaughtException.dialog.message',
-                    'The {appName} app quit unexpectedly. Click "{showDetails}" to learn more or "{reopen}" to open the application again.\n\nInternal error: {err}',
+                    {id: 'main.CriticalErrorHandler.uncaughtException.dialog.message', defaultMessage: 'The {appName} app quit unexpectedly. Click "{showDetails}" to learn more or "{reopen}" to open the application again.\n\nInternal error: {err}'},
                     {
                         appName: app.name,
-                        showDetails: localizeMessage('main.CriticalErrorHandler.uncaughtException.button.showDetails', 'Show Details'),
-                        reopen: localizeMessage('main.CriticalErrorHandler.uncaughtException.button.reopen', 'Reopen'),
+                        showDetails: localizeMessage({id: 'main.CriticalErrorHandler.uncaughtException.button.showDetails', defaultMessage: 'Show Details'}),
+                        reopen: localizeMessage({id: 'main.CriticalErrorHandler.uncaughtException.button.reopen', defaultMessage: 'Reopen'}),
                         err: err.message,
                     },
                 ),

@@ -205,10 +205,10 @@ export default class BaseWindow {
         dialog.showMessageBox(this.win, {
             type: 'warning',
             title: app.name,
-            message: localizeMessage('main.CriticalErrorHandler.unresponsive.dialog.message', 'The window is no longer responsive.\nDo you wait until the window becomes responsive again?'),
+            message: localizeMessage({id: 'main.CriticalErrorHandler.unresponsive.dialog.message', defaultMessage: 'The window is no longer responsive.\nDo you wait until the window becomes responsive again?'}),
             buttons: [
-                localizeMessage('label.no', 'No'),
-                localizeMessage('label.yes', 'Yes'),
+                localizeMessage({id: 'label.no', defaultMessage: 'No'}),
+                localizeMessage({id: 'label.yes', defaultMessage: 'Yes'}),
             ],
             defaultId: 0,
         }).then(({response}) => {

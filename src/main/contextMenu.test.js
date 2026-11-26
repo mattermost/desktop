@@ -17,7 +17,7 @@ jest.mock('electron-context-menu', () => {
 });
 
 jest.mock('main/i18nManager', () => ({
-    localizeMessage: (key, defaultString) => defaultString,
+    localizeMessage: ({defaultMessage}) => defaultMessage,
 }));
 
 describe('main/contextMenu', () => {

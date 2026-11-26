@@ -88,30 +88,30 @@ describe('main/i18nManager/localizeMessage', () => {
     };
 
     it('should get a simple translation', () => {
-        expect(localizeMessage('simple_key', 'different_translation')).toBe('simple_translation');
+        expect(localizeMessage({id: 'simple_key', defaultMessage: 'different_translation'})).toBe('simple_translation');
     });
 
     it('should default if does not exist', () => {
-        expect(localizeMessage('unsimple_key', 'different_translation')).toBe('different_translation');
+        expect(localizeMessage({id: 'unsimple_key', defaultMessage: 'different_translation'})).toBe('different_translation');
     });
 
     it('should replace', () => {
-        expect(localizeMessage('simple_replace_key', null, {key: 'replacement'})).toBe('simple_translation replacement');
+        expect(localizeMessage({id: 'simple_replace_key', defaultMessage: ''}, {key: 'replacement'})).toBe('simple_translation replacement');
     });
 
     it('should not replace if key is missing', () => {
-        expect(localizeMessage('simple_replace_key', null, {})).toBe('simple_translation {key}');
+        expect(localizeMessage({id: 'simple_replace_key', defaultMessage: ''}, {})).toBe('simple_translation {key}');
     });
 
     it('should replace twice', () => {
-        expect(localizeMessage('replace_two_key', null, {replace: 'replacement1', replace_again: 'replacement2'})).toBe('replacement1 replacement2');
+        expect(localizeMessage({id: 'replace_two_key', defaultMessage: ''}, {replace: 'replacement1', replace_again: 'replacement2'})).toBe('replacement1 replacement2');
     });
 
     it('should ignore nested braces', () => {
-        expect(localizeMessage('nested_braces', null, {replace: 'replacement'})).toBe('{replacement}');
+        expect(localizeMessage({id: 'nested_braces', defaultMessage: ''}, {replace: 'replacement'})).toBe('{replacement}');
     });
 
     it('should replace multiple of the same', () => {
-        expect(localizeMessage('multiple_same', null, {replace: 'replacement', key: 'key1'})).toBe('replacement replacement key1');
+        expect(localizeMessage({id: 'multiple_same', defaultMessage: ''}, {replace: 'replacement', key: 'key1'})).toBe('replacement replacement key1');
     });
 });

@@ -51,7 +51,7 @@ jest.mock('common/constants', () => ({
 }));
 
 jest.mock('main/i18nManager', () => ({
-    localizeMessage: jest.fn((id, defaultMessage) => defaultMessage),
+    localizeMessage: jest.fn(({defaultMessage}) => defaultMessage),
 }));
 
 jest.mock('main/utils', () => ({
