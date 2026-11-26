@@ -20,8 +20,8 @@ runs:
     - name: ci/run-i18n-check
       shell: ${{ inputs.shell }}
       run: |
-        npm run i18n-extract -- --desktop-dir .
-        git --no-pager diff --exit-code i18n/en.json
+        npm run i18n-extract:check
+        npm run i18n-check
     - name: ci/run-unit-ci
       shell: ${{ inputs.shell }}
       env:

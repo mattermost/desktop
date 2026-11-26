@@ -37,7 +37,20 @@ export type Language = LanguageInfo & {
     url: Record<string, string>;
 };
 
-const catalogs: Record<string, Record<string, string>> = {
+type CatalogEntry = string | {defaultMessage: string; description?: string};
+
+// en.json pairs each message with a description for translators, as
+// {"key": {"defaultMessage", "description"}}; the other catalogs map keys to
+// strings. The app only needs the strings.
+export function toMessages(catalog: Record<string, CatalogEntry>): Record<string, string> {
+    const messages: Record<string, string> = {};
+    for (const [key, entry] of Object.entries(catalog)) {
+        messages[key] = typeof entry === 'string' ? entry : entry.defaultMessage;
+    }
+    return messages;
+}
+
+const catalogs: Record<string, Record<string, CatalogEntry>> = {
     bg,
     cs,
     da,
@@ -70,5 +83,5 @@ const catalogs: Record<string, Record<string, string>> = {
 };
 
 export const languages: Record<string, Language> = Object.fromEntries(
-    Object.values(languageInfo).map((info) => [info.value, {...info, url: catalogs[info.value]}]),
+    Object.values(languageInfo).map((info) => [info.value, {...info, url: toMessages(catalogs[info.value])}]),
 );

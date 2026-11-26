@@ -3,7 +3,8 @@
 
 import i18nManager, {I18nManager, localizeMessage} from 'main/i18nManager';
 
-import {languages} from '../../i18n/i18n';
+import en from '../../i18n/en.json';
+import {languages, toMessages} from '../../i18n/i18n';
 import {resolveLanguage} from '../../i18n/languages';
 
 jest.mock('electron', () => ({
@@ -73,6 +74,18 @@ describe('i18n/languages', () => {
 
     it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
         expect(resolveLanguage(locale)).toBeUndefined();
+    });
+
+    it('should flatten catalog entries to their message', () => {
+        expect(toMessages({
+            flat: 'Flat',
+            described: {defaultMessage: 'Described', description: 'Where it appears'},
+        })).toEqual({flat: 'Flat', described: 'Described'});
+    });
+
+    it('should render English from en.json', () => {
+        const [key, entry] = Object.entries(en)[0];
+        expect(languages.en.url[key]).toBe(typeof entry === 'string' ? entry : entry.defaultMessage);
     });
 });
 

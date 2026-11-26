@@ -201,7 +201,7 @@ function ConfigureServer({
         if (validationResult?.status === URLValidationStatus.PreAuthRequired) {
             message = {
                 type: STATUS.WARNING,
-                value: formatMessage({id: 'renderer.components.configureServer.error.preAuthRequired', defaultMessage: 'This secret requires an authentication secret. You will be prompted to enter it when you connect to the server.'}),
+                value: formatMessage({id: 'renderer.components.configureServer.error.preAuthRequired', defaultMessage: 'This server requires an authentication secret. You will be prompted to enter it when you connect to the server.'}),
             };
         }
 

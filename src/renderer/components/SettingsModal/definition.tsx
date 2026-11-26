@@ -119,7 +119,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         label: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.trayIcon.color'
-                                defaultMessage='Icon color'
+                                defaultMessage='Icon color: '
                             />
                         ),
                         options: [
@@ -256,7 +256,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         subLabel: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.viewLimit.description'
-                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. 0 means no limit.'
+                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Set to blank for no limit.'
                             />
                         ),
                         allowUndefinedValue: true,
