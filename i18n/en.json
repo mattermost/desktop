@@ -772,8 +772,8 @@
     "description": ""
   },
   "renderer.components.errorView.troubleshooting.downgradeApp": {
-    "defaultMessage": "<link>Downgrade your {appName} Desktop App</link> to version v5.10 or earlier.",
-    "description": ""
+    "defaultMessage": "<link>Downgrade your {appName} Desktop App</link> to version {version} or earlier.",
+    "description": "Bullet in the troubleshooting list of the 'Incompatible server version' error screen. {appName} is the application name (normally Mattermost), not translated; {version} is the last compatible Desktop App version number, such as 5.10. <link>…</link> wraps a link to the page for downloading an older version; keep the tags."
   },
   "renderer.components.errorView.troubleshooting.ensureComputerIsConnected": {
     "defaultMessage": "Ensure your computer is connected to your network.",
@@ -804,8 +804,8 @@
     "description": ""
   },
   "renderer.components.newServerModal.error.serverUrlExists": {
-    "defaultMessage": "A server with the same URL already exists.",
-    "description": ""
+    "defaultMessage": "A server named \"{serverName}\" with the same URL already exists.",
+    "description": "Warning under the server URL field in the Add/Edit Server modal when another configured server already uses the entered URL. {serverName} is the display name the user gave that existing server, not translated."
   },
   "renderer.components.newServerModal.error.urlIncorrectFormatting": {
     "defaultMessage": "URL is not formatted correctly.",
@@ -836,12 +836,12 @@
     "description": ""
   },
   "renderer.components.newServerModal.permissions.notifications.mac": {
-    "defaultMessage": "You may also need to enable notifications in macOS for Mattermost. Click <link>here</link> to open the System Preferences.",
-    "description": ""
+    "defaultMessage": "You may also need to enable notifications for {appName} in macOS. <link>Open notification settings</link>.",
+    "description": "Hint under the Notifications permission toggle in the Edit Server modal on macOS. {appName} is the application name (normally Mattermost), not translated. <link>…</link> wraps a link that opens the Notifications pane of the macOS System Settings; translate the text inside the tags and keep the tags."
   },
   "renderer.components.newServerModal.permissions.notifications.windows": {
-    "defaultMessage": "You may also need to enable notifications in Windows for Mattermost. Click <link>here</link> to open the Notification Settings.",
-    "description": ""
+    "defaultMessage": "You may also need to enable notifications for {appName} in Windows. <link>Open notification settings</link>.",
+    "description": "Hint under the Notifications permission toggle in the Edit Server modal on Windows. {appName} is the application name (normally Mattermost), not translated. <link>…</link> wraps a link that opens the Notifications page of Windows Settings; translate the text inside the tags and keep the tags."
   },
   "renderer.components.newServerModal.permissions.screenShare": {
     "defaultMessage": "Screen Share",
