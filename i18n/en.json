@@ -488,12 +488,12 @@
     "description": ""
   },
   "main.menus.popoutMenu.closeTab": {
-    "defaultMessage": "Close tab",
-    "description": ""
+    "defaultMessage": "Close Tab",
+    "description": "Item in the context menu shown when right-clicking a tab in the main window's tab bar; closes that tab. Not shown for the server's last remaining tab. Title case, like the other items of this menu and of the application menu; follow your language's menu capitalization."
   },
   "main.menus.popoutMenu.closeWindow": {
-    "defaultMessage": "Close window",
-    "description": ""
+    "defaultMessage": "Close Window",
+    "description": "Item in the menu of a popout (detached) window, opened from its three-dot button or by right-clicking its top bar; closes that window. Title case, like the other items of this menu and of the application menu; follow your language's menu capitalization."
   },
   "main.menus.popoutMenu.copyLink": {
     "defaultMessage": "Copy Link",
@@ -512,12 +512,12 @@
     "description": ""
   },
   "main.menus.popoutMenu.moveToMainWindow": {
-    "defaultMessage": "Move to main window",
-    "description": ""
+    "defaultMessage": "Move to Main Window",
+    "description": "Item in a popout window's menu; turns that window back into a tab inside the main application window. Title case, like the other items of this menu and of the application menu; follow your language's menu capitalization."
   },
   "main.menus.popoutMenu.moveToNewWindow": {
-    "defaultMessage": "Move to new window",
-    "description": ""
+    "defaultMessage": "Move to New Window",
+    "description": "Item in the context menu of a tab in the main window; detaches the tab into its own separate (popout) window. Not shown for the server's last remaining tab. Title case, like the other items of this menu and of the application menu; follow your language's menu capitalization."
   },
   "main.menus.popoutMenu.title": {
     "defaultMessage": "Popout Menu",

@@ -44,7 +44,7 @@ function createTemplate(viewId: string) {
             type: 'separator' as const,
         },
         {
-            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.moveToMainWindow', defaultMessage: 'Move to main window'}) : localizeMessage({id: 'main.menus.popoutMenu.moveToNewWindow', defaultMessage: 'Move to new window'}),
+            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.moveToMainWindow', defaultMessage: 'Move to Main Window'}) : localizeMessage({id: 'main.menus.popoutMenu.moveToNewWindow', defaultMessage: 'Move to New Window'}),
             click() {
                 if (isWindow) {
                     ViewManager.updateViewType(viewId, ViewType.TAB);
@@ -54,7 +54,7 @@ function createTemplate(viewId: string) {
             },
         },
         {
-            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.closeWindow', defaultMessage: 'Close window'}) : localizeMessage({id: 'main.menus.popoutMenu.closeTab', defaultMessage: 'Close tab'}),
+            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.closeWindow', defaultMessage: 'Close Window'}) : localizeMessage({id: 'main.menus.popoutMenu.closeTab', defaultMessage: 'Close Tab'}),
             click() {
                 ViewManager.removeView(viewId);
             },
