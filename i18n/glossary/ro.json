@@ -75,5 +75,17 @@
   "clear data": {
     "target": "a șterge datele",
     "note": "'Clear All Data' = 'Ștergeți toate datele'; 'Clear Cache and Reload' = 'Ștergeți memoria cache și reîncărcați'."
+  },
+  "desktop app": {
+    "target": "aplicație desktop",
+    "note": "Articulated: 'aplicația desktop'; with the product name 'aplicația desktop Mattermost' (webapp and mobile). Not 'aplicația pentru desktop'."
+  },
+  "call widget": {
+    "target": "widget de apel",
+    "note": "Webapp shortcuts header: 'Widgetul de apel'. Articulated 'widgetul de apel'."
+  },
+  "Site URL": {
+    "target": "URL site",
+    "note": "The System Console label is 'URL site:'. In running text the webapp says 'URL-ul site-ului'; when naming the setting, keep 'URL site'."
   }
 }

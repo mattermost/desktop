@@ -58,5 +58,14 @@
   },
   "clear data": {
     "target": "clear data"
+  },
+  "desktop app": {
+    "target": "desktop app"
+  },
+  "call widget": {
+    "target": "call widget"
+  },
+  "Site URL": {
+    "target": "Site URL"
   }
 }

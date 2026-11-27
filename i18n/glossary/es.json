@@ -74,5 +74,17 @@
   "clear data": {
     "target": "limpiar datos",
     "note": "Existing: 'Limpiar todos los datos', 'Limpiar caché y recargar'; 'borrar' is the alternative but 'limpiar' is established."
+  },
+  "desktop app": {
+    "target": "aplicación de escritorio",
+    "note": "Majority rendering in desktop, webapp and mobile; 'App de Escritorio' and 'aplicación Desktop' also exist in the catalogs, don't follow them."
+  },
+  "call widget": {
+    "target": "widget de llamada",
+    "note": "Existing webapp and desktop rendering ('Widget de llamada'); 'widget' stays in English, masculine."
+  },
+  "Site URL": {
+    "target": "URL del Sitio",
+    "note": "The System Console setting is named 'URL del Sitio'; the desktop catalog's 'URL de Sitio' differs from it. Feminine: 'la URL del Sitio'. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

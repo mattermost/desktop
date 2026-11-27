@@ -73,5 +73,17 @@
   },
   "clear data": {
     "target": "vymazat data"
+  },
+  "desktop app": {
+    "target": "desktopová aplikace",
+    "note": "Majority rendering in the desktop, webapp and mobile catalogs; with the brand, 'desktopová aplikace Mattermost'. Avoid 'aplikace Desktop', 'Desktop App', 'aplikace pro stolní počítače' and 'počítačová aplikace', which also occur."
+  },
+  "call widget": {
+    "target": "widget hovoru",
+    "note": "Catalogs disagree: 'widgetu hovoru' and 'Widget volání' in the desktop app, 'Widget hovorů' in the webapp. 'hovor' is the Calls glossary term for call (not 'volání'); singular because the widget belongs to the one active call. Lower case mid-sentence."
+  },
+  "Site URL": {
+    "target": "URL stránky",
+    "note": "System Console setting name ('URL stránky:'). Existing desktop strings and the webapp banner say '(adresa) URL webu'; use the setting's name so an admin can find it. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

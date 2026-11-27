@@ -77,5 +77,17 @@
   "clear data": {
     "target": "очистить данные",
     "note": "Existing: 'Очистить все данные' (Clear All Data)."
+  },
+  "desktop app": {
+    "target": "настольное приложение",
+    "note": "Catalogs are inconsistent ('приложение для рабочего стола', 'приложение для компьютера', 'десктопное приложение', untranslated 'Desktop App'); 'настольное приложение' is the majority in desktop, webapp and mobile. With the product name: 'настольное приложение {appName}'."
+  },
+  "call widget": {
+    "target": "виджет звонка",
+    "note": "Webapp: 'Виджет звонка'. 'звонка' is lowercase; the desktop menu's 'виджета Звонка' capitalises it."
+  },
+  "Site URL": {
+    "target": "Адрес сайта",
+    "note": "The System Console label is 'Адрес сайта:'. Existing desktop and mobile strings say 'URL-адрес сайта' or 'URL сайта'; the setting's own name is preferred so users can find it."
   }
 }

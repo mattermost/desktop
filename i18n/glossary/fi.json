@@ -70,5 +70,17 @@
   },
   "clear data": {
     "target": "tyhjennä tiedot"
+  },
+  "desktop app": {
+    "target": "työpöytäsovellus",
+    "note": "With the product name: 'Mattermost-työpöytäsovellus', '{appName}-työpöytäsovellus'."
+  },
+  "call widget": {
+    "target": "puheluwidget",
+    "note": "Existing webapp rendering ('Puheluwidget'); the desktop catalog's 'Call-vimpain' is not followed. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "Sivuston URL",
+    "note": "The System Console setting is named 'Sivuston URL'; in running text also 'sivuston URL-osoite'."
   }
 }

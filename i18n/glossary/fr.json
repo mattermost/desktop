@@ -77,5 +77,17 @@
   "clear data": {
     "target": "effacer les données",
     "note": "Clear All Data: 'Effacer toutes les données'; Clear Cache and Reload: 'Effacer le cache et recharger' (existing)."
+  },
+  "desktop app": {
+    "target": "application de bureau",
+    "note": "Feminine. Established in the desktop and webapp catalogs; with the product name: 'l'application de bureau Mattermost'. One desktop string has 'application bureau' — do not follow it."
+  },
+  "call widget": {
+    "target": "widget d'appel",
+    "note": "Masculine. Matches the webapp ('Widget d'appel') and the desktop menu ('Outils de développement pour le widget d'appel')."
+  },
+  "Site URL": {
+    "target": "URL de site",
+    "note": "Feminine. The System Console setting is labelled 'URL de site' in the webapp; existing desktop strings say 'URL du site' — prefer the setting's name. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

@@ -69,5 +69,17 @@
   "clear data": {
     "target": "slet data",
     "note": "Existing strings mix 'Ryd' and 'Slet'; prefer 'Slet data'."
+  },
+  "desktop app": {
+    "target": "desktop-app",
+    "note": "Catalogs mix 'Desktop App', 'Desktop-appen', 'desktop-appen' and 'skrivebordsappen'; use the hyphenated compound, definite 'desktop-appen', lower case mid-sentence. With the brand: 'Mattermost desktop-appen'."
+  },
+  "call widget": {
+    "target": "opkaldswidget",
+    "note": "One compound with linking -s: not 'Opkalds Widget' or 'Call Widget'; the webapp shortcuts header has 'Opkald-widget'. Definite 'opkaldswidgetten'. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "Site URL",
+    "note": "The System Console setting and the server messages keep the English name ('Site URL:') in Danish. Existing desktop strings say 'websteds-URL'; use the setting's name so an admin can find it. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

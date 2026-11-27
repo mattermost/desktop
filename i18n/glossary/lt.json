@@ -69,5 +69,17 @@
   },
   "clear data": {
     "target": "išvalyti duomenis"
+  },
+  "desktop app": {
+    "target": "darbalaukio programa",
+    "note": "Established in the webapp and most desktop strings. Genitive „darbalaukio programos“, locative „darbalaukio programoje“. Avoid the catalog's stray „darbastalio aplikacija“ and bare „programa“."
+  },
+  "call widget": {
+    "target": "skambučių valdiklis",
+    "note": "The catalogs disagree: desktop has „skambučių valdiklis“, the webapp „skambinimo valdiklis“. Chosen for the Calls glossary's „skambutis“. Sentence case; genitive „skambučių valdiklio“."
+  },
+  "Site URL": {
+    "target": "svetainės URL",
+    "note": "The System Console setting is „Svetainės URL:“. Not „serverio URL“, which two desktop strings use and which is the server URL the user entered. „URL“ is not declined."
   }
 }

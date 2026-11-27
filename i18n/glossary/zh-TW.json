@@ -70,5 +70,17 @@
   "clear data": {
     "target": "清除資料",
     "note": "Clear All Data → 清除所有資料; Clear Cache and Reload → 清除快取並重新載入 (existing)."
+  },
+  "desktop app": {
+    "target": "桌面應用程式",
+    "note": "Majority rendering in the desktop, webapp and mobile catalogs; 桌面版程式 and 桌面版應用程式 also occur. With the product name: {appName} 桌面應用程式."
+  },
+  "call widget": {
+    "target": "通話小工具",
+    "note": "Established in the desktop catalog and the webapp (通話小工具)."
+  },
+  "Site URL": {
+    "target": "網站網址",
+    "note": "The System Console setting name (網站網址：), and what the desktop catalog uses; the webapp announcement bar says 站點網址."
   }
 }

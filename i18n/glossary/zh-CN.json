@@ -71,5 +71,17 @@
   "clear data": {
     "target": "清除数据",
     "note": "Clear All Data = 清除所有数据; Clear Cache and Reload = 清除缓存并重新加载."
+  },
+  "desktop app": {
+    "target": "桌面应用",
+    "note": "Established in the desktop, webapp and mobile catalogs. With the product name: {appName} 桌面应用."
+  },
+  "call widget": {
+    "target": "通话小组件",
+    "note": "Established in the desktop catalog; 通话 is the Calls glossary term for 'call'. The webapp's 呼叫小部件 is older."
+  },
+  "Site URL": {
+    "target": "站点 URL",
+    "note": "The System Console setting name (站点 URL：); keep the space before URL."
   }
 }

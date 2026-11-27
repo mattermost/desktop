@@ -73,5 +73,17 @@
   "clear data": {
     "target": "데이터 초기화",
     "note": "Existing: Clear All Data = 모든 데이터 초기화; Clear Cache and Reload = 캐시 삭제 및 재시작."
+  },
+  "desktop app": {
+    "target": "데스크톱 앱",
+    "note": "Majority rendering in the desktop and webapp catalogs. A few strings spell it 데스크탑 앱; do not follow those."
+  },
+  "call widget": {
+    "target": "통화 위젯",
+    "note": "As in the desktop catalog and the webapp shortcuts list; 통화 is the Calls glossary's word for a call."
+  },
+  "Site URL": {
+    "target": "사이트 URL",
+    "note": "The System Console setting is 사이트 URL:."
   }
 }

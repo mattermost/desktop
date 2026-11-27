@@ -77,5 +77,17 @@
   "clear data": {
     "target": "adatok törlése",
     "note": "Clear All Data = 'Minden adat törlése'; Clear Data for Current Server = 'Adatok törlése a jelenlegi szerverhez' (established)."
+  },
+  "desktop app": {
+    "target": "asztali alkalmazás",
+    "note": "Established in the desktop and webapp catalogs; one desktop string leaves 'Desktop App' in English — do not follow it."
+  },
+  "call widget": {
+    "target": "hívás widget",
+    "note": "Matches the webapp ('Hívás widget'); the desktop menu string leaves 'Call Widget' in English — do not follow it. Departs from `main.menus.app.view.devToolsCurrentCallWidget`."
+  },
+  "Site URL": {
+    "target": "Rendszer URL",
+    "note": "The System Console setting's name in the webapp ('Rendszer URL'); existing desktop strings say 'webhely URL címe' — prefer the setting's name. Suffixes attach with a hyphen: 'Rendszer URL-lel'. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

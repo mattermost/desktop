@@ -76,5 +76,17 @@
   "clear data": {
     "target": "изчистване на данните",
     "note": "Clear All Data = 'Изчистване на всички данни'; Clear Cache and Reload = 'Изчистване на кеша и презареждане'."
+  },
+  "desktop app": {
+    "target": "настолно приложение",
+    "note": "Established in the webapp and server catalogs ('настолното приложение Mattermost'). Avoid 'приложение за настолни компютри' and untranslated 'Desktop App'."
+  },
+  "call widget": {
+    "target": "уиджет за обаждания",
+    "note": "Webapp shortcuts header 'Уиджет за обаждания'; 'обаждане' is the Calls glossary term for call."
+  },
+  "Site URL": {
+    "target": "URL адрес на сайта",
+    "note": "System Console setting name ('URL адрес на сайта:'). Server strings also shorten it to 'URL на сайта'; use the setting's name."
   }
 }

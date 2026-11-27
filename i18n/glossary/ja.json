@@ -72,5 +72,17 @@
   "clear data": {
     "target": "データをクリアする",
     "note": "Existing: すべてのデータをクリア (Clear All Data), データクリア (Clear Data). Uses クリア, not 削除."
+  },
+  "desktop app": {
+    "target": "デスクトップアプリ",
+    "note": "Established in the desktop and webapp catalogs. With the product name: {appName}デスクトップアプリ, no space. A few strings leave \"Desktop App\" or \"Desktopアプリ\" in English; do not follow those."
+  },
+  "call widget": {
+    "target": "通話ウィジェット",
+    "note": "No settled rendering: the desktop catalog leaves \"Call Widget\" in English and the webapp has Callウィジェット. Built from the Calls glossary's 通話 (call) and ウィジェット. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "サイトURL",
+    "note": "The System Console setting is サイトURL:, written without a space."
   }
 }

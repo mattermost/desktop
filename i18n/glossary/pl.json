@@ -78,5 +78,17 @@
   "clear data": {
     "target": "wyczyść dane",
     "note": "'Clear All Data' → 'Wyczyść wszystkie dane'; 'Clear Data for Current Server' → 'Wyczyść dane dla bieżącego serwera' (established)."
+  },
+  "desktop app": {
+    "target": "aplikacja desktopowa",
+    "note": "Majority rendering in desktop, webapp and mobile; feminine, genitive 'aplikacji desktopowej'. Avoid the existing outliers 'aplikacja na Pulpit', 'aplikacja Pulpit', 'aplikacja komputerowa' and untranslated 'Desktop'. With the product name: 'aplikacja desktopowa {appName}'."
+  },
+  "call widget": {
+    "target": "widżet połączenia",
+    "note": "Webapp rendering ('Widżet połączenia'); masculine, genitive 'widżetu połączenia'. One desktop string leaves 'Call Widget' in English and another uses the plural 'widżetu połączeń'; prefer the singular."
+  },
+  "Site URL": {
+    "target": "URL strony",
+    "note": "The System Console setting is 'URL strony'; in a sentence 'adres URL strony' (as in the webapp announcement bar). Existing desktop strings say 'adres URL witryny'; use 'strony' to match the setting name. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }
