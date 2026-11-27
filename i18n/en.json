@@ -160,8 +160,8 @@
     "description": ""
   },
   "main.app.utils.clearAllData.message": {
-    "defaultMessage": "This action will erase all session, cache, cookie and storage data for all server. Performing this action will restart the application. Are you sure you want to clear all data?",
-    "description": ""
+    "defaultMessage": "This action will erase all session, cache, cookie and storage data for all servers. Performing this action will restart the application. Are you sure you want to clear all data?",
+    "description": "Body of the native confirmation dialog shown before erasing all session, cache, cookie and storage data for every configured server and restarting the app."
   },
   "main.app.utils.clearDataForServer.cancel": {
     "defaultMessage": "Cancel",
@@ -276,16 +276,16 @@
     "description": ""
   },
   "main.menus.app.file.preferences": {
-    "defaultMessage": "Preferences...",
-    "description": ""
+    "defaultMessage": "Preferences…",
+    "description": "macOS application menu item that opens the desktop app's Preferences (Settings) modal. The ellipsis follows the menu convention for an item that opens a window; use your language's usual menu ellipsis."
   },
   "main.menus.app.file.quit": {
     "defaultMessage": "Quit {appName}",
     "description": ""
   },
   "main.menus.app.file.settings": {
-    "defaultMessage": "Settings...",
-    "description": ""
+    "defaultMessage": "Settings…",
+    "description": "File menu item on Windows and Linux that opens the desktop app's Settings modal. The ellipsis follows the menu convention for an item that opens a window; use your language's usual menu ellipsis."
   },
   "main.menus.app.file.signInToAnotherServer": {
     "defaultMessage": "Sign in to Another Server",
@@ -416,8 +416,8 @@
     "description": ""
   },
   "main.menus.app.view.find": {
-    "defaultMessage": "Find..",
-    "description": ""
+    "defaultMessage": "Find…",
+    "description": "View menu item that opens the find-in-page bar to search text in the current server view; 'Find' is a verb. The ellipsis follows the menu convention for an item that opens further UI."
   },
   "main.menus.app.view.fullscreen": {
     "defaultMessage": "Toggle Full Screen",
@@ -520,16 +520,16 @@
     "description": ""
   },
   "main.menus.tray.preferences": {
-    "defaultMessage": "Preferences...",
-    "description": ""
+    "defaultMessage": "Preferences…",
+    "description": "Item in the menu of the app's icon in the macOS menu bar; opens the desktop app's Preferences (Settings) modal. The same item reads 'Settings…' on Windows and Linux. Use your language's usual menu ellipsis."
   },
   "main.menus.tray.settings": {
-    "defaultMessage": "Settings...",
-    "description": ""
+    "defaultMessage": "Settings…",
+    "description": "Item in the menu of the app's system tray icon on Windows and Linux; opens the desktop app's Settings modal. The same item reads 'Preferences…' on macOS. Use your language's usual menu ellipsis."
   },
   "main.notifications.download.complete.body": {
-    "defaultMessage": "Download Complete \n {fileName}",
-    "description": ""
+    "defaultMessage": "Download Complete\n{fileName}",
+    "description": "Body of the operating-system notification shown on Windows when a file download finishes (there the notification title is the server name). {fileName} is the downloaded file's name, not translated; the line break puts it on its own line, keep it."
   },
   "main.notifications.download.complete.title": {
     "defaultMessage": "Download Complete",
@@ -568,8 +568,8 @@
     "description": ""
   },
   "main.permissionsManager.checkPermission.dialog.detail.geolocation": {
-    "defaultMessage": "{appName} will use the location for setting up your timezone. You can always change this later in your computer's settings.",
-    "description": ""
+    "defaultMessage": "{appName} will use your location to set your time zone. You can always change this later in your computer's settings.",
+    "description": "Explanatory detail text, below the main message, in the in-app permission dialog (buttons Deny / Deny Permanently / Allow) shown when a server requests location access; {appName} is the application name (normally Mattermost), not translated. 'Settings' refers to the operating system's settings."
   },
   "main.permissionsManager.checkPermission.dialog.detail.media": {
     "defaultMessage": "{appName} will use the microphone and camera for calls and voice messages. You can always change this later in your computer's settings.",
@@ -732,8 +732,8 @@
     "description": ""
   },
   "renderer.components.configureServer.url.validating": {
-    "defaultMessage": "Validating...",
-    "description": ""
+    "defaultMessage": "Validating…",
+    "description": "Status text shown under the server URL field of the first-run Configure Server screen while the URL is being checked."
   },
   "renderer.components.developerModeIndicator.tooltip": {
     "defaultMessage": "Developer mode is enabled. You should only have this enabled if a Mattermost developer has instructed you to.",
@@ -884,8 +884,8 @@
     "description": ""
   },
   "renderer.components.newServerModal.validating": {
-    "defaultMessage": "Validating...",
-    "description": ""
+    "defaultMessage": "Validating…",
+    "description": "Status text under the server URL field in the Add/Edit Server modal while the URL is being checked."
   },
   "renderer.components.newServerModal.warning.insecure": {
     "defaultMessage": "Your server URL is potentially insecure. For best results, use a URL with the HTTPS protocol.",
@@ -904,8 +904,8 @@
     "description": ""
   },
   "renderer.components.removeServerModal.body": {
-    "defaultMessage": "This will remove the server from your Desktop App but will not delete any of its data - you can add the server back at any time.",
-    "description": ""
+    "defaultMessage": "This will remove the server from your Desktop App but will not delete any of its data. You can add the server back at any time.",
+    "description": "Body text of the confirmation modal for removing a server from the app; reassures that the server's data is not deleted."
   },
   "renderer.components.removeServerModal.confirm": {
     "defaultMessage": "Are you sure you wish to remove the server?",
@@ -940,8 +940,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.appLanguage.description": {
-    "defaultMessage": "The language that the Desktop App will use for menu items and popups. Still in beta, some languages will be missing translation strings.",
-    "description": ""
+    "defaultMessage": "The language that the Desktop App will use for menu items and popups. This feature is still in beta, and some languages will be missing translations.",
+    "description": "Help text under the App Language dropdown in Settings > Language, explaining what the chosen language affects and noting that the feature is in beta."
   },
   "renderer.components.settingsPage.appLanguage.placeholder": {
     "defaultMessage": "Use system default",
@@ -960,8 +960,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.bounceIconType": {
-    "defaultMessage": "Bounce the Dock icon...",
-    "description": ""
+    "defaultMessage": "Bounce the Dock icon",
+    "description": "Heading of the radio group in Settings > Notifications on macOS that sets how the app's Dock icon bounces on a new message; the options are 'Once', 'Until I open the app' and 'Never'. 'Bounce' refers to the macOS Dock icon animation, and 'Dock' is the macOS Dock."
   },
   "renderer.components.settingsPage.changesSaved": {
     "defaultMessage": "Changes saved",
@@ -984,8 +984,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.checkSpelling.specifyURL": {
-    "defaultMessage": "Specify the url where dictionary definitions can be retrieved",
-    "description": ""
+    "defaultMessage": "Specify the URL where dictionary definitions can be retrieved.",
+    "description": "Help text above the input for an alternative spell-check dictionary URL in Settings > Language; the URL is a web address serving dictionary files."
   },
   "renderer.components.settingsPage.downloadLocation": {
     "defaultMessage": "Download Location",
@@ -1000,8 +1000,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.enableHardwareAcceleration.description": {
-    "defaultMessage": "If enabled, {appName} UI is rendered more efficiently but can lead to decreased stability for some systems.",
-    "description": ""
+    "defaultMessage": "If enabled, the {appName} UI is rendered more efficiently, but this can lead to decreased stability on some systems.",
+    "description": "Help text under the GPU hardware acceleration checkbox in Settings > Advanced; {appName} is the application's product name (normally Mattermost), not translated. The restart note follows it as a separate message."
   },
   "renderer.components.settingsPage.enableMetrics": {
     "defaultMessage": "Send anonymous usage data to your configured servers",
@@ -1060,8 +1060,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.fullscreen.description": {
-    "defaultMessage": "If enabled, the {appName} application will always open in full screen",
-    "description": ""
+    "defaultMessage": "If enabled, the {appName} application will always open in full screen.",
+    "description": "Help text under the 'Open app in full screen' checkbox in Settings > General (Windows/macOS); {appName} is the application's product name (normally Mattermost), not translated."
   },
   "renderer.components.settingsPage.general": {
     "defaultMessage": "General",
@@ -1080,8 +1080,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.launchAppMinimized.description": {
-    "defaultMessage": "If enabled, the app will start in system tray, and will not show the window on launch.",
-    "description": ""
+    "defaultMessage": "If enabled, the app will start in the notification area and will not show the window on launch.",
+    "description": "Help text under the 'Launch app minimized' checkbox in Settings > General on Windows and Linux; the notification area is the system tray where the app's icon sits."
   },
   "renderer.components.settingsPage.loggingLevel": {
     "defaultMessage": "Logging level",
@@ -1116,20 +1116,20 @@
     "description": ""
   },
   "renderer.components.settingsPage.minimizeToTray": {
-    "defaultMessage": "Leave app running in notification area when application window is closed",
-    "description": ""
+    "defaultMessage": "Leave the app running in the notification area when the app window is closed",
+    "description": "Checkbox label in Settings > General on Windows and Linux; when enabled, closing the window keeps the app running with its icon in the notification area (system tray)."
   },
   "renderer.components.settingsPage.minimizeToTray.description": {
-    "defaultMessage": "If enabled, the app stays running in the notification area after app window is closed.",
-    "description": ""
+    "defaultMessage": "If enabled, the app stays running in the notification area after the app window is closed.",
+    "description": "Help text under the 'Leave the app running in the notification area…' checkbox in Settings > General on Windows and Linux. A line break and the separate sentence 'Setting takes effect after restarting the app.' follow it."
   },
   "renderer.components.settingsPage.notifications": {
     "defaultMessage": "Notifications",
     "description": ""
   },
   "renderer.components.settingsPage.saving": {
-    "defaultMessage": "Saving...",
-    "description": ""
+    "defaultMessage": "Saving…",
+    "description": "Status indicator with a spinner shown in the Settings modal header while a setting change is being saved."
   },
   "renderer.components.settingsPage.servers": {
     "defaultMessage": "Servers",
@@ -1196,8 +1196,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.trayIcon.color": {
-    "defaultMessage": "Icon color: ",
-    "description": ""
+    "defaultMessage": "Icon color",
+    "description": "Heading of the radio options (Use system default / Light / Dark) that pick the color of the app's system tray icon in Settings > General on Windows and Linux."
   },
   "renderer.components.settingsPage.trayIcon.show": {
     "defaultMessage": "Show icon in the notification area",
@@ -1232,16 +1232,16 @@
     "description": ""
   },
   "renderer.components.settingsPage.useNativeTitleBar.description": {
-    "defaultMessage": "If enabled, the app will use the native title bar",
-    "description": ""
+    "defaultMessage": "If enabled, the app will use the native title bar.",
+    "description": "Help text under the 'Use native title bar' checkbox in Settings > General on Linux. A line break and the separate sentence 'Setting takes effect after restarting the app.' follow it."
   },
   "renderer.components.settingsPage.viewLimit": {
     "defaultMessage": "Maximum number of open views",
     "description": ""
   },
   "renderer.components.settingsPage.viewLimit.description": {
-    "defaultMessage": "The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Set to blank for no limit.",
-    "description": ""
+    "defaultMessage": "The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for no limit.",
+    "description": "Help text under the 'Maximum number of open views' number input in Settings > General; leaving the field empty removes the limit."
   },
   "renderer.components.showCertificateModal.algorithm": {
     "defaultMessage": "Algorithm",
@@ -1356,8 +1356,8 @@
     "description": ""
   },
   "renderer.downloadsDropdown.Update.OpenWindowsStore": {
-    "defaultMessage": "Open Windows Store",
-    "description": ""
+    "defaultMessage": "Open Microsoft Store",
+    "description": "Main button of the update banner on Windows; opens the app's page in the Microsoft Store to update. 'Open' is a verb; 'Microsoft Store' is a product name (use the store's official name in your language)."
   },
   "renderer.downloadsDropdown.Update.SkipThisVersion": {
     "defaultMessage": "Skip this version",
@@ -1444,8 +1444,8 @@
     "description": ""
   },
   "renderer.modals.login.loginModal.username": {
-    "defaultMessage": "User Name",
-    "description": ""
+    "defaultMessage": "Username",
+    "description": "Placeholder text of the username input in the credentials popup shown when a server or proxy requests HTTP basic authentication."
   },
   "renderer.modals.preAuth.message": {
     "defaultMessage": "The server at {url} requires additional authentication before you can proceed.",

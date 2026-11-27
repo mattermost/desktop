@@ -96,7 +96,7 @@ const permissionDetails = defineMessages({
     },
     geolocation: {
         id: 'main.permissionsManager.checkPermission.dialog.detail.geolocation',
-        defaultMessage: '{appName} will use the location for setting up your timezone. You can always change this later in your computer\'s settings.',
+        defaultMessage: '{appName} will use your location to set your time zone. You can always change this later in your computer\'s settings.',
     },
     notifications: {
         id: 'main.permissionsManager.checkPermission.dialog.detail.notifications',

@@ -105,7 +105,7 @@ export default function LoginModal({onCancel, onLogin, getAuthInfo}: Props) {
                 inputSize={SIZE.LARGE}
                 value={username}
                 onChange={onUsernameChange}
-                placeholder={intl.formatMessage({id: 'renderer.modals.login.loginModal.username', defaultMessage: 'User Name'})}
+                placeholder={intl.formatMessage({id: 'renderer.modals.login.loginModal.username', defaultMessage: 'Username'})}
             />
             <Input
                 id='loginModalPassword'

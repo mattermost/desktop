@@ -37,7 +37,7 @@ test.describe('Settings', () => {
                     await settingsWindow.waitForSelector('#settingCategoryButton-general');
                     await settingsWindow.click('#settingCategoryButton-general');
                     await settingsWindow.click('#CheckSetting_showTrayIcon button');
-                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                     await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                     const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
@@ -46,7 +46,7 @@ test.describe('Settings', () => {
 
                     await settingsWindow.waitForSelector('.SettingsModal__saving', {state: 'detached'});
                     await settingsWindow.click('#CheckSetting_showTrayIcon button');
-                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                     await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                     config0 = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));
@@ -61,7 +61,7 @@ test.describe('Settings', () => {
                     await settingsWindow.click('#settingCategoryButton-general');
                     await settingsWindow.click('#CheckSetting_showTrayIcon button');
                     await settingsWindow.click('#RadioSetting_trayIconTheme_dark');
-                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                     await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                     const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
@@ -70,7 +70,7 @@ test.describe('Settings', () => {
 
                     await settingsWindow.waitForSelector('.SettingsModal__saving', {state: 'detached'});
                     await settingsWindow.click('#RadioSetting_trayIconTheme_light');
-                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                     await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                     const config1 = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));
@@ -124,7 +124,7 @@ test.describe('Settings', () => {
                 expect(selected).toBe(true);
 
                 await settingsWindow.click('#CheckSetting_useSpellChecker button');
-                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                 await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                 const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
@@ -143,7 +143,7 @@ test.describe('Settings', () => {
                 expect(selected).toBe(true); // default is true
 
                 await settingsWindow.click(ID_INPUT_ENABLE_HARDWARE_ACCELERATION);
-                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                 await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                 const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
@@ -152,7 +152,7 @@ test.describe('Settings', () => {
 
                 await settingsWindow.waitForSelector('.SettingsModal__saving', {state: 'detached'});
                 await settingsWindow.click(ID_INPUT_ENABLE_HARDWARE_ACCELERATION);
-                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                 await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
                 const config1 = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));
                 expect(config1.enableHardwareAcceleration).toBe(true);
@@ -169,7 +169,7 @@ test.describe('Settings', () => {
                 expect(selected).toBe(true); // default is true
 
                 await settingsWindow.click(ID_INPUT_ENABLE_AUTO_UPDATES);
-                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                 await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
 
                 const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
@@ -178,7 +178,7 @@ test.describe('Settings', () => {
 
                 await settingsWindow.waitForSelector('.SettingsModal__saving', {state: 'detached'});
                 await settingsWindow.click(ID_INPUT_ENABLE_AUTO_UPDATES);
-                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving...")');
+                await settingsWindow.waitForSelector('.SettingsModal__saving :text("Saving…")');
                 await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")');
                 const config1 = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));
                 expect(config1.autoCheckForUpdates).toBe(true);

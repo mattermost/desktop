@@ -28,7 +28,7 @@ export default function NotificationSetting({
                 label={(
                     <FormattedMessage
                         id='renderer.components.settingsPage.bounceIconType'
-                        defaultMessage='Bounce the Dock icon...'
+                        defaultMessage='Bounce the Dock icon'
                     />
                 )}
                 options={[

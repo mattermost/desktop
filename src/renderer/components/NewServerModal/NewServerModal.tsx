@@ -161,7 +161,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 type: STATUS.INFO,
                 value: this.props.intl.formatMessage({
                     id: 'renderer.components.newServerModal.validating',
-                    defaultMessage: 'Validating...',
+                    defaultMessage: 'Validating…',
                 }),
             };
         }

@@ -102,7 +102,7 @@ export default function SpellCheckerSetting({
                     <div className='SpellCheckerSetting__alternative__label'>
                         <FormattedMessage
                             id='renderer.components.settingsPage.checkSpelling.specifyURL'
-                            defaultMessage='Specify the url where dictionary definitions can be retrieved'
+                            defaultMessage='Specify the URL where dictionary definitions can be retrieved.'
                         />
                     </div>
                     <div className='SpellCheckerSetting__alternative__content'>
