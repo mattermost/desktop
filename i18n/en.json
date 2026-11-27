@@ -307,10 +307,6 @@
     "defaultMessage": "Check for Updates",
     "description": ""
   },
-  "main.menus.app.help.commitString": {
-    "defaultMessage": " commit: {hashVersion}",
-    "description": ""
-  },
   "main.menus.app.help.reportProblem": {
     "defaultMessage": "Report a problem",
     "description": ""
@@ -328,16 +324,20 @@
     "description": ""
   },
   "main.menus.app.help.versionString.desktop": {
-    "defaultMessage": "Desktop App Version {version}{commit}",
-    "description": ""
+    "defaultMessage": "Desktop App Version {version}",
+    "description": "Item in the Help menu showing the desktop app's version; clicking it copies the text to the clipboard. {version} is the version number, such as 5.13.0. A development build shows 'Desktop App Version {version} commit: {hashVersion}' instead."
+  },
+  "main.menus.app.help.versionString.desktop.commit": {
+    "defaultMessage": "Desktop App Version {version} commit: {hashVersion}",
+    "description": "Item in the Help menu of a development build showing the desktop app's version and the source commit it was built from; clicking it copies the text to the clipboard. {version} is the version number, such as 5.13.0; {hashVersion} is the build's commit hash. 'commit' is the version-control term; it may stay in English."
   },
   "main.menus.app.help.versionString.server": {
     "defaultMessage": "Server Version {version}",
-    "description": ""
+    "description": "Indented item under each server's name in the Help menu, showing that server's Mattermost version; clicking it copies the text to the clipboard. {version} is the server version number, such as 10.5.0."
   },
   "main.menus.app.help.versionString.server.unavailable": {
-    "defaultMessage": "Unavailable",
-    "description": ""
+    "defaultMessage": "Server Version Unavailable",
+    "description": "Indented, disabled item under a server's name in the Help menu, shown instead of 'Server Version {version}' when the app could not get that server's version."
   },
   "main.menus.app.history": {
     "defaultMessage": "&History",

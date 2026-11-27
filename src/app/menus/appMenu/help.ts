@@ -95,12 +95,15 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     }
     submenu.push({type: 'separator'});
 
-    const version = localizeMessage({id: 'main.menus.app.help.versionString.desktop', defaultMessage: 'Desktop App Version {version}{commit}'}, {
+    // eslint-disable-next-line no-undef
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    const hashVersion: string | false = __HASH_VERSION__;
+    const version = hashVersion ? localizeMessage({id: 'main.menus.app.help.versionString.desktop.commit', defaultMessage: 'Desktop App Version {version} commit: {hashVersion}'}, {
         version: app.getVersion(),
-        // eslint-disable-next-line no-undef
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        commit: __HASH_VERSION__ ? localizeMessage({id: 'main.menus.app.help.commitString', defaultMessage: ' commit: {hashVersion}'}, {hashVersion: __HASH_VERSION__}) : '',
+        hashVersion,
+    }) : localizeMessage({id: 'main.menus.app.help.versionString.desktop', defaultMessage: 'Desktop App Version {version}'}, {
+        version: app.getVersion(),
     });
     submenu.push({
         label: version,
@@ -117,10 +120,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
             enabled: false,
         });
         const version = ServerManager.getRemoteInfo(server.id)?.serverVersion;
-        const versionLabel = localizeMessage({id: 'main.menus.app.help.versionString.server', defaultMessage: 'Server Version {version}'}, {
-            name: server.name,
-            version: version ?? localizeMessage({id: 'main.menus.app.help.versionString.server.unavailable', defaultMessage: 'Unavailable'}),
-        });
+        const versionLabel = version === undefined ? localizeMessage({id: 'main.menus.app.help.versionString.server.unavailable', defaultMessage: 'Server Version Unavailable'}) : localizeMessage({id: 'main.menus.app.help.versionString.server', defaultMessage: 'Server Version {version}'}, {version});
         submenu.push({
             label: `    ${versionLabel}`,
             enabled: version !== undefined,

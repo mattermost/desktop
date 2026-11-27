@@ -362,7 +362,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should show version information', () => {
             localizeMessage.mockImplementation(({id}) => {
-                if (id === 'main.menus.app.help.versionString.desktop') {
+                if (id === 'main.menus.app.help.versionString.desktop.commit') {
                     return 'Desktop App Version 5.0.0';
                 }
                 return id;
@@ -374,7 +374,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should call clipboard.writeText when version is clicked', () => {
             localizeMessage.mockImplementation(({id}) => {
-                if (id === 'main.menus.app.help.versionString.desktop') {
+                if (id === 'main.menus.app.help.versionString.desktop.commit') {
                     return 'Desktop App Version 5.0.0';
                 }
                 return id;
@@ -452,9 +452,6 @@ describe('app/menus/appMenu/help', () => {
             ServerManager.getRemoteInfo.mockReturnValue({});
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.server.unavailable') {
-                    return 'Unavailable';
-                }
-                if (id === 'main.menus.app.help.versionString.server') {
                     return 'Server Version Unavailable';
                 }
                 return id;
