@@ -1327,9 +1327,17 @@
     "defaultMessage": "Downloads",
     "description": ""
   },
-  "renderer.downloadsDropdown.remaining": {
-    "defaultMessage": "remaining",
-    "description": ""
+  "renderer.downloadsDropdown.remaining.hours": {
+    "defaultMessage": "{count, plural, one {# hour remaining} other {# hours remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when an hour or more remains. {count} is the number of hours."
+  },
+  "renderer.downloadsDropdown.remaining.minutes": {
+    "defaultMessage": "{count, plural, one {# min remaining} other {# mins remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than an hour remains. {count} is the number of minutes. 'min' is an abbreviation; use your language's usual short form for minutes."
+  },
+  "renderer.downloadsDropdown.remaining.seconds": {
+    "defaultMessage": "{count, plural, one {# sec remaining} other {# sec remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than a minute remains. {count} is the number of seconds. 'sec' is an abbreviation; use your language's usual short form for seconds."
   },
   "renderer.downloadsDropdown.Update.ANewVersionIsAvailableToInstall": {
     "defaultMessage": "{appName} Desktop App version {version} is available to install.",
@@ -1473,18 +1481,6 @@
   },
   "renderer.modals.preAuth.title": {
     "defaultMessage": "Server authentication required",
-    "description": ""
-  },
-  "renderer.time.hours": {
-    "defaultMessage": "hours",
-    "description": ""
-  },
-  "renderer.time.mins": {
-    "defaultMessage": "mins",
-    "description": ""
-  },
-  "renderer.time.sec": {
-    "defaultMessage": "sec",
     "description": ""
   },
   "shortcuts.generic.alt": {
