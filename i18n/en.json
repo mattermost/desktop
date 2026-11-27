@@ -796,8 +796,8 @@
     "description": ""
   },
   "renderer.components.mainPage.contextMenu.ariaLabel": {
-    "defaultMessage": "Context menu",
-    "description": ""
+    "defaultMessage": "Menu",
+    "description": "Accessible name (read by screen readers, not shown) of the three-dot button at the left of the window's top bar on Windows and Linux. It opens the application menu in the main window, or the menu of a popped-out window. Translate as the generic word for a menu."
   },
   "renderer.components.newServerModal.error.nameRequired": {
     "defaultMessage": "Name is required.",

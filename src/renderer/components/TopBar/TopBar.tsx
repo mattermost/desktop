@@ -86,7 +86,7 @@ const TopBar = ({children, title, openMenu, openPopoutMenu}: Props) => {
                     onMouseOver={focusThreeDotsButton}
                     onMouseOut={unFocusThreeDotsButton}
                     tabIndex={0}
-                    aria-label={intl.formatMessage({id: 'renderer.components.mainPage.contextMenu.ariaLabel', defaultMessage: 'Context menu'})}
+                    aria-label={intl.formatMessage({id: 'renderer.components.mainPage.contextMenu.ariaLabel', defaultMessage: 'Menu'})}
                 >
                     <i
                         className={classNames('icon-dots-vertical', {
