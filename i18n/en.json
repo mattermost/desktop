@@ -116,8 +116,8 @@
     "description": ""
   },
   "main.app.app.handleAppCertificateError.certError.dialog.detail": {
-    "defaultMessage": "{extraDetail}origin: {origin}\nError: {error}",
-    "description": ""
+    "defaultMessage": "Origin: {origin}\nError: {error}",
+    "description": "Technical detail block of the 'Certificate Error' dialog shown when a server or embedded content presents an invalid security certificate. {origin} is the origin URL of the server or content; {error} is the raw error code from Chromium, such as net::ERR_CERT_AUTHORITY_INVALID, not translated. 'Origin' is the web-security term for the scheme, host and port of a URL. The line break puts each label on its own line."
   },
   "main.app.app.handleAppCertificateError.certError.dialog.message": {
     "defaultMessage": "There is a problem with the security certificate for this server or for embedded content in a message. Please contact your Mattermost admin or IT department to resolve this issue.",
@@ -135,6 +135,10 @@
     "defaultMessage": "Trust Insecure Certificate",
     "description": ""
   },
+  "main.app.app.handleAppCertificateError.certNotTrusted.dialog.checkboxLabel": {
+    "defaultMessage": "Don't ask again",
+    "description": "Checkbox label in the 'Certificate Not Trusted' dialog; when checked and the user cancels the connection, the app stops asking about this server's untrusted certificate and refuses it from then on."
+  },
   "main.app.app.handleAppCertificateError.certNotTrusted.dialog.message": {
     "defaultMessage": "Certificate from \"{issuerName}\" is not trusted.",
     "description": ""
@@ -144,8 +148,8 @@
     "description": ""
   },
   "main.app.app.handleAppCertificateError.dialog.extraDetail": {
-    "defaultMessage": "Certificate is different from previous one.\n\n",
-    "description": ""
+    "defaultMessage": "The certificate is different from the previous one.",
+    "description": "Sentence shown when the certificate a server presents differs from one the user previously trusted for it: as a paragraph above the 'Origin:'/'Error:' lines of the 'Certificate Error' dialog, and alone as the detail text of the follow-up 'Certificate Not Trusted' dialog."
   },
   "main.app.initialize.downloadBox.allFiles": {
     "defaultMessage": "All files",

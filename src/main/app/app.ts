@@ -129,8 +129,9 @@ export async function handleAppCertificateError(event: Event, webContents: WebCo
             certificateErrorCallbacks.set(errorID, callback);
             return;
         }
-        const extraDetail = CertificateStore.isExisting(parsedURL) ? localizeMessage({id: 'main.app.app.handleAppCertificateError.dialog.extraDetail', defaultMessage: 'Certificate is different from previous one.\n\n'}) : '';
-        const detail = localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.dialog.detail', defaultMessage: '{extraDetail}origin: {origin}\nError: {error}'}, {extraDetail, origin: parsedURL.origin, error});
+        const extraDetail = CertificateStore.isExisting(parsedURL) ? localizeMessage({id: 'main.app.app.handleAppCertificateError.dialog.extraDetail', defaultMessage: 'The certificate is different from the previous one.'}) : '';
+        const errorDetail = localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.dialog.detail', defaultMessage: 'Origin: {origin}\nError: {error}'}, {origin: parsedURL.origin, error});
+        const detail = extraDetail ? `${extraDetail}\n\n${errorDetail}` : errorDetail;
 
         certificateErrorCallbacks.set(errorID, callback);
 
@@ -164,7 +165,7 @@ export async function handleAppCertificateError(event: Event, webContents: WebCo
                     ],
                     cancelId: 1,
                     checkboxChecked: false,
-                    checkboxLabel: "Don't ask again",
+                    checkboxLabel: localizeMessage({id: 'main.app.app.handleAppCertificateError.certNotTrusted.dialog.checkboxLabel', defaultMessage: 'Don\'t ask again'}),
                 }, {serverId: view?.serverId});
             } else {
                 result = {response: result.response, checkboxChecked: false};
