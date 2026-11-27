@@ -539,10 +539,6 @@
     "defaultMessage": "Download Complete",
     "description": ""
   },
-  "main.notifications.mention.title": {
-    "defaultMessage": "Someone mentioned you",
-    "description": ""
-  },
   "main.notifications.serverModal.body": {
     "defaultMessage": "Switch to this server to respond.",
     "description": ""

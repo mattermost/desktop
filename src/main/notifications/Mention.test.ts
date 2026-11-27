@@ -28,10 +28,6 @@ jest.mock('electron', () => {
 
 jest.mock('electron-is-dev', () => false);
 
-jest.mock('main/i18nManager', () => ({
-    localizeMessage: jest.fn().mockReturnValue(''),
-}));
-
 jest.mock('uuid', () => ({
     v4: jest.fn().mockImplementation(() => `uid-${++mockUuidCounter}`),
 }));
