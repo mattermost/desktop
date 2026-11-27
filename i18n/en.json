@@ -937,7 +937,7 @@
   },
   "renderer.components.settingsPage.afterRestart": {
     "defaultMessage": "Setting takes effect after restarting the app.",
-    "description": ""
+    "description": "Standalone sentence in the desktop app Settings modal, rendered as its own message after the help text of several settings (separated by a space or a line break), or alone as the help text under the 'Show icon in the notification area' / 'Show icon in the menu bar' checkbox; warns that the change only applies after an app restart. 'Setting' is a noun (this setting)."
   },
   "renderer.components.settingsPage.appLanguage": {
     "defaultMessage": "App Language",
@@ -1020,8 +1020,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.enableSentry.description": {
-    "defaultMessage": "If enabled, error reports and crash information will be sent to help identify and fix issues in the application. Setting takes effect after restarting the app.",
-    "description": ""
+    "defaultMessage": "If enabled, error reports and crash information will be sent to help identify and fix issues in the application.",
+    "description": "Help text under the 'Send error reports to help improve the app' checkbox in Settings > Advanced, explaining what crash reporting does. The separate sentence 'Setting takes effect after restarting the app.' follows it."
   },
   "renderer.components.settingsPage.enableSessionAttributes": {
     "defaultMessage": "Enable session attributes",
@@ -1052,12 +1052,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.flashWindow.description.linuxFunctionality": {
-    "defaultMessage": "This functionality may not work with all Linux window managers.",
-    "description": ""
-  },
-  "renderer.components.settingsPage.flashWindow.description.note": {
-    "defaultMessage": "NOTE: ",
-    "description": ""
+    "defaultMessage": "<b>NOTE:</b> This functionality may not work with all Linux window managers.",
+    "description": "Caveat shown in italics on a new line after the taskbar-flash help text in Settings > Notifications, on Linux only. <b>…</b> wraps the 'NOTE:' label, shown in bold; keep the tags around your translation of that label."
   },
   "renderer.components.settingsPage.fullscreen": {
     "defaultMessage": "Open app in full screen",
@@ -1205,7 +1201,11 @@
   },
   "renderer.components.settingsPage.trayIcon.show": {
     "defaultMessage": "Show icon in the notification area",
-    "description": ""
+    "description": "Checkbox label in Settings > General on Linux; toggles the app's icon in the notification area (system tray) of the desktop panel. macOS shows 'Show icon in the menu bar' instead."
+  },
+  "renderer.components.settingsPage.trayIcon.show.mac": {
+    "defaultMessage": "Show icon in the menu bar",
+    "description": "Checkbox label in Settings > General on macOS; toggles the app's icon in the macOS menu bar (the status icons at the top right of the screen). Use the name macOS gives the menu bar in your language."
   },
   "renderer.components.settingsPage.trayIcon.theme.dark": {
     "defaultMessage": "Dark",

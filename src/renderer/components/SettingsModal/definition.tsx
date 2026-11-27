@@ -97,7 +97,12 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                     component: CheckSetting,
                     condition: window.process.platform === 'darwin' || window.process.platform === 'linux',
                     props: {
-                        label: (
+                        label: window.process.platform === 'darwin' ? (
+                            <FormattedMessage
+                                id='renderer.components.settingsPage.trayIcon.show.mac'
+                                defaultMessage='Show icon in the menu bar'
+                            />
+                        ) : (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.trayIcon.show'
                                 defaultMessage='Show icon in the notification area'
@@ -513,10 +518,17 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             />
                         ),
                         subLabel: (
-                            <FormattedMessage
-                                id='renderer.components.settingsPage.enableSentry.description'
-                                defaultMessage='If enabled, error reports and crash information will be sent to help identify and fix issues in the application. Setting takes effect after restarting the app.'
-                            />
+                            <>
+                                <FormattedMessage
+                                    id='renderer.components.settingsPage.enableSentry.description'
+                                    defaultMessage='If enabled, error reports and crash information will be sent to help identify and fix issues in the application.'
+                                />
+                                &nbsp;
+                                <FormattedMessage
+                                    id='renderer.components.settingsPage.afterRestart'
+                                    defaultMessage='Setting takes effect after restarting the app.'
+                                />
+                            </>
                         ),
                     },
                 },

@@ -85,15 +85,12 @@ export default function NotificationSetting({
                     <>
                         <br/>
                         <em>
-                            <strong>
-                                <FormattedMessage
-                                    id='renderer.components.settingsPage.flashWindow.description.note'
-                                    defaultMessage='NOTE: '
-                                />
-                            </strong>
                             <FormattedMessage
                                 id='renderer.components.settingsPage.flashWindow.description.linuxFunctionality'
-                                defaultMessage='This functionality may not work with all Linux window managers.'
+                                defaultMessage='<b>NOTE:</b> This functionality may not work with all Linux window managers.'
+                                values={{
+                                    b: (msg: React.ReactNode) => <strong>{msg}</strong>,
+                                }}
                             />
                         </em>
                     </>}
