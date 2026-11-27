@@ -288,7 +288,6 @@
   "renderer.components.settingsPage.general": "常规",
   "renderer.components.settingsPage.header": "桌面应用设置",
   "renderer.components.settingsPage.language": "语言",
-  "renderer.components.settingsPage.launchAppMinimized": "启动后最小化窗口至系统托盘",
   "renderer.components.settingsPage.loadingConfig": "正在加载配置...",
   "renderer.components.settingsPage.loggingLevel": "日志级别",
   "renderer.components.settingsPage.loggingLevel.description": "日志记录有助于开发者解决桌面应用可能遇到的问题。",
