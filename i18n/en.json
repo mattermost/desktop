@@ -1461,7 +1461,7 @@
   },
   "renderer.modals.preAuth.proxyMessage": {
     "defaultMessage": "The proxy at {url} requires additional authentication before you can proceed.",
-    "description": ""
+    "description": "Subheader of the username/password popup when an HTTP proxy demands authentication; {url} is the proxy's host and port, such as proxy.example.com:8080, not translated."
   },
   "renderer.modals.preAuth.proxyTitle": {
     "defaultMessage": "Proxy authentication required",
