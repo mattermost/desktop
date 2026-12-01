@@ -427,6 +427,7 @@ export const joinCallOptsSchema = Joi.object({
     rootID: Joi.string().allow('').required(),
     channelURL: Joi.string().required(),
     startingCall: Joi.boolean(),
+    pluginID: Joi.string(),
 });
 
 export const desktopSourcesOptsSchema = Joi.object({
