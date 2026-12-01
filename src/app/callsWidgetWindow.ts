@@ -37,6 +37,7 @@ import {Logger} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import {
     CALLS_PLUGIN_ID,
+    PLUGIN_ID_PATTERN,
     MAX_DESKTOP_SOURCE_THUMBNAIL_DIMENSION,
     MINIMUM_CALLS_WIDGET_HEIGHT,
     MINIMUM_CALLS_WIDGET_WIDTH,
@@ -151,6 +152,10 @@ export class CallsWidgetWindow {
         return this.options?.callID;
     }
 
+    get pluginID() {
+        return this.options?.pluginID;
+    }
+
     get mainViewId() {
         return this.mainView?.id;
     }
@@ -195,7 +200,7 @@ export class CallsWidgetWindow {
         const u = parseURL(new URL(serverURL)) as URL;
 
         u.pathname = getFormattedPathName(u.pathname);
-        u.pathname += `plugins/${CALLS_PLUGIN_ID}/standalone/widget.html`;
+        u.pathname += `plugins/${this.options?.pluginID ?? CALLS_PLUGIN_ID}/standalone/widget.html`;
 
         if (this.options?.callID) {
             u.searchParams.append('call_id', this.options.callID);
@@ -395,7 +400,7 @@ export class CallsWidgetWindow {
         if (!serverURL) {
             return {action: 'deny' as const};
         }
-        if (isCallsPopOutURL(serverURL, parsedURL, this.options?.callID)) {
+        if (isCallsPopOutURL(serverURL, parsedURL, this.options.callID, this.options.pluginID)) {
             return {
                 action: 'allow' as const,
                 overrideBrowserWindowOptions: {
@@ -671,11 +676,19 @@ export class CallsWidgetWindow {
             ipcMain.on(CALLS_JOINED_CALL, connected);
         });
 
+        let pluginID = CALLS_PLUGIN_ID;
+        if (msg.pluginID && PLUGIN_ID_PATTERN.test(msg.pluginID)) {
+            pluginID = msg.pluginID;
+        } else if (msg.pluginID) {
+            log.warn('handleCreateCallsWidgetWindow', 'malformed pluginID, falling back to the default', {pluginID: msg.pluginID});
+        }
+
         this.init(primaryWebContentsView, {
             callID: msg.callID,
             title: msg.title,
             rootID: msg.rootID,
             channelURL: msg.channelURL,
+            pluginID,
         });
 
         return promise;

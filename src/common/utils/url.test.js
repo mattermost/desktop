@@ -344,6 +344,49 @@ describe('common/utils/url', () => {
             )).toBe(false);
         });
 
+        it('should default to com.mattermost.calls when no plugin ID is given', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls/expanded/callid'),
+                'callid',
+            )).toBe(true);
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+            )).toBe(false);
+        });
+
+        it('should match a non-default plugin ID on a server with a subpath', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org/subpath'),
+                new URL('http://example.org/subpath/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(true);
+            expect(isCallsPopOutURL(
+                new URL('http://example.org/subpath'),
+                new URL('http://example.org/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(false);
+        });
+
+        it('should only match the given plugin ID', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(true);
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(false);
+        });
+
         it('should match with regex path embedded', () => {
             expect(isCallsPopOutURL(
                 new URL('http://example.com/path(a+)+'),
