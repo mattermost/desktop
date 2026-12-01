@@ -5,6 +5,12 @@
 inheritance: true
 
 reviews:
+  review_status: false
+  auto_review:
+    drafts: false
+  auto_approvals:
+    enabled: true
+
   labeling_instructions:
     - label: "3: Security Review"
       instructions: |
