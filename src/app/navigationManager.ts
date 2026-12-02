@@ -39,8 +39,6 @@ export class NavigationManager {
 
         ipcMain.handle(REQUEST_BROWSER_HISTORY_STATUS, this.handleRequestBrowserHistoryStatus);
         ipcMain.on(HISTORY, this.handleHistory);
-
-        // The web app can push an empty path (e.g. `<Link to="">`), which history resolves to `/`
         ipcMain.on(BROWSER_HISTORY_PUSH, ipcValidate(this.handleBrowserHistoryPush, [Joi.string().allow('').required()]));
     }
 
