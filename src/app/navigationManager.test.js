@@ -1,6 +1,8 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {ipcMain} from 'electron';
+
 import CallsWidgetWindow from 'app/callsWidgetWindow';
 import MainWindow from 'app/mainWindow/mainWindow';
 import MessageModal from 'app/mainWindow/modals/messageModal';
@@ -410,6 +412,37 @@ describe('app/navigationManager', () => {
 
             expect(mockView.sendToRenderer).toHaveBeenCalledWith(BROWSER_HISTORY_PUSH, '/team/channel');
             expect(mockView.updateHistoryButton).toHaveBeenCalled();
+        });
+
+        describe('IPC validation', () => {
+            const getRegisteredListener = () => {
+                ipcMain.on.mockClear();
+                // eslint-disable-next-line no-new
+                new NavigationManager();
+                return ipcMain.on.mock.calls.find(([channel]) => channel === BROWSER_HISTORY_PUSH)[1];
+            };
+
+            it('should forward an empty path so the web app can resolve it to the root', () => {
+                const listener = getRegisteredListener();
+
+                listener({sender: {id: 1}}, '');
+
+                expect(mockView.sendToRenderer).toHaveBeenCalledWith(BROWSER_HISTORY_PUSH, '');
+                expect(mockView.updateHistoryButton).toHaveBeenCalled();
+            });
+
+            it.each([
+                ['undefined', undefined],
+                ['a number', 1],
+                ['an object', {pathname: '/team/channel'}],
+            ])('should not process browser history push when the path is %s', (_, path) => {
+                const listener = getRegisteredListener();
+
+                listener({sender: {id: 1}}, path);
+
+                expect(mockView.sendToRenderer).not.toHaveBeenCalled();
+                expect(mockView.updateHistoryButton).not.toHaveBeenCalled();
+            });
         });
 
         it('should not process browser history push when view not found', () => {
