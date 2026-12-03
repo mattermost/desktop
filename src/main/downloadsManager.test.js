@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import {app, shell} from 'electron';
+import {app, dialog, shell} from 'electron';
 import {getDoNotDisturb as getDarwinDoNotDisturb} from 'macos-notification-state';
 
 import Config from 'common/config';
@@ -30,6 +30,9 @@ jest.mock('electron', () => {
             getAppPath: jest.fn(),
             getPath: jest.fn(() => '/valid/downloads/path'),
             startAccessingSecurityScopedResource: jest.fn(),
+        },
+        dialog: {
+            showSaveDialog: jest.fn(),
         },
         WebContentsView: jest.fn().mockImplementation(() => ({
             webContents: {
@@ -76,6 +79,8 @@ jest.mock('fs', () => ({
     readFileSync: jest.fn().mockImplementation((text) => text),
     writeFile: jest.fn(),
     copyFileSync: jest.fn(),
+    mkdtempSync: jest.fn(),
+    rmSync: jest.fn(),
 }));
 jest.mock('macos-notification-state', () => ({
     getDoNotDisturb: jest.fn(),
@@ -179,6 +184,191 @@ describe('main/downloadsManager', () => {
             totalBytes: 4242,
             type: 'file',
         }});
+    });
+
+    describe('MM-72634 - blob downloads', () => {
+        const tempDir = '/valid/downloads/path/mm-download-abc123';
+        const tempFile = `${tempDir}/archive.zip`;
+        const webContents = {id: 0, downloadURL: jest.fn()};
+
+        const createBlobItem = () => {
+            let savePath = '';
+            let onDone;
+            return {
+                ...item,
+                getFilename: () => 'archive.zip',
+                getMimeType: () => 'application/zip',
+                getURL: () => 'blob:https://server.com/a1b2c3',
+                getSavePath: () => savePath,
+                get savePath() {
+                    return savePath;
+                },
+                setSavePath: jest.fn((newPath) => {
+                    savePath = newPath;
+                }),
+                hasUserGesture: jest.fn(() => true),
+                once: jest.fn((eventName, cb) => {
+                    if (eventName === 'done') {
+                        onDone = cb;
+                    }
+                }),
+                cancel: jest.fn(() => onDone?.({}, 'cancelled')),
+                finish: (state) => onDone({}, state),
+            };
+        };
+
+        beforeEach(() => {
+            path.parse.mockImplementation(jest.requireActual('path').parse);
+            fs.mkdtempSync.mockReturnValue(tempDir);
+            fs.copyFileSync.mockReset();
+        });
+
+        afterEach(() => {
+            fs.copyFileSync.mockReset();
+        });
+
+        it('should keep the original download and copy it to the download folder once done', async () => {
+            const dl = new DownloadsManager({});
+            const event = {preventDefault: jest.fn()};
+            const blobItem = createBlobItem();
+
+            const handled = dl.handleNewDownload(event, blobItem, webContents);
+            expect(blobItem.setSavePath).toHaveBeenCalledWith(tempFile);
+            blobItem.finish('completed');
+            await handled;
+
+            expect(event.preventDefault).not.toHaveBeenCalled();
+            expect(webContents.downloadURL).not.toHaveBeenCalled();
+            expect(fs.mkdtempSync).toHaveBeenCalledWith(path.join('/valid/downloads/path', 'mm-download-'));
+            expect(app.getPath).toHaveBeenCalledWith('temp');
+            expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, `${downloadLocationMock}/archive.zip`);
+            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync.mock.invocationCallOrder[0]).toBeGreaterThan(fs.copyFileSync.mock.invocationCallOrder[0]);
+            expect(dl.downloads['archive.zip']).toMatchObject({
+                filename: 'archive.zip',
+                location: `${downloadLocationMock}/archive.zip`,
+                state: 'completed',
+            });
+        });
+
+        it('should save to the path and bookmark chosen in the save dialog', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+            dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
+            const stopAccessing = jest.fn();
+            app.startAccessingSecurityScopedResource.mockReturnValue(stopAccessing);
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            blobItem.finish('completed');
+            await handled;
+
+            expect(app.startAccessingSecurityScopedResource).toHaveBeenCalledWith('some-bookmark');
+            expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, '/chosen/renamed.zip');
+            expect(stopAccessing).toHaveBeenCalled();
+            expect(dl.bookmarks.get('renamed.zip')).toEqual({originalPath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
+            expect(dl.downloads['renamed.zip']).toMatchObject({
+                filename: 'renamed.zip',
+                location: '/chosen/renamed.zip',
+                state: 'completed',
+                bookmark: 'some-bookmark',
+            });
+        });
+
+        it('should cancel the download and remove the temporary file when the save dialog is cancelled', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+            dialog.showSaveDialog.mockResolvedValue({canceled: true});
+
+            await dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+
+            expect(blobItem.cancel).toHaveBeenCalled();
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(dl.downloads).toEqual({});
+        });
+
+        it('should mark the download as interrupted when it cannot be copied to its destination', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            fs.copyFileSync.mockImplementation(() => {
+                throw new Error('EACCES: permission denied');
+            });
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            blobItem.finish('completed');
+            await handled;
+
+            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(dl.downloads['archive.zip'].state).toBe('interrupted');
+        });
+
+        it('should not copy or bookmark a blob download that did not complete', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+            dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            blobItem.finish('interrupted');
+            await handled;
+
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(app.startAccessingSecurityScopedResource).not.toHaveBeenCalled();
+            expect(dl.bookmarks.has('renamed.zip')).toBe(false);
+            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(dl.downloads['renamed.zip'].state).toBe('interrupted');
+        });
+
+        it('should stop accessing the bookmark and not record it when the copy to the chosen location fails', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+            dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
+            const stopAccessing = jest.fn();
+            app.startAccessingSecurityScopedResource.mockReturnValue(stopAccessing);
+            fs.copyFileSync.mockImplementation(() => {
+                throw new Error('ENOENT: no such file or directory');
+            });
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            blobItem.finish('completed');
+            await handled;
+
+            expect(stopAccessing).toHaveBeenCalled();
+            expect(dl.bookmarks.has('renamed.zip')).toBe(false);
+            expect(dl.downloads['renamed.zip']).toMatchObject({state: 'interrupted', bookmark: undefined});
+            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+        });
+
+        it('should cancel the download without throwing when the temporary folder cannot be created', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            fs.mkdtempSync.mockImplementationOnce(() => {
+                throw new Error('ENOSPC: no space left on device');
+            });
+
+            await expect(dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents)).resolves.not.toThrow();
+
+            expect(blobItem.cancel).toHaveBeenCalled();
+            expect(blobItem.setSavePath).not.toHaveBeenCalled();
+            expect(dl.downloads).toEqual({});
+        });
+
+        it('should still record the download when the temporary folder cannot be removed', async () => {
+            const dl = new DownloadsManager({});
+            const blobItem = createBlobItem();
+            fs.rmSync.mockImplementationOnce(() => {
+                throw new Error('EBUSY: resource busy or locked');
+            });
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            blobItem.finish('completed');
+            await expect(handled).resolves.not.toThrow();
+
+            expect(dl.downloads['archive.zip'].state).toBe('completed');
+        });
     });
 
     it('should monitor network to retrieve the file size of downloading items', () => {
