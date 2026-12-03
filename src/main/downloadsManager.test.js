@@ -251,7 +251,7 @@ describe('main/downloadsManager', () => {
             expect(webContents.downloadURL).not.toHaveBeenCalled();
             expect(fs.mkdtempSync).toHaveBeenCalledWith(path.join('/valid/downloads/path', 'mm-download-'));
             expect(app.getPath).toHaveBeenCalledWith('temp');
-            expect(fs.mkdirSync).toHaveBeenCalledWith(downloadLocationMock, {recursive: true});
+            expect(fs.mkdirSync).toHaveBeenCalledWith(path.normalize(downloadLocationMock), {recursive: true});
             expect(fs.mkdirSync.mock.invocationCallOrder[0]).toBeLessThan(fs.copyFileSync.mock.invocationCallOrder[0]);
             expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
             expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
