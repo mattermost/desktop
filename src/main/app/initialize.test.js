@@ -413,14 +413,41 @@ describe('main/app/initialize', () => {
                 expect(callback).toHaveBeenCalledWith({cancel: true});
             });
 
-            it('allows the request when the policy check throws', async () => {
+            it('cancels the request when the policy check rejects', async () => {
                 const handler = await getRegisteredHandler();
-                jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'shouldCancelLocalNetworkRequest').mockRejectedValueOnce(new Error('boom'));
+                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'shouldCancelLocalNetworkRequest').mockRejectedValueOnce(new Error('boom'));
                 const callback = jest.fn();
 
                 await handler({url: 'http://127.0.0.1:7777/secret', webContentsId: SERVER_WEBCONTENTS_ID, resourceType: 'xhr'}, callback);
+                spy.mockRestore();
 
-                expect(callback).toHaveBeenCalledWith({});
+                expect(callback).toHaveBeenCalledTimes(1);
+                expect(callback).toHaveBeenCalledWith({cancel: true});
+            });
+
+            it('cancels the request when the policy check throws synchronously', async () => {
+                const handler = await getRegisteredHandler();
+                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'shouldCancelLocalNetworkRequest').mockImplementationOnce(() => {
+                    throw new Error('boom');
+                });
+                const callback = jest.fn();
+
+                await handler({url: 'https://example.com/', webContentsId: SERVER_WEBCONTENTS_ID, resourceType: 'xhr'}, callback);
+                spy.mockRestore();
+
+                expect(callback).toHaveBeenCalledTimes(1);
+                expect(callback).toHaveBeenCalledWith({cancel: true});
+            });
+
+            it('cancels server-view requests to local targets with oversized or NULL-containing URLs', async () => {
+                const handler = await getRegisteredHandler();
+                const callback = jest.fn();
+
+                await handler({url: `http://127.0.0.1:7777/?q=${'x'.repeat(8192)}`, webContentsId: SERVER_WEBCONTENTS_ID, resourceType: 'xhr'}, callback);
+                await handler({url: 'http://127.0.0.1:7777/?x=%00', webContentsId: SERVER_WEBCONTENTS_ID, resourceType: 'xhr'}, callback);
+
+                expect(callback).toHaveBeenNthCalledWith(1, {cancel: true});
+                expect(callback).toHaveBeenNthCalledWith(2, {cancel: true});
             });
         });
     });
