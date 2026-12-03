@@ -12,6 +12,29 @@ jest.mock('common/servers/serverManager', () => ({
     getAllServers: jest.fn(),
 }));
 
+const MAX_URL_LENGTH = 8192;
+
+const localTargets = [
+    'http://localhost',
+    'http://app.localhost:3000',
+    'http://127.0.0.1:8000',
+    'http://10.0.0.5',
+    'http://192.168.1.1',
+    'http://172.16.0.1',
+    'http://169.254.169.254',
+    'http://[::1]:8080',
+    'ws://127.0.0.1:7777',
+];
+
+const oversizedOrNullSuffixes = [
+    ['an oversized query string', `/?q=${'x'.repeat(MAX_URL_LENGTH)}`],
+    ['an oversized fragment', `/#${'x'.repeat(MAX_URL_LENGTH)}`],
+    ['an encoded NULL in the query string', '/?x=%00'],
+    ['an encoded NULL in the path', '/a%00b'],
+    ['an encoded NULL in the fragment', '/#%00'],
+    ['a raw NULL in the query string', '/?x=\0'],
+];
+
 describe('main/security/localNetworkAccess', () => {
     const emptyLookup = jest.fn().mockResolvedValue([]);
     const mockServerManager = jest.mocked(ServerManager);
@@ -139,6 +162,56 @@ describe('main/security/localNetworkAccess', () => {
             const lookup = jest.fn().mockResolvedValue([{address: '8.8.8.8'}]);
             await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest('wss://realtime.example.com', [], lookup)).resolves.toBe(false);
         });
+
+        describe.each(localTargets)('local/private target %s', (target) => {
+            it.each(oversizedOrNullSuffixes)('blocks requests with %s', async (_, suffix) => {
+                await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(`${target}${suffix}`, [], emptyLookup)).resolves.toBe(true);
+            });
+        });
+
+        it.each(oversizedOrNullSuffixes)('blocks hostnames resolving to private addresses with %s', async (_, suffix) => {
+            const lookup = jest.fn().mockResolvedValue([{address: '10.0.0.5'}]);
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(`http://printer.corp${suffix}`, [], lookup)).resolves.toBe(true);
+        });
+
+        it.each(oversizedOrNullSuffixes)('allows configured local server origins with %s', async (_, suffix) => {
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(
+                `http://192.168.1.10:8065/api/v4/x${suffix}`,
+                [new URL('http://192.168.1.10:8065')],
+                emptyLookup,
+            )).resolves.toBe(false);
+        });
+
+        it.each(oversizedOrNullSuffixes)('allows public targets with %s', async (_, suffix) => {
+            const lookup = jest.fn().mockResolvedValue([{address: '93.184.216.34'}]);
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(`https://example.com${suffix}`, [], lookup)).resolves.toBe(false);
+        });
+
+        it.each([
+            'http://[invalid',
+            'not a url',
+            'http://',
+        ])('blocks unparseable URL %s', async (rawURL) => {
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(rawURL, [], emptyLookup)).resolves.toBe(true);
+        });
+
+        it.each([
+            'http://[::]:7777/',
+            'ws://[::]:7777/',
+            'http://[0:0:0:0:0:0:0:0]:7777/',
+        ])('blocks the IPv6 unspecified address %s', async (rawURL) => {
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(rawURL, [], emptyLookup)).resolves.toBe(true);
+        });
+
+        it.each([
+            'http://localhost.:3000/',
+            'http://LOCALHOST.:3000/',
+            'http://app.localhost.:3000/',
+            'ws://app.localhost.:7777/',
+        ])('blocks trailing-dot localhost name %s even when DNS lookup fails', async (rawURL) => {
+            const failingLookup = jest.fn().mockRejectedValue(Object.assign(new Error('getaddrinfo ENOTFOUND'), {code: 'ENOTFOUND'}));
+            await expect(localNetworkAccessManager.shouldBlockLocalNetworkRequest(rawURL, [], failingLookup)).resolves.toBe(true);
+        });
     });
 
     describe('shouldCancelLocalNetworkRequest', () => {
@@ -197,11 +270,68 @@ describe('main/security/localNetworkAccess', () => {
             )).resolves.toBe(false);
         });
 
+        it.each([
+            'http://[::]:7777/secret',
+            'http://app.localhost.:7777/secret',
+        ])('blocks server view requests to loopback-equivalent host %s', async (url) => {
+            const failingLookup = jest.fn().mockRejectedValue(Object.assign(new Error('getaddrinfo ENOTFOUND'), {code: 'ENOTFOUND'}));
+            await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
+                {
+                    url,
+                    webContentsId: 1,
+                },
+                failingLookup,
+            )).resolves.toBe(true);
+        });
+
         it('allows unowned requests to public targets', async () => {
             const lookup = jest.fn().mockResolvedValue([{address: '8.8.8.8'}]);
             await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
                 {
                     url: 'https://mattermost.com',
+                },
+                lookup,
+            )).resolves.toBe(false);
+        });
+
+        describe.each(localTargets)('local/private target %s', (target) => {
+            it.each(oversizedOrNullSuffixes)('blocks server view requests with %s', async (_, suffix) => {
+                await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
+                    {
+                        url: `${target}${suffix}`,
+                        webContentsId: 1,
+                    },
+                    emptyLookup,
+                )).resolves.toBe(true);
+            });
+
+            it.each(oversizedOrNullSuffixes)('blocks unowned requests with %s', async (_, suffix) => {
+                await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
+                    {
+                        url: `${target}${suffix}`,
+                    },
+                    emptyLookup,
+                )).resolves.toBe(true);
+            });
+        });
+
+        it.each(oversizedOrNullSuffixes)('allows configured local server origins with %s', async (_, suffix) => {
+            mockServerManager.getAllServers.mockReturnValue([{url: new URL('http://192.168.1.10:8065')} as unknown as MattermostServer]);
+            await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
+                {
+                    url: `http://192.168.1.10:8065/api/v4/x${suffix}`,
+                    webContentsId: 1,
+                },
+                emptyLookup,
+            )).resolves.toBe(false);
+        });
+
+        it.each(oversizedOrNullSuffixes)('allows public targets with %s', async (_, suffix) => {
+            const lookup = jest.fn().mockResolvedValue([{address: '93.184.216.34'}]);
+            await expect(localNetworkAccessManager.shouldCancelLocalNetworkRequest(
+                {
+                    url: `https://example.com${suffix}`,
+                    webContentsId: 1,
                 },
                 lookup,
             )).resolves.toBe(false);
