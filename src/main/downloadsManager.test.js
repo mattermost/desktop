@@ -79,6 +79,7 @@ jest.mock('fs', () => ({
     readFileSync: jest.fn().mockImplementation((text) => text),
     writeFile: jest.fn(),
     copyFileSync: jest.fn(),
+    mkdirSync: jest.fn(),
     mkdtempSync: jest.fn(),
     rmSync: jest.fn(),
 }));
@@ -188,7 +189,14 @@ describe('main/downloadsManager', () => {
 
     describe('MM-72634 - blob downloads', () => {
         const tempDir = '/valid/downloads/path/mm-download-abc123';
-        const tempFile = `${tempDir}/archive.zip`;
+        const tempFile = path.join(tempDir, 'archive.zip');
+        const managers = [];
+
+        const createManager = () => {
+            const dl = new DownloadsManager({});
+            managers.push(dl);
+            return dl;
+        };
         const webContents = {id: 0, downloadURL: jest.fn()};
 
         const createBlobItem = () => {
@@ -221,14 +229,16 @@ describe('main/downloadsManager', () => {
             path.parse.mockImplementation(jest.requireActual('path').parse);
             fs.mkdtempSync.mockReturnValue(tempDir);
             fs.copyFileSync.mockReset();
+            fs.mkdirSync.mockReset();
         });
 
         afterEach(() => {
             fs.copyFileSync.mockReset();
+            managers.splice(0).forEach((dl) => dl.onClose());
         });
 
         it('should keep the original download and copy it to the download folder once done', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const event = {preventDefault: jest.fn()};
             const blobItem = createBlobItem();
 
@@ -241,18 +251,20 @@ describe('main/downloadsManager', () => {
             expect(webContents.downloadURL).not.toHaveBeenCalled();
             expect(fs.mkdtempSync).toHaveBeenCalledWith(path.join('/valid/downloads/path', 'mm-download-'));
             expect(app.getPath).toHaveBeenCalledWith('temp');
-            expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, `${downloadLocationMock}/archive.zip`);
+            expect(fs.mkdirSync).toHaveBeenCalledWith(downloadLocationMock, {recursive: true});
+            expect(fs.mkdirSync.mock.invocationCallOrder[0]).toBeLessThan(fs.copyFileSync.mock.invocationCallOrder[0]);
+            expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
             expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
             expect(fs.rmSync.mock.invocationCallOrder[0]).toBeGreaterThan(fs.copyFileSync.mock.invocationCallOrder[0]);
             expect(dl.downloads['archive.zip']).toMatchObject({
                 filename: 'archive.zip',
-                location: `${downloadLocationMock}/archive.zip`,
+                location: path.join(downloadLocationMock, 'archive.zip'),
                 state: 'completed',
             });
         });
 
         it('should save to the path and bookmark chosen in the save dialog', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
             dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
@@ -276,7 +288,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should cancel the download and remove the temporary file when the save dialog is cancelled', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
             dialog.showSaveDialog.mockResolvedValue({canceled: true});
@@ -290,7 +302,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should mark the download as interrupted when it cannot be copied to its destination', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             fs.copyFileSync.mockImplementation(() => {
                 throw new Error('EACCES: permission denied');
@@ -305,7 +317,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should not copy or bookmark a blob download that did not complete', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
             dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
@@ -322,7 +334,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should stop accessing the bookmark and not record it when the copy to the chosen location fails', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
             dialog.showSaveDialog.mockResolvedValue({canceled: false, filePath: '/chosen/renamed.zip', bookmark: 'some-bookmark'});
@@ -343,7 +355,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should cancel the download without throwing when the temporary folder cannot be created', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             fs.mkdtempSync.mockImplementationOnce(() => {
                 throw new Error('ENOSPC: no space left on device');
@@ -357,7 +369,7 @@ describe('main/downloadsManager', () => {
         });
 
         it('should still record the download when the temporary folder cannot be removed', async () => {
-            const dl = new DownloadsManager({});
+            const dl = createManager();
             const blobItem = createBlobItem();
             fs.rmSync.mockImplementationOnce(() => {
                 throw new Error('EBUSY: resource busy or locked');

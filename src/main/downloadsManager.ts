@@ -164,6 +164,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
                 try {
                     const stopAccessing = destination.bookmark ? app.startAccessingSecurityScopedResource(destination.bookmark) : undefined;
                     try {
+                        fs.mkdirSync(path.dirname(destination.filePath), {recursive: true});
                         fs.copyFileSync(item.getSavePath(), destination.filePath);
                     } finally {
                         stopAccessing?.();
