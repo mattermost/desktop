@@ -5,6 +5,9 @@ export type CallsWidgetWindowConfig = {
     title: string;
     rootID: string;
     channelURL: string;
+    pluginID: string;
 }
 
-export type CallsJoinCallMessage = CallsWidgetWindowConfig;
+export type CallsJoinCallMessage = Omit<CallsWidgetWindowConfig, 'pluginID'> & {
+    pluginID?: string;
+};

@@ -116,7 +116,7 @@ export class WebContentsEventManager {
             }
 
             const callID = CallsWidgetWindow.callID;
-            if (serverURL && callID && isCallsPopOutURL(serverURL, parsedURL, callID)) {
+            if (serverURL && callID && isCallsPopOutURL(serverURL, parsedURL, callID, CallsWidgetWindow.pluginID)) {
                 return;
             }
 

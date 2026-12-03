@@ -5,7 +5,7 @@ import {isHttpsUri, isHttpUri, isUri} from 'valid-url';
 
 import buildConfig from 'common/config/buildConfig';
 import {MAX_URL_LENGTH, WEBSOCKET_PROTOCOL_EQUIVALENTS} from 'common/constants';
-import {nonTeamUrlPaths, CALLS_PLUGIN_ID} from 'common/utils/constants';
+import {nonTeamUrlPaths, CALLS_PLUGIN_IDS} from 'common/utils/constants';
 
 export const getFormattedPathName = (pn: string) => (pn.endsWith('/') ? pn : `${pn}/`);
 export const parseURL = (inputURL: string | URL) => {
@@ -124,16 +124,16 @@ export const isTeamUrl = (serverURL: URL, inputURL: URL, withApi?: boolean) => {
     return !(paths.some((testPath) => isUrlType(testPath, serverURL, inputURL)));
 };
 
-export const isCallsPopOutURL = (serverURL: URL, inputURL: URL, callID: string) => {
+export const isCallsPopOutURL = (serverURL: URL, inputURL: URL, callID: string, pluginID?: string) => {
     const matches = inputURL.pathname.match(new RegExp(`^${escapeRegExp(getFormattedPathName(serverURL.pathname))}([A-Za-z0-9-_]+)/`, 'i'));
     if (matches?.length !== 2) {
         return false;
     }
 
     const teamName = matches[1];
-    const subPath = `${teamName}/${CALLS_PLUGIN_ID}/expanded/${callID}`;
+    const pluginIDs = pluginID ? [pluginID] : CALLS_PLUGIN_IDS;
 
-    return isUrlType(subPath, serverURL, inputURL);
+    return pluginIDs.some((id) => isUrlType(`${teamName}/${id}/expanded/${callID}`, serverURL, inputURL));
 };
 
 /**

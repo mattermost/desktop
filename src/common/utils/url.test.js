@@ -344,6 +344,37 @@ describe('common/utils/url', () => {
             )).toBe(false);
         });
 
+        it('should match any known calls plugin ID when none is given', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+            )).toBe(true);
+        });
+
+        it('should not match an unknown plugin ID', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.example.calls/expanded/callid'),
+                'callid',
+            )).toBe(false);
+        });
+
+        it('should only match the given plugin ID', () => {
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls_v2/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(true);
+            expect(isCallsPopOutURL(
+                new URL('http://example.org'),
+                new URL('http://example.org/team/com.mattermost.calls/expanded/callid'),
+                'callid',
+                'com.mattermost.calls_v2',
+            )).toBe(false);
+        });
+
         it('should match with regex path embedded', () => {
             expect(isCallsPopOutURL(
                 new URL('http://example.com/path(a+)+'),
