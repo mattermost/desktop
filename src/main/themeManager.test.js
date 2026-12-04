@@ -3,11 +3,13 @@
 
 'use strict';
 
-import {ipcMain} from 'electron';
+import {ipcMain, nativeTheme} from 'electron';
 
 import {
     DARK_MODE_CHANGE,
     RESET_THEME,
+    SERVER_SWITCHED,
+    SERVER_THEME_CHANGED,
     UPDATE_THEME,
 } from 'common/communication';
 import ServerManager from 'common/servers/serverManager';
@@ -19,12 +21,18 @@ jest.mock('electron', () => {
     const EventEmitter = jest.requireActual('events');
     const mockIpcMain = new EventEmitter();
     mockIpcMain.handle = jest.fn((event, handler) => mockIpcMain.on(event, handler));
+    let themeSource = 'system';
 
     return {
         ipcMain: mockIpcMain,
         mockIpcMain,
         nativeTheme: {
-            themeSource: 'light',
+            get themeSource() {
+                return themeSource;
+            },
+            set themeSource(source) {
+                themeSource = source;
+            },
         },
     };
 });
@@ -33,22 +41,13 @@ jest.mock('common/config', () => ({
     themeSyncing: true,
 }));
 
-jest.mock('main/utils', () => ({
-    isLightColor: jest.fn(),
-}));
-
 jest.mock('common/servers/serverManager', () => {
     const EventEmitter = jest.requireActual('events');
-    const mockServerManager = new EventEmitter();
-
-    return {
-        on: jest.fn((event, handler) => mockServerManager.on(event, handler)),
-        emit: jest.fn((event, ...args) => mockServerManager.emit(event, ...args)),
+    return Object.assign(new EventEmitter(), {
         getCurrentServerId: jest.fn(),
         getServer: jest.fn(),
         getAllServers: jest.fn(),
-        mockServerManager,
-    };
+    });
 });
 
 jest.mock('common/views/viewManager', () => {
@@ -70,6 +69,8 @@ describe('ThemeManager', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        nativeTheme.themeSource = 'system';
+        ServerManager.removeAllListeners();
 
         const {EventEmitter} = jest.requireActual('events');
 
@@ -93,8 +94,8 @@ describe('ThemeManager', () => {
     afterEach(() => {
         // Clean up event listeners to avoid memory leaks
         ipcMain.removeAllListeners();
-        ServerManager.mockServerManager.removeAllListeners();
         ViewManager.mockViewManager.removeAllListeners();
+        jest.restoreAllMocks();
         jest.resetAllMocks();
     });
 
@@ -319,6 +320,72 @@ describe('ThemeManager', () => {
 
             expect(mockWebContents.send).toHaveBeenCalledWith(UPDATE_THEME, mockTheme);
             expect(mockWebContents2.send).toHaveBeenCalledWith(UPDATE_THEME, mockTheme);
+        });
+    });
+
+    describe('native theme source', () => {
+        it.each(['light', 'dark'])('releases a pinned %s source when the active server follows the OS', (source) => {
+            const theme = {isUsingSystemTheme: true, centerChannelBg: '#222222'};
+            ServerManager.getCurrentServerId.mockReturnValue('active');
+            ServerManager.getServer.mockReturnValue({theme});
+            themeManager.registerMainWindowView(mockWebContents);
+            nativeTheme.themeSource = source;
+            const writeSource = jest.spyOn(nativeTheme, 'themeSource', 'set');
+
+            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
+            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
+
+            expect(nativeTheme.themeSource).toBe('system');
+            expect(writeSource).toHaveBeenCalledTimes(1);
+            expect(mockWebContents.send).toHaveBeenCalledWith(UPDATE_THEME, theme);
+        });
+
+        it.each([
+            [{isUsingSystemTheme: false, centerChannelBg: '#ffffff'}, 'light'],
+            [{centerChannelBg: '#222222'}, 'dark'],
+        ])('uses the background of an explicit or legacy theme %j', (theme, expectedSource) => {
+            ServerManager.getCurrentServerId.mockReturnValue('active');
+            ServerManager.getServer.mockReturnValue({theme});
+            const writeSource = jest.spyOn(nativeTheme, 'themeSource', 'set');
+
+            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
+            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
+
+            expect(nativeTheme.themeSource).toBe(expectedSource);
+            expect(writeSource).toHaveBeenCalledTimes(1);
+        });
+
+        it('changes the source only when the active server changes appearance', () => {
+            const servers = {
+                custom: {theme: {centerChannelBg: '#222222'}},
+                automatic: {theme: {isUsingSystemTheme: true}},
+            };
+            ServerManager.getServer.mockImplementation((id) => servers[id]);
+            ServerManager.getCurrentServerId.mockReturnValue('custom');
+            const writeSource = jest.spyOn(nativeTheme, 'themeSource', 'set');
+
+            ServerManager.emit(SERVER_SWITCHED, 'custom');
+            ServerManager.emit(SERVER_THEME_CHANGED, 'automatic');
+            expect(nativeTheme.themeSource).toBe('dark');
+            ServerManager.getCurrentServerId.mockReturnValue('automatic');
+            ServerManager.emit(SERVER_SWITCHED, 'automatic');
+            expect(nativeTheme.themeSource).toBe('system');
+            ServerManager.getCurrentServerId.mockReturnValue('custom');
+            ServerManager.emit(SERVER_SWITCHED, 'custom');
+
+            expect(writeSource.mock.calls).toEqual([['dark'], ['system'], ['dark']]);
+        });
+
+        it('updates popout chrome without writing the native theme source', () => {
+            themeManager.registerPopoutView(mockWebContents, 'popout');
+            const theme = {isUsingSystemTheme: true};
+            nativeTheme.themeSource = 'dark';
+            const writeSource = jest.spyOn(nativeTheme, 'themeSource', 'set');
+
+            themeManager.updatePopoutTheme('popout', theme);
+
+            expect(mockWebContents.send).toHaveBeenCalledWith(UPDATE_THEME, theme);
+            expect(writeSource).not.toHaveBeenCalled();
         });
     });
 
