@@ -8,7 +8,6 @@ import type {WebContents} from 'electron';
 
 import {FILTERED_PROTOCOLS, WEBSOCKET_PROTOCOL_EQUIVALENTS} from 'common/constants';
 import ServerManager from 'common/servers/serverManager';
-import {parseURL} from 'common/utils/url';
 
 type LookupFunction = (hostname: string) => Promise<Array<{address: string}>>;
 type LocalNetworkRequestDetails = {
@@ -31,6 +30,7 @@ export class LocalNetworkAccessManager {
         this.blockList.addSubnet('169.254.0.0', 16, 'ipv4');
         this.blockList.addSubnet('172.16.0.0', 12, 'ipv4');
         this.blockList.addSubnet('192.168.0.0', 16, 'ipv4');
+        this.blockList.addAddress('::', 'ipv6');
         this.blockList.addSubnet('::1', 128, 'ipv6');
         this.blockList.addSubnet('fc00::', 7, 'ipv6');
         this.blockList.addSubnet('fec0::', 10, 'ipv6');
@@ -76,9 +76,11 @@ export class LocalNetworkAccessManager {
         serverURLs: URL[],
         lookup: LookupFunction = defaultLookup,
     ): Promise<boolean> => {
-        const url = parseURL(rawURL);
-        if (!url) {
-            return false;
+        let url: URL;
+        try {
+            url = new URL(rawURL);
+        } catch {
+            return true;
         }
 
         if (!FILTERED_PROTOCOLS.has(url.protocol)) {
@@ -133,7 +135,7 @@ export class LocalNetworkAccessManager {
     };
 
     private normalizeHostname = (hostname: string): string => {
-        return hostname.toLowerCase().replace(/^\[/, '').replace(/\]$/, '').split('%')[0];
+        return hostname.toLowerCase().replace(/^\[/, '').replace(/\]$/, '').split('%')[0].replace(/\.$/, '');
     };
 
     private isLocalhostHostname = (hostname: string): boolean => {

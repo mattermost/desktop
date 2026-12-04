@@ -360,6 +360,8 @@ async function initializeAfterAppReady() {
             }
         } catch (error) {
             log.warn('Error while checking local network request policy', {error});
+            callback({cancel: true});
+            return;
         }
 
         callback({});
