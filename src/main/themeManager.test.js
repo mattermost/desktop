@@ -175,7 +175,7 @@ describe('ThemeManager', () => {
             expect(handleServerThemeChangedSpy).toHaveBeenCalledWith('server-2');
         });
 
-        it('should reset all themes when themeSyncing is disabled', () => {
+        it('should reset all themes and keep following the OS on server switches when themeSyncing is disabled', () => {
             // Mock Config.themeSyncing to be false
             const Config = require('common/config');
             const originalThemeSyncing = Config.themeSyncing;
@@ -184,12 +184,22 @@ describe('ThemeManager', () => {
             try {
                 themeManager.registerMainWindowView(mockWebContents);
                 themeManager.registerPopoutView(mockWebContents2, 'test-view-id');
+                nativeTheme.themeSource = 'light';
 
                 const config = {darkMode: true};
                 themeManager.handleEmitConfiguration({}, config);
 
                 expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
                 expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
+                expect(nativeTheme.themeSource).toBe('system');
+
+                const theme = {centerChannelBg: '#222222'};
+                ServerManager.getCurrentServerId.mockReturnValue('other-server');
+                ServerManager.getServer.mockReturnValue({theme});
+                ServerManager.emit(SERVER_SWITCHED, 'other-server');
+
+                expect(nativeTheme.themeSource).toBe('system');
+                expect(mockWebContents.send).not.toHaveBeenCalledWith(UPDATE_THEME, theme);
             } finally {
                 // Restore original value
                 Config.themeSyncing = originalThemeSyncing;

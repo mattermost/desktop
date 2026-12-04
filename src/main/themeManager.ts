@@ -102,6 +102,9 @@ export class ThemeManager {
     };
 
     private updateMainViews = () => {
+        if (!Config.themeSyncing) {
+            return;
+        }
         const serverId = ServerManager.getCurrentServerId();
         if (!serverId) {
             this.resetThemeSource();
