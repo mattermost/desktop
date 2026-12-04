@@ -266,7 +266,7 @@ describe('main/downloadsManager', () => {
             blobItem.finish('completed');
             await handled;
 
-            expect(path.dirname(tempFile)).toBe('/valid/downloads/path');
+            expect(path.dirname(tempFile)).toBe(path.normalize('/valid/downloads/path'));
             expect(path.basename(tempFile)).toMatch(/^mm-download-[0-9a-f-]{36}$/);
             expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
             expect(fs.rmSync).toHaveBeenCalledWith(tempFile, {force: true});
