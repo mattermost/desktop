@@ -1,5 +1,6 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+import {randomUUID} from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -111,29 +112,113 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
                 item.setSavePath(info.filePath);
             }
 
-            await this.upsertFileToDownloads(item, 'progressing');
-            this.progressingItems.set(this.getFileId(item), item);
-            this.handleDownloadItemEvents(item, webContents);
-            this.openDownloadsDropdown();
-            this.toggleAppMenuDownloadsEnabled(true);
+            await this.trackProgressingDownload(item, webContents);
+        } else if (url.startsWith('blob:')) {
+            await this.handleBlobDownload(item, webContents);
         } else {
             event.preventDefault();
 
-            if (this.shouldShowSaveDialog(item, Config.downloadLocation)) {
-                const saveDialogResult = await this.showSaveDialog(item);
-                if (saveDialogResult.canceled || !saveDialogResult.filePath) {
-                    return;
-                }
-                this.willDownloadURLs.set(url, {filePath: saveDialogResult.filePath, bookmark: saveDialogResult.bookmark});
-            } else {
-                const filename = this.createFilename(item);
-                const downloadLocation = await this.verifyMacAppStoreDownloadFolder(filename);
-                const savePath = this.getSavePath(`${downloadLocation}`, filename);
-                this.willDownloadURLs.set(url, {filePath: savePath});
+            const destination = await this.chooseDownloadDestination(item);
+            if (!destination) {
+                return;
             }
+            this.willDownloadURLs.set(url, destination);
 
             webContents.downloadURL(url);
         }
+    };
+
+    private trackProgressingDownload = async (item: DownloadItem, webContents: WebContents) => {
+        await this.upsertFileToDownloads(item, 'progressing');
+        this.progressingItems.set(this.getFileId(item), item);
+        this.handleDownloadItemEvents(item, webContents);
+        this.openDownloadsDropdown();
+        this.toggleAppMenuDownloadsEnabled(true);
+    };
+
+    private canSaveToDefaultFolder = (item: DownloadItem) => {
+        // eslint-disable-next-line no-undef
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        return !__IS_MAC_APP_STORE__ && !this.shouldShowSaveDialog(item, Config.downloadLocation);
+    };
+
+    /**
+     * Pages usually revoke a blob URL as soon as its download starts, so unlike other downloads it can't be
+     * cancelled and downloaded again once the destination is known. It is saved straight to the default folder
+     * when possible, otherwise it finishes into a temporary file that is copied once the destination is chosen.
+     */
+    private handleBlobDownload = async (item: DownloadItem, webContents: WebContents) => {
+        log.debug('handleBlobDownload');
+
+        if (this.canSaveToDefaultFolder(item)) {
+            item.setSavePath(this.getSavePath(`${Config.downloadLocation}`, this.createFilename(item)));
+            await this.trackProgressingDownload(item, webContents);
+            return;
+        }
+
+        const tempPath = path.join(app.getPath('temp'), `mm-download-${randomUUID()}`);
+        item.setSavePath(tempPath);
+
+        const done = new Promise<DownloadItemDoneEventState>((resolve) => {
+            item.once('done', (_, state) => resolve(state));
+        });
+
+        try {
+            const destination = await this.chooseDownloadDestination(item);
+            if (!destination) {
+                item.cancel();
+                await done;
+                return;
+            }
+
+            let state = await done;
+            if (state === 'completed') {
+                try {
+                    const stopAccessing = destination.bookmark ? app.startAccessingSecurityScopedResource(destination.bookmark) : undefined;
+                    try {
+                        fs.copyFileSync(tempPath, destination.filePath);
+                    } finally {
+                        stopAccessing?.();
+                    }
+                } catch (e) {
+                    log.warn('could not move downloaded file to its final location', {e});
+                    state = 'interrupted';
+                }
+            }
+
+            const filename = path.basename(destination.filePath);
+            if (state === 'completed' && destination.bookmark) {
+                this.bookmarks.set(filename, {originalPath: destination.filePath, bookmark: destination.bookmark});
+            }
+            const formattedItem = await this.formatDownloadItem(item, state, destination.filePath);
+            this.save(filename, {...formattedItem, filename, bookmark: this.bookmarks.get(filename)?.bookmark});
+            this.checkIfMaxFilesReached();
+            this.openDownloadsDropdown();
+            this.toggleAppMenuDownloadsEnabled(true);
+            this.shouldAutoClose();
+            this.shouldShowBadge();
+        } finally {
+            try {
+                fs.rmSync(tempPath, {force: true});
+            } catch (e) {
+                log.warn('could not remove the temporary download file', {e});
+            }
+        }
+    };
+
+    private chooseDownloadDestination = async (item: DownloadItem): Promise<{filePath: string; bookmark?: string} | undefined> => {
+        if (this.shouldShowSaveDialog(item, Config.downloadLocation)) {
+            const saveDialogResult = await this.showSaveDialog(item);
+            if (saveDialogResult.canceled || !saveDialogResult.filePath) {
+                return undefined;
+            }
+            return {filePath: saveDialogResult.filePath, bookmark: saveDialogResult.bookmark};
+        }
+
+        const filename = this.createFilename(item);
+        const downloadLocation = await this.verifyMacAppStoreDownloadFolder(filename);
+        return {filePath: this.getSavePath(`${downloadLocation}`, filename)};
     };
 
     /**
