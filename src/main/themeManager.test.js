@@ -12,6 +12,7 @@ import {
     SERVER_THEME_CHANGED,
     UPDATE_THEME,
 } from 'common/communication';
+import Config from 'common/config';
 import ServerManager from 'common/servers/serverManager';
 import ViewManager from 'common/views/viewManager';
 
@@ -69,6 +70,7 @@ describe('ThemeManager', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        Config.themeSyncing = true;
         nativeTheme.themeSource = 'system';
         ServerManager.removeAllListeners();
 
@@ -176,55 +178,35 @@ describe('ThemeManager', () => {
         });
 
         it('should reset all themes and keep following the OS on server switches when themeSyncing is disabled', () => {
-            // Mock Config.themeSyncing to be false
-            const Config = require('common/config');
-            const originalThemeSyncing = Config.themeSyncing;
             Config.themeSyncing = false;
+            themeManager.registerMainWindowView(mockWebContents);
+            themeManager.registerPopoutView(mockWebContents2, 'test-view-id');
+            nativeTheme.themeSource = 'light';
 
-            try {
-                themeManager.registerMainWindowView(mockWebContents);
-                themeManager.registerPopoutView(mockWebContents2, 'test-view-id');
-                nativeTheme.themeSource = 'light';
+            themeManager.handleEmitConfiguration({}, {darkMode: true});
 
-                const config = {darkMode: true};
-                themeManager.handleEmitConfiguration({}, config);
+            expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
+            expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
+            expect(nativeTheme.themeSource).toBe('system');
 
-                expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
-                expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
-                expect(nativeTheme.themeSource).toBe('system');
+            const theme = {centerChannelBg: '#222222'};
+            ServerManager.getCurrentServerId.mockReturnValue('other-server');
+            ServerManager.getServer.mockReturnValue({theme});
+            ServerManager.emit(SERVER_SWITCHED, 'other-server');
 
-                const theme = {centerChannelBg: '#222222'};
-                ServerManager.getCurrentServerId.mockReturnValue('other-server');
-                ServerManager.getServer.mockReturnValue({theme});
-                ServerManager.emit(SERVER_SWITCHED, 'other-server');
-
-                expect(nativeTheme.themeSource).toBe('system');
-                expect(mockWebContents.send).not.toHaveBeenCalledWith(UPDATE_THEME, theme);
-            } finally {
-                // Restore original value
-                Config.themeSyncing = originalThemeSyncing;
-            }
+            expect(nativeTheme.themeSource).toBe('system');
+            expect(mockWebContents.send).not.toHaveBeenCalledWith(UPDATE_THEME, theme);
         });
 
         it('should still send dark mode changes when themeSyncing is disabled', () => {
-            // Mock Config.themeSyncing to be false
-            const Config = require('common/config');
-            const originalThemeSyncing = Config.themeSyncing;
             Config.themeSyncing = false;
+            themeManager.registerMainWindowView(mockWebContents);
+            themeManager.registerPopoutView(mockWebContents2, 'test-view-id');
 
-            try {
-                themeManager.registerMainWindowView(mockWebContents);
-                themeManager.registerPopoutView(mockWebContents2, 'test-view-id');
+            themeManager.handleEmitConfiguration({}, {darkMode: false});
 
-                const config = {darkMode: false};
-                themeManager.handleEmitConfiguration({}, config);
-
-                expect(mockWebContents.send).toHaveBeenCalledWith(DARK_MODE_CHANGE, false);
-                expect(mockWebContents2.send).toHaveBeenCalledWith(DARK_MODE_CHANGE, false);
-            } finally {
-                // Restore original value
-                Config.themeSyncing = originalThemeSyncing;
-            }
+            expect(mockWebContents.send).toHaveBeenCalledWith(DARK_MODE_CHANGE, false);
+            expect(mockWebContents2.send).toHaveBeenCalledWith(DARK_MODE_CHANGE, false);
         });
     });
 
@@ -292,31 +274,18 @@ describe('ThemeManager', () => {
             themeManager.registerMainWindowView(mockWebContents2);
         });
 
-        it('should send RESET_THEME when no current server', () => {
-            ServerManager.getCurrentServerId.mockReturnValue(null);
+        it.each([
+            ['there is no current server', null, undefined],
+            ['the server has no theme', 'test-server-id', {theme: null}],
+            ['the server does not exist', 'test-server-id', null],
+        ])('should reset the theme when %s', (_, serverId, server) => {
+            ServerManager.getCurrentServerId.mockReturnValue(serverId);
+            ServerManager.getServer.mockReturnValue(server);
+            nativeTheme.themeSource = 'dark';
 
             themeManager.updateMainViews();
 
-            expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
-            expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
-        });
-
-        it('should send RESET_THEME when server has no theme', () => {
-            ServerManager.getCurrentServerId.mockReturnValue('test-server-id');
-            ServerManager.getServer.mockReturnValue({theme: null});
-
-            themeManager.updateMainViews();
-
-            expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
-            expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
-        });
-
-        it('should send RESET_THEME when server does not exist', () => {
-            ServerManager.getCurrentServerId.mockReturnValue('test-server-id');
-            ServerManager.getServer.mockReturnValue(null);
-
-            themeManager.updateMainViews();
-
+            expect(nativeTheme.themeSource).toBe('system');
             expect(mockWebContents.send).toHaveBeenCalledWith(RESET_THEME);
             expect(mockWebContents2.send).toHaveBeenCalledWith(RESET_THEME);
         });
@@ -334,8 +303,12 @@ describe('ThemeManager', () => {
     });
 
     describe('native theme source', () => {
-        it.each(['light', 'dark'])('releases a pinned %s source when the active server follows the OS', (source) => {
-            const theme = {isUsingSystemTheme: true, centerChannelBg: '#222222'};
+        it.each([
+            ['light', 'system', {isUsingSystemTheme: true, centerChannelBg: '#ffffff'}],
+            ['dark', 'system', {isUsingSystemTheme: true, centerChannelBg: '#222222'}],
+            ['system', 'light', {isUsingSystemTheme: false, centerChannelBg: '#ffffff'}],
+            ['system', 'dark', {centerChannelBg: '#222222'}],
+        ])('switches from %s to %s only once for theme %j', (source, expectedSource, theme) => {
             ServerManager.getCurrentServerId.mockReturnValue('active');
             ServerManager.getServer.mockReturnValue({theme});
             themeManager.registerMainWindowView(mockWebContents);
@@ -345,24 +318,9 @@ describe('ThemeManager', () => {
             ServerManager.emit(SERVER_THEME_CHANGED, 'active');
             ServerManager.emit(SERVER_THEME_CHANGED, 'active');
 
-            expect(nativeTheme.themeSource).toBe('system');
-            expect(writeSource).toHaveBeenCalledTimes(1);
-            expect(mockWebContents.send).toHaveBeenCalledWith(UPDATE_THEME, theme);
-        });
-
-        it.each([
-            [{isUsingSystemTheme: false, centerChannelBg: '#ffffff'}, 'light'],
-            [{centerChannelBg: '#222222'}, 'dark'],
-        ])('uses the background of an explicit or legacy theme %j', (theme, expectedSource) => {
-            ServerManager.getCurrentServerId.mockReturnValue('active');
-            ServerManager.getServer.mockReturnValue({theme});
-            const writeSource = jest.spyOn(nativeTheme, 'themeSource', 'set');
-
-            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
-            ServerManager.emit(SERVER_THEME_CHANGED, 'active');
-
             expect(nativeTheme.themeSource).toBe(expectedSource);
             expect(writeSource).toHaveBeenCalledTimes(1);
+            expect(mockWebContents.send).toHaveBeenCalledWith(UPDATE_THEME, theme);
         });
 
         it('changes the source only when the active server changes appearance', () => {

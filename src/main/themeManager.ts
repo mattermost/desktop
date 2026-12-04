@@ -106,32 +106,24 @@ export class ThemeManager {
             return;
         }
         const serverId = ServerManager.getCurrentServerId();
-        if (!serverId) {
+        const theme = serverId ? ServerManager.getServer(serverId)?.theme : undefined;
+        if (!theme) {
             this.resetThemeSource();
             this.mainWindowViews.forEach((view) => {
                 view.send(RESET_THEME);
             });
             return;
         }
-        const server = ServerManager.getServer(serverId);
-        if (!server || !server.theme) {
-            this.resetThemeSource();
-            this.mainWindowViews.forEach((view) => {
-                view.send(RESET_THEME);
-            });
-            return;
-        }
-        if (server.theme.isUsingSystemTheme) {
-            // Ensure we reset the theme source in case the user is switching themes
+        if (theme.isUsingSystemTheme) {
             this.resetThemeSource();
         } else {
-            const themeSource = isLightColor(server.theme.centerChannelBg || '#fff') ? 'light' : 'dark';
+            const themeSource = isLightColor(theme.centerChannelBg || '#fff') ? 'light' : 'dark';
             if (nativeTheme.themeSource !== themeSource) {
                 nativeTheme.themeSource = themeSource;
             }
         }
         this.mainWindowViews.forEach((view) => {
-            view.send(UPDATE_THEME, server.theme);
+            view.send(UPDATE_THEME, theme);
         });
     };
 
