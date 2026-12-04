@@ -157,7 +157,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
             return;
         }
 
-        const tempPath = path.join(app.getPath('temp'), `mm-download-${randomUUID()}-${item.getFilename()}`);
+        const tempPath = path.join(app.getPath('temp'), `mm-download-${randomUUID()}`);
         item.setSavePath(tempPath);
 
         const done = new Promise<DownloadItemDoneEventState>((resolve) => {

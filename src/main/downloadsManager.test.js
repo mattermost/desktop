@@ -267,7 +267,7 @@ describe('main/downloadsManager', () => {
             await handled;
 
             expect(path.dirname(tempFile)).toBe('/valid/downloads/path');
-            expect(path.basename(tempFile)).toMatch(/^mm-download-.+-archive\.zip$/);
+            expect(path.basename(tempFile)).toMatch(/^mm-download-[0-9a-f-]{36}$/);
             expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
             expect(fs.rmSync).toHaveBeenCalledWith(tempFile, {force: true});
             expect(fs.rmSync.mock.invocationCallOrder[0]).toBeGreaterThan(fs.copyFileSync.mock.invocationCallOrder[0]);
