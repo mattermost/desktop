@@ -1,5 +1,6 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+import {randomUUID} from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -111,13 +112,9 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
                 item.setSavePath(info.filePath);
             }
 
-            await this.upsertFileToDownloads(item, 'progressing');
-            this.progressingItems.set(this.getFileId(item), item);
-            this.handleDownloadItemEvents(item, webContents);
-            this.openDownloadsDropdown();
-            this.toggleAppMenuDownloadsEnabled(true);
+            await this.trackProgressingDownload(item, webContents);
         } else if (url.startsWith('blob:')) {
-            await this.handleBlobDownload(item);
+            await this.handleBlobDownload(item, webContents);
         } else {
             event.preventDefault();
 
@@ -131,22 +128,38 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
         }
     };
 
+    private trackProgressingDownload = async (item: DownloadItem, webContents: WebContents) => {
+        await this.upsertFileToDownloads(item, 'progressing');
+        this.progressingItems.set(this.getFileId(item), item);
+        this.handleDownloadItemEvents(item, webContents);
+        this.openDownloadsDropdown();
+        this.toggleAppMenuDownloadsEnabled(true);
+    };
+
+    private canSaveToDefaultFolder = (item: DownloadItem) => {
+        // eslint-disable-next-line no-undef
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        return !__IS_MAC_APP_STORE__ && !this.shouldShowSaveDialog(item, Config.downloadLocation);
+    };
+
     /**
      * Pages usually revoke a blob URL as soon as its download starts, so unlike other downloads it can't be
-     * cancelled and downloaded again once the destination is known. Let it finish into a temporary file instead.
+     * cancelled and downloaded again once the destination is known. It is saved straight to the default folder
+     * when possible, otherwise it finishes into a temporary file that is copied once the destination is chosen.
      */
-    private handleBlobDownload = async (item: DownloadItem) => {
+    private handleBlobDownload = async (item: DownloadItem, webContents: WebContents) => {
         log.debug('handleBlobDownload');
 
-        let tempDir: string;
-        try {
-            tempDir = fs.mkdtempSync(path.join(app.getPath('temp'), 'mm-download-'));
-        } catch (e) {
-            log.warn('could not create a temporary folder for the download', {e});
-            item.cancel();
+        if (this.canSaveToDefaultFolder(item)) {
+            item.setSavePath(this.getSavePath(`${Config.downloadLocation}`, this.createFilename(item)));
+            await this.trackProgressingDownload(item, webContents);
             return;
         }
-        item.setSavePath(path.join(tempDir, item.getFilename()));
+
+        const tempPath = path.join(app.getPath('temp'), `mm-download-${randomUUID()}-${item.getFilename()}`);
+        item.setSavePath(tempPath);
+
         const done = new Promise<DownloadItemDoneEventState>((resolve) => {
             item.once('done', (_, state) => resolve(state));
         });
@@ -164,8 +177,7 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
                 try {
                     const stopAccessing = destination.bookmark ? app.startAccessingSecurityScopedResource(destination.bookmark) : undefined;
                     try {
-                        fs.mkdirSync(path.dirname(destination.filePath), {recursive: true});
-                        fs.copyFileSync(item.getSavePath(), destination.filePath);
+                        fs.copyFileSync(tempPath, destination.filePath);
                     } finally {
                         stopAccessing?.();
                     }
@@ -188,9 +200,9 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
             this.shouldShowBadge();
         } finally {
             try {
-                fs.rmSync(tempDir, {recursive: true, force: true});
+                fs.rmSync(tempPath, {force: true});
             } catch (e) {
-                log.warn('could not remove the temporary download folder', {e});
+                log.warn('could not remove the temporary download file', {e});
             }
         }
     };

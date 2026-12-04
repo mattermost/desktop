@@ -78,9 +78,9 @@ jest.mock('fs', () => ({
     existsSync: jest.fn().mockReturnValue(false),
     readFileSync: jest.fn().mockImplementation((text) => text),
     writeFile: jest.fn(),
+    writeFileSync: jest.fn(),
+    unlinkSync: jest.fn(),
     copyFileSync: jest.fn(),
-    mkdirSync: jest.fn(),
-    mkdtempSync: jest.fn(),
     rmSync: jest.fn(),
 }));
 jest.mock('macos-notification-state', () => ({
@@ -188,8 +188,6 @@ describe('main/downloadsManager', () => {
     });
 
     describe('MM-72634 - blob downloads', () => {
-        const tempDir = '/valid/downloads/path/mm-download-abc123';
-        const tempFile = path.join(tempDir, 'archive.zip');
         const managers = [];
 
         const createManager = () => {
@@ -227,34 +225,51 @@ describe('main/downloadsManager', () => {
 
         beforeEach(() => {
             path.parse.mockImplementation(jest.requireActual('path').parse);
-            fs.mkdtempSync.mockReturnValue(tempDir);
             fs.copyFileSync.mockReset();
-            fs.mkdirSync.mockReset();
+            fs.rmSync.mockReset();
         });
 
         afterEach(() => {
             fs.copyFileSync.mockReset();
+            global.__IS_MAC_APP_STORE__ = false;
             managers.splice(0).forEach((dl) => dl.onClose());
         });
 
-        it('should keep the original download and copy it to the download folder once done', async () => {
+        it('should keep the original download and save it straight to the default folder', async () => {
             const dl = createManager();
             const event = {preventDefault: jest.fn()};
             const blobItem = createBlobItem();
 
-            const handled = dl.handleNewDownload(event, blobItem, webContents);
-            expect(blobItem.setSavePath).toHaveBeenCalledWith(tempFile);
-            blobItem.finish('completed');
-            await handled;
+            await dl.handleNewDownload(event, blobItem, webContents);
 
             expect(event.preventDefault).not.toHaveBeenCalled();
             expect(webContents.downloadURL).not.toHaveBeenCalled();
-            expect(fs.mkdtempSync).toHaveBeenCalledWith(path.join('/valid/downloads/path', 'mm-download-'));
-            expect(app.getPath).toHaveBeenCalledWith('temp');
-            expect(fs.mkdirSync).toHaveBeenCalledWith(path.normalize(downloadLocationMock), {recursive: true});
-            expect(fs.mkdirSync.mock.invocationCallOrder[0]).toBeLessThan(fs.copyFileSync.mock.invocationCallOrder[0]);
+            expect(blobItem.setSavePath).toHaveBeenCalledTimes(1);
+            expect(blobItem.setSavePath).toHaveBeenCalledWith(path.join(downloadLocationMock, 'archive.zip'));
+            expect(dl.progressingItems.get('archive.zip')).toBe(blobItem);
+            expect(dl.downloads['archive.zip']).toMatchObject({
+                filename: 'archive.zip',
+                location: path.join(downloadLocationMock, 'archive.zip'),
+                state: 'progressing',
+            });
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
+
+        it('should stage the download in a uniquely named temporary file and copy it once done on Mac App Store builds', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
+            const dl = createManager();
+            const blobItem = createBlobItem();
+
+            const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            const tempFile = blobItem.setSavePath.mock.calls[0][0];
+            blobItem.finish('completed');
+            await handled;
+
+            expect(path.dirname(tempFile)).toBe('/valid/downloads/path');
+            expect(path.basename(tempFile)).toMatch(/^mm-download-.+-archive\.zip$/);
             expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
-            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(tempFile, {force: true});
             expect(fs.rmSync.mock.invocationCallOrder[0]).toBeGreaterThan(fs.copyFileSync.mock.invocationCallOrder[0]);
             expect(dl.downloads['archive.zip']).toMatchObject({
                 filename: 'archive.zip',
@@ -272,6 +287,7 @@ describe('main/downloadsManager', () => {
             app.startAccessingSecurityScopedResource.mockReturnValue(stopAccessing);
 
             const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+            const tempFile = blobItem.setSavePath.mock.calls[0][0];
             blobItem.finish('completed');
             await handled;
 
@@ -297,11 +313,12 @@ describe('main/downloadsManager', () => {
 
             expect(blobItem.cancel).toHaveBeenCalled();
             expect(fs.copyFileSync).not.toHaveBeenCalled();
-            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
             expect(dl.downloads).toEqual({});
         });
 
         it('should mark the download as interrupted when it cannot be copied to its destination', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             fs.copyFileSync.mockImplementation(() => {
@@ -312,7 +329,7 @@ describe('main/downloadsManager', () => {
             blobItem.finish('completed');
             await handled;
 
-            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
             expect(dl.downloads['archive.zip'].state).toBe('interrupted');
         });
 
@@ -329,7 +346,7 @@ describe('main/downloadsManager', () => {
             expect(fs.copyFileSync).not.toHaveBeenCalled();
             expect(app.startAccessingSecurityScopedResource).not.toHaveBeenCalled();
             expect(dl.bookmarks.has('renamed.zip')).toBe(false);
-            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
             expect(dl.downloads['renamed.zip'].state).toBe('interrupted');
         });
 
@@ -351,24 +368,11 @@ describe('main/downloadsManager', () => {
             expect(stopAccessing).toHaveBeenCalled();
             expect(dl.bookmarks.has('renamed.zip')).toBe(false);
             expect(dl.downloads['renamed.zip']).toMatchObject({state: 'interrupted', bookmark: undefined});
-            expect(fs.rmSync).toHaveBeenCalledWith(tempDir, {recursive: true, force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
         });
 
-        it('should cancel the download without throwing when the temporary folder cannot be created', async () => {
-            const dl = createManager();
-            const blobItem = createBlobItem();
-            fs.mkdtempSync.mockImplementationOnce(() => {
-                throw new Error('ENOSPC: no space left on device');
-            });
-
-            await expect(dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents)).resolves.not.toThrow();
-
-            expect(blobItem.cancel).toHaveBeenCalled();
-            expect(blobItem.setSavePath).not.toHaveBeenCalled();
-            expect(dl.downloads).toEqual({});
-        });
-
-        it('should still record the download when the temporary folder cannot be removed', async () => {
+        it('should still record the download when the temporary file cannot be removed', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             fs.rmSync.mockImplementationOnce(() => {
