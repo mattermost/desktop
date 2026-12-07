@@ -29,7 +29,7 @@ jobs:
       - name: release/checkout-repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: release/setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -46,7 +46,7 @@ jobs:
       - name: release/package
         run: npm run package:mas
       - name: release/setup-ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           ruby-version: "3.3.14"
       - name: release/install-fastlane
