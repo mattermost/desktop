@@ -646,6 +646,30 @@ describe('main/downloadsManager', () => {
             expect(app.startAccessingSecurityScopedResource).not.toHaveBeenCalled();
             expect(dl.downloads['file.txt'].state).toBe('completed');
         });
+
+        it('should finish bookkeeping when dropdown is closed and view or webContents is gone', async () => {
+            const dl = new DownloadsManager({});
+            path.parse.mockImplementation(() => ({base: 'file.txt'}));
+            dl.open = false;
+            dl.progressingItems.set('file.txt', bookmarkedItem);
+
+            await dl.doneEventController({}, 'completed', bookmarkedItem, {id: 0, isDestroyed: () => false});
+
+            expect(dl.downloads['file.txt'].state).toBe('completed');
+            expect(dl.progressingItems.has('file.txt')).toBe(false);
+
+            dl.progressingItems.set('file.txt', bookmarkedItem);
+            await dl.doneEventController({}, 'completed', bookmarkedItem, {
+                get id() {
+                    throw new Error('Object has been destroyed');
+                },
+                isDestroyed: () => true,
+            });
+
+            expect(dl.downloads['file.txt'].state).toBe('completed');
+            expect(dl.progressingItems.has('file.txt')).toBe(false);
+            dl.onClose();
+        });
     });
 
     it('should remove updates if they are disabled', () => {

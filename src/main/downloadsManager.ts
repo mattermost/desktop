@@ -660,16 +660,12 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
     private doneEventController = async (doneEvent: Event, state: DownloadItemDoneEventState, item: DownloadItem, webContents: WebContents) => {
         log.debug('doneEventController');
 
-        if (state === 'completed' && !this.open) {
+        if (state === 'completed' && !this.open && !webContents.isDestroyed?.()) {
             const view = WebContentsManager.getViewByWebContentsId(webContents.id);
-            if (!view) {
-                return;
+            const server = view && ServerManager.getServer(view.serverId);
+            if (server) {
+                NotificationManager.displayDownloadCompleted(path.basename(item.savePath), item.savePath, server.name);
             }
-            const server = ServerManager.getServer(view.serverId);
-            if (!server) {
-                return;
-            }
-            NotificationManager.displayDownloadCompleted(path.basename(item.savePath), item.savePath, server.name);
         }
 
         const bookmark = this.bookmarks.get(this.getFileId(item));
