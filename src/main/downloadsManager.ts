@@ -4,7 +4,7 @@ import {randomUUID} from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
-import type {DownloadItem, Event, WebContents, FileFilter, IpcMainInvokeEvent} from 'electron';
+import type {DownloadItem, Event, WebContents, FileFilter, IpcMainInvokeEvent, SaveDialogOptions} from 'electron';
 import {ipcMain, dialog, shell, Menu, app, nativeImage} from 'electron';
 
 import MainWindow from 'app/mainWindow/mainWindow';
@@ -136,24 +136,50 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
         this.toggleAppMenuDownloadsEnabled(true);
     };
 
-    private canSaveToDefaultFolder = (item: DownloadItem) => {
-        // eslint-disable-next-line no-undef
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        return !__IS_MAC_APP_STORE__ && !this.shouldShowSaveDialog(item, Config.downloadLocation);
-    };
-
     /**
      * Pages usually revoke a blob URL as soon as its download starts, so unlike other downloads it can't be
-     * cancelled and downloaded again once the destination is known. It is saved straight to the default folder
-     * when possible, otherwise it finishes into a temporary file that is copied once the destination is chosen.
+     * cancelled and downloaded again once the destination is known. On non-MAS builds it writes straight to the
+     * default folder or uses Electron's built-in save dialog; on MAS it stages in the sandbox temp directory so
+     * we can capture the security-scoped bookmark from showSaveDialog.
      */
     private handleBlobDownload = async (item: DownloadItem, webContents: WebContents) => {
         log.debug('handleBlobDownload');
 
-        if (this.canSaveToDefaultFolder(item)) {
-            item.setSavePath(this.getSavePath(`${Config.downloadLocation}`, this.createFilename(item)));
-            await this.trackProgressingDownload(item, webContents);
+        // eslint-disable-next-line no-undef
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        if (!__IS_MAC_APP_STORE__) {
+            if (!this.shouldShowSaveDialog(item, Config.downloadLocation)) {
+                item.setSavePath(this.getSavePath(`${Config.downloadLocation}`, this.createFilename(item)));
+                await this.trackProgressingDownload(item, webContents);
+                return;
+            }
+
+            item.setSaveDialogOptions(this.getSaveDialogOptions(item));
+            let started = false;
+            item.on('updated', (updateEvent, state) => {
+                if (!item.getSavePath()) {
+                    return;
+                }
+                if (!started) {
+                    started = true;
+                    this.progressingItems.set(this.getFileId(item), item);
+                    this.openDownloadsDropdown();
+                    this.toggleAppMenuDownloadsEnabled(true);
+                }
+                this.updatedEventController(updateEvent, state, item);
+            });
+            item.once('done', (doneEvent, state) => {
+                if (!item.getSavePath()) {
+                    return;
+                }
+                if (!started) {
+                    started = true;
+                    this.openDownloadsDropdown();
+                    this.toggleAppMenuDownloadsEnabled(true);
+                }
+                this.doneEventController(doneEvent, state, item, webContents);
+            });
             return;
         }
 
@@ -541,15 +567,21 @@ export class DownloadsManager extends JsonFileManager<DownloadedItems> {
         return !item.hasUserGesture() || !downloadLocation;
     };
 
-    private showSaveDialog = (item: DownloadItem) => {
+    private getSaveDialogOptions = (item: DownloadItem): SaveDialogOptions => {
         const filename = item.getFilename();
         const fileElements = filename.split('.');
         const filters = this.getFileFilters(fileElements.slice(fileElements.length - 1));
 
-        return dialog.showSaveDialog({
+        return {
             title: filename,
             defaultPath: Config.downloadLocation ? path.join(Config.downloadLocation, filename) : filename,
             filters,
+        };
+    };
+
+    private showSaveDialog = (item: DownloadItem) => {
+        return dialog.showSaveDialog({
+            ...this.getSaveDialogOptions(item),
             securityScopedBookmarks: true,
         });
     };

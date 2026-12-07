@@ -199,6 +199,7 @@ describe('main/downloadsManager', () => {
 
         const createBlobItem = () => {
             let savePath = '';
+            let onUpdated;
             let onDone;
             return {
                 ...item,
@@ -212,16 +213,25 @@ describe('main/downloadsManager', () => {
                 setSavePath: jest.fn((newPath) => {
                     savePath = newPath;
                 }),
+                setSaveDialogOptions: jest.fn(),
                 hasUserGesture: jest.fn(() => true),
+                on: jest.fn((eventName, cb) => {
+                    if (eventName === 'updated') {
+                        onUpdated = cb;
+                    }
+                }),
                 once: jest.fn((eventName, cb) => {
                     if (eventName === 'done') {
                         onDone = cb;
                     }
                 }),
                 cancel: jest.fn(() => onDone?.({}, 'cancelled')),
-                finish: (state) => onDone({}, state),
+                emitUpdated: (state) => onUpdated?.({}, state),
+                finish: (state) => onDone?.({}, state),
             };
         };
+
+        const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
         beforeEach(() => {
             path.parse.mockImplementation(jest.requireActual('path').parse);
@@ -246,6 +256,7 @@ describe('main/downloadsManager', () => {
             expect(webContents.downloadURL).not.toHaveBeenCalled();
             expect(blobItem.setSavePath).toHaveBeenCalledTimes(1);
             expect(blobItem.setSavePath).toHaveBeenCalledWith(path.join(downloadLocationMock, 'archive.zip'));
+            expect(blobItem.setSaveDialogOptions).not.toHaveBeenCalled();
             expect(dl.progressingItems.get('archive.zip')).toBe(blobItem);
             expect(dl.downloads['archive.zip']).toMatchObject({
                 filename: 'archive.zip',
@@ -256,13 +267,102 @@ describe('main/downloadsManager', () => {
             expect(fs.rmSync).not.toHaveBeenCalled();
         });
 
+        it('should use Electron built-in save dialog on non-MAS builds without staging a temporary file', async () => {
+            const dl = createManager();
+            const event = {preventDefault: jest.fn()};
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+
+            await dl.handleNewDownload(event, blobItem, webContents);
+
+            expect(event.preventDefault).not.toHaveBeenCalled();
+            expect(webContents.downloadURL).not.toHaveBeenCalled();
+            expect(blobItem.setSavePath).not.toHaveBeenCalled();
+            expect(dialog.showSaveDialog).not.toHaveBeenCalled();
+            expect(blobItem.setSaveDialogOptions).toHaveBeenCalledWith({
+                title: 'archive.zip',
+                defaultPath: path.join(downloadLocationMock, 'archive.zip'),
+                filters: [
+                    {name: 'ZIP (*.zip)', extensions: ['zip']},
+                    {name: 'All files', extensions: ['*']},
+                ],
+            });
+
+            blobItem.emitUpdated('progressing');
+            await flushPromises();
+            expect(dl.downloads).toEqual({});
+
+            blobItem.setSavePath('/chosen/renamed.zip');
+            blobItem.emitUpdated('progressing');
+            await flushPromises();
+            expect(dl.progressingItems.get('renamed.zip')).toBe(blobItem);
+            expect(dl.downloads['renamed.zip']).toMatchObject({
+                filename: 'renamed.zip',
+                location: '/chosen/renamed.zip',
+                state: 'progressing',
+            });
+
+            blobItem.finish('completed');
+            await flushPromises();
+            expect(dl.downloads['renamed.zip']).toMatchObject({
+                filename: 'renamed.zip',
+                location: '/chosen/renamed.zip',
+                state: 'completed',
+            });
+            expect(dl.progressingItems.has('renamed.zip')).toBe(false);
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
+
+        it('should record completion when built-in save dialog finishes without an updated event', async () => {
+            const dl = createManager();
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+
+            await dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+
+            blobItem.setSavePath('/chosen/renamed.zip');
+            blobItem.finish('completed');
+            await flushPromises();
+
+            expect(dl.getIsOpen()).toBe(true);
+            expect(dl.downloads['renamed.zip']).toMatchObject({
+                filename: 'renamed.zip',
+                location: '/chosen/renamed.zip',
+                state: 'completed',
+            });
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
+
+        it('should ignore cancelled downloads from the built-in save dialog on non-MAS builds', async () => {
+            const dl = createManager();
+            const blobItem = createBlobItem();
+            blobItem.hasUserGesture.mockReturnValue(false);
+
+            await dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
+
+            blobItem.emitUpdated('progressing');
+            blobItem.finish('cancelled');
+            await flushPromises();
+
+            expect(dl.getIsOpen()).toBe(false);
+            expect(dl.downloads).toEqual({});
+            expect(dl.progressingItems.size).toBe(0);
+            expect(fs.copyFileSync).not.toHaveBeenCalled();
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
+
         it('should stage the download in a uniquely named temporary file and copy it once done on Mac App Store builds', async () => {
             global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
+            const callOrder = [];
+            fs.copyFileSync.mockImplementation(() => callOrder.push('copy'));
+            fs.rmSync.mockImplementation(() => callOrder.push('rm'));
 
             const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
-            const tempFile = blobItem.setSavePath.mock.calls[0][0];
+            const tempFile = blobItem.getSavePath();
             blobItem.finish('completed');
             await handled;
 
@@ -270,7 +370,7 @@ describe('main/downloadsManager', () => {
             expect(path.basename(tempFile)).toMatch(/^mm-download-[0-9a-f-]{36}$/);
             expect(fs.copyFileSync).toHaveBeenCalledWith(tempFile, path.join(downloadLocationMock, 'archive.zip'));
             expect(fs.rmSync).toHaveBeenCalledWith(tempFile, {force: true});
-            expect(fs.rmSync.mock.invocationCallOrder[0]).toBeGreaterThan(fs.copyFileSync.mock.invocationCallOrder[0]);
+            expect(callOrder).toEqual(['copy', 'rm']);
             expect(dl.downloads['archive.zip']).toMatchObject({
                 filename: 'archive.zip',
                 location: path.join(downloadLocationMock, 'archive.zip'),
@@ -278,7 +378,8 @@ describe('main/downloadsManager', () => {
             });
         });
 
-        it('should save to the path and bookmark chosen in the save dialog', async () => {
+        it('should save to the path and bookmark chosen in the save dialog on Mac App Store builds', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
@@ -287,7 +388,7 @@ describe('main/downloadsManager', () => {
             app.startAccessingSecurityScopedResource.mockReturnValue(stopAccessing);
 
             const handled = dl.handleNewDownload({preventDefault: jest.fn()}, blobItem, webContents);
-            const tempFile = blobItem.setSavePath.mock.calls[0][0];
+            const tempFile = blobItem.getSavePath();
             blobItem.finish('completed');
             await handled;
 
@@ -303,7 +404,8 @@ describe('main/downloadsManager', () => {
             });
         });
 
-        it('should cancel the download and remove the temporary file when the save dialog is cancelled', async () => {
+        it('should cancel the download and remove the temporary file when the save dialog is cancelled on Mac App Store builds', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
@@ -313,7 +415,7 @@ describe('main/downloadsManager', () => {
 
             expect(blobItem.cancel).toHaveBeenCalled();
             expect(fs.copyFileSync).not.toHaveBeenCalled();
-            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.getSavePath(), {force: true});
             expect(dl.downloads).toEqual({});
         });
 
@@ -329,11 +431,12 @@ describe('main/downloadsManager', () => {
             blobItem.finish('completed');
             await handled;
 
-            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.getSavePath(), {force: true});
             expect(dl.downloads['archive.zip'].state).toBe('interrupted');
         });
 
-        it('should not copy or bookmark a blob download that did not complete', async () => {
+        it('should not copy or bookmark a blob download that did not complete on Mac App Store builds', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
@@ -346,11 +449,12 @@ describe('main/downloadsManager', () => {
             expect(fs.copyFileSync).not.toHaveBeenCalled();
             expect(app.startAccessingSecurityScopedResource).not.toHaveBeenCalled();
             expect(dl.bookmarks.has('renamed.zip')).toBe(false);
-            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.getSavePath(), {force: true});
             expect(dl.downloads['renamed.zip'].state).toBe('interrupted');
         });
 
         it('should stop accessing the bookmark and not record it when the copy to the chosen location fails', async () => {
+            global.__IS_MAC_APP_STORE__ = true;
             const dl = createManager();
             const blobItem = createBlobItem();
             blobItem.hasUserGesture.mockReturnValue(false);
@@ -368,7 +472,7 @@ describe('main/downloadsManager', () => {
             expect(stopAccessing).toHaveBeenCalled();
             expect(dl.bookmarks.has('renamed.zip')).toBe(false);
             expect(dl.downloads['renamed.zip']).toMatchObject({state: 'interrupted', bookmark: undefined});
-            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.setSavePath.mock.calls[0][0], {force: true});
+            expect(fs.rmSync).toHaveBeenCalledWith(blobItem.getSavePath(), {force: true});
         });
 
         it('should still record the download when the temporary file cannot be removed', async () => {
