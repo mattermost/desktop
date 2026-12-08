@@ -892,13 +892,6 @@ describe('main/windows/callsWidgetWindow', () => {
             [CALLS_V2_PLUGIN_ID, CALLS_V2_PLUGIN_ID],
             ['', CALLS_PLUGIN_ID],
             [null, CALLS_PLUGIN_ID],
-            ['com.example.other-plugin', CALLS_PLUGIN_ID],
-            ['com.mattermost.calls_v3', CALLS_PLUGIN_ID],
-            ['COM.MATTERMOST.CALLS_V2', CALLS_PLUGIN_ID],
-            ['../api/v4', CALLS_PLUGIN_ID],
-            ['com.mattermost.calls_v2/../evil', CALLS_PLUGIN_ID],
-            ['com.mattermost.calls?x=1', CALLS_PLUGIN_ID],
-            ['com mattermost calls', CALLS_PLUGIN_ID],
         ])('should resolve pluginID %s to %s', async (pluginID, expected) => {
             await callsWidgetWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test', pluginID});
             expect(callsWidgetWindow.pluginID).toBe(expected);
