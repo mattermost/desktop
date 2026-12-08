@@ -29,9 +29,8 @@ export const MINIMUM_WINDOW_HEIGHT = 500;
 export const MINIMUM_CALLS_WIDGET_WIDTH = 284;
 export const MINIMUM_CALLS_WIDGET_HEIGHT = 90;
 export const CALLS_PLUGIN_ID = 'com.mattermost.calls';
-
-// Matches the server's rule for plugin ids (model.IsValidPluginId), so an id can't reshape a URL path.
-export const PLUGIN_ID_PATTERN = /^[a-zA-Z0-9_.-]{3,190}$/;
+export const CALLS_V2_PLUGIN_ID = 'com.mattermost.calls_v2';
+export const CALLS_PLUGIN_IDS = [CALLS_PLUGIN_ID, CALLS_V2_PLUGIN_ID];
 export const MAX_DESKTOP_SOURCE_THUMBNAIL_DIMENSION = 400;
 
 export const DOWNLOADS_DROPDOWN_HEIGHT = 360;

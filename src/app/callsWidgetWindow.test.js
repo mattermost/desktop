@@ -21,6 +21,7 @@ import {
     MINIMUM_CALLS_WIDGET_WIDTH,
     MINIMUM_CALLS_WIDGET_HEIGHT,
     CALLS_PLUGIN_ID,
+    CALLS_V2_PLUGIN_ID,
 } from 'common/utils/constants';
 import urlUtils from 'common/utils/url';
 import ViewManager from 'common/views/viewManager';
@@ -32,8 +33,6 @@ import {
 } from 'main/utils';
 
 import {CallsWidgetWindow} from './callsWidgetWindow';
-
-const CALLS_V2_PLUGIN_ID = 'com.mattermost.calls_v2';
 
 jest.mock('electron', () => ({
     app: {
@@ -893,9 +892,9 @@ describe('main/windows/callsWidgetWindow', () => {
             [CALLS_V2_PLUGIN_ID, CALLS_V2_PLUGIN_ID],
             ['', CALLS_PLUGIN_ID],
             [null, CALLS_PLUGIN_ID],
-            ['com.example.other-plugin', 'com.example.other-plugin'],
-            ['ab', CALLS_PLUGIN_ID],
-            ['a'.repeat(191), CALLS_PLUGIN_ID],
+            ['com.example.other-plugin', CALLS_PLUGIN_ID],
+            ['com.mattermost.calls_v3', CALLS_PLUGIN_ID],
+            ['COM.MATTERMOST.CALLS_V2', CALLS_PLUGIN_ID],
             ['../api/v4', CALLS_PLUGIN_ID],
             ['com.mattermost.calls_v2/../evil', CALLS_PLUGIN_ID],
             ['com.mattermost.calls?x=1', CALLS_PLUGIN_ID],

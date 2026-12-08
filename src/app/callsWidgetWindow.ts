@@ -37,7 +37,7 @@ import {Logger} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import {
     CALLS_PLUGIN_ID,
-    PLUGIN_ID_PATTERN,
+    CALLS_PLUGIN_IDS,
     MAX_DESKTOP_SOURCE_THUMBNAIL_DIMENSION,
     MINIMUM_CALLS_WIDGET_HEIGHT,
     MINIMUM_CALLS_WIDGET_WIDTH,
@@ -677,10 +677,10 @@ export class CallsWidgetWindow {
         });
 
         let pluginID = CALLS_PLUGIN_ID;
-        if (msg.pluginID && PLUGIN_ID_PATTERN.test(msg.pluginID)) {
+        if (msg.pluginID && CALLS_PLUGIN_IDS.includes(msg.pluginID)) {
             pluginID = msg.pluginID;
         } else if (msg.pluginID) {
-            log.warn('handleCreateCallsWidgetWindow', 'malformed pluginID, falling back to the default', {pluginID: msg.pluginID});
+            log.warn('handleCreateCallsWidgetWindow', 'unknown pluginID, falling back to the default', {pluginID: msg.pluginID});
         }
 
         this.init(primaryWebContentsView, {
