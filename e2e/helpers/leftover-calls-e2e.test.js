@@ -11,6 +11,7 @@ const path = require('node:path');
 const e2eRoot = path.join(__dirname, '..');
 const userSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/user.ts'), 'utf8');
 const channelSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/channel.ts'), 'utf8');
+const pluginSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/plugin.ts'), 'utf8');
 const globalSetupSrc = fs.readFileSync(path.join(e2eRoot, 'global-setup.ts'), 'utf8');
 
 describe('user.ts leftover sweep uses the 60-minute age filter', () => {
@@ -39,5 +40,10 @@ describe('globalSetup leftover sweep + shard-1 Calls restart', () => {
         const restartIdx = globalSetupSrc.indexOf('if (restartPlugin) {');
         assert.ok(sweepIdx > 0 && restartIdx > sweepIdx, 'sweep must run before shard-1 plugin restart');
         assert.equal(globalSetupSrc.includes('if (restartPlugin) {\n        const archived'), false);
+    });
+
+    it('guards SiteURL config patch and re-applies Calls test mode disable on concurrent write races', () => {
+        assert.match(globalSetupSrc, /currentConfig\.ServiceSettings\?\.SiteURL !== serverUrl/);
+        assert.match(pluginSrc, /lastReason = 'test mode still enabled';\s+await disableCallsTestMode\(baseUrl, token\)/);
     });
 });

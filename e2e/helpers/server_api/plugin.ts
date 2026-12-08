@@ -97,7 +97,10 @@ async function waitForCallsPluginReady(
                 }
                 lastReason = '/call slash command not registered';
             } else {
+                // Re-apply in case a concurrent /api/v4/config/patch from another shard
+                // or plugin activation overwrote DefaultEnabled during read-modify-write.
                 lastReason = 'test mode still enabled';
+                await disableCallsTestMode(baseUrl, token).catch(() => {});
             }
         } else {
             lastReason = 'plugin not active';
