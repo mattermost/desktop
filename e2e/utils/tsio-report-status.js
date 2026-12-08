@@ -6,6 +6,9 @@ const PRODUCTION_URL = 'https://test-io.test.mattermost.com';
 const STAGING_URL = 'https://staging-test-io.test.mattermost.com';
 
 const TERMINAL_STATUSES = ['completed', 'incomplete'];
+const IN_FLIGHT_REPORT_STATUSES = new Set(['processing', 'in_progress', 'pending']);
+
+const isReportProcessed = (report) => !IN_FLIGHT_REPORT_STATUSES.has(report?.status);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -158,16 +161,18 @@ function countEmptyUploadedReports(detail, perJobCounts, bucketKey, now = Date.n
 
 /**
  * Whether the poll loop can stop. Per-OS status jobs stop once that OS's
- * shards are uploaded, not when every report in the group has landed.
+ * shards are uploaded and finished processing (not still `processing` in TSIO),
+ * rather than waiting for every report in the group to land.
  *
  * @returns {boolean}
  */
 function shardsAreReady({detail, totalReportsExpected, readyWhenOs, readyWhenPolicy, minReports}) {
     const reports = Array.isArray(detail?.reports) ? detail.reports : [];
+    const processed = reports.filter(isReportProcessed);
     const needed = positiveInt(minReports, 1);
 
     if (readyWhenPolicy) {
-        const n = reports.filter((report) => {
+        const n = processed.filter((report) => {
             const parsed = parseCmtJobName(report.gh_job_name || report.display_name);
             return parsed?.kind === 'policy';
         }).length;
@@ -175,10 +180,14 @@ function shardsAreReady({detail, totalReportsExpected, readyWhenOs, readyWhenPol
     }
 
     if (readyWhenOs) {
-        return countReportsForBucket(detail, readyWhenOs) >= needed;
+        const n = processed.filter((report) => {
+            const name = report.gh_job_name || report.display_name;
+            return statusBucketKey(parseCmtJobName(name)) === readyWhenOs;
+        }).length;
+        return n >= needed;
     }
 
-    return totalReportsExpected <= 0 || reports.length >= totalReportsExpected;
+    return totalReportsExpected <= 0 || processed.length >= totalReportsExpected;
 }
 
 const EMPTY_OS_ROW = {passed: 0, failed: 0, skipped: 0, shardFailed: false, hasResults: false};

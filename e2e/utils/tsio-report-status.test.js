@@ -537,6 +537,22 @@ describe('countReportsForBucket / shardsAreReady', () => {
         const policy = {reports: [{gh_job_name: 'policy-tests-macos'}, {gh_job_name: 'policy-tests-windows'}]};
         assert.equal(shardsAreReady({detail: policy, totalReportsExpected: 10, readyWhenPolicy: true, minReports: 2}), true);
     });
+
+    it('keeps polling while any expected shard is still processing in TSIO', () => {
+        const processing = {
+            reports: [
+                {gh_job_name: 'e2e-on-windows-2022-master-1-of-3', status: 'complete'},
+                {gh_job_name: 'e2e-on-windows-2022-master-2-of-3', status: 'complete'},
+                {gh_job_name: 'e2e-on-windows-2022-master-3-of-3', status: 'processing'},
+            ],
+        };
+        assert.equal(shardsAreReady({detail: processing, totalReportsExpected: 10, readyWhenOs: 'windows', minReports: 3}), false);
+        assert.equal(shardsAreReady({detail: processing, totalReportsExpected: 3}), false);
+
+        processing.reports[2].status = 'complete';
+        assert.equal(shardsAreReady({detail: processing, totalReportsExpected: 10, readyWhenOs: 'windows', minReports: 3}), true);
+        assert.equal(shardsAreReady({detail: processing, totalReportsExpected: 3}), true);
+    });
 });
 
 describe('shouldFailFromScope', () => {
