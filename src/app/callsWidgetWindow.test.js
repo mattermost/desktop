@@ -21,6 +21,7 @@ import {
     MINIMUM_CALLS_WIDGET_WIDTH,
     MINIMUM_CALLS_WIDGET_HEIGHT,
     CALLS_PLUGIN_ID,
+    CALLS_V2_PLUGIN_ID,
 } from 'common/utils/constants';
 import urlUtils from 'common/utils/url';
 import ViewManager from 'common/views/viewManager';
@@ -387,6 +388,15 @@ describe('main/windows/callsWidgetWindow', () => {
             const expected = `http://localhost:8065/plugins/${CALLS_PLUGIN_ID}/standalone/widget.html?call_id=test-call-id&title=call+test+title+%23%2F%26&root_id=call_thread_id`;
             expect(callsWidgetWindow.getWidgetURL()).toBe(expected);
         });
+
+        it('getWidgetURL - with pluginID', () => {
+            callsWidgetWindow.options = {
+                ...callsWidgetWindow.options,
+                pluginID: CALLS_V2_PLUGIN_ID,
+            };
+            const expected = `http://localhost:8065/plugins/${CALLS_V2_PLUGIN_ID}/standalone/widget.html?call_id=test-call-id&title=call+test+title+%23%2F%26`;
+            expect(callsWidgetWindow.getWidgetURL()).toBe(expected);
+        });
     });
 
     it('handleShareScreen', () => {
@@ -473,6 +483,13 @@ describe('main/windows/callsWidgetWindow', () => {
             urlUtils.isCallsPopOutURL.mockReturnValue(true);
             expect(callsWidgetWindow.onPopOutOpen({url: 'http://localhost:8065/popouturl'})).toHaveProperty('action', 'allow');
             expect(callsWidgetWindow.onPopOutOpen({url: 'http://localhost:8065/popouturl'}).overrideBrowserWindowOptions).toHaveProperty('autoHideMenuBar', true);
+        });
+
+        it('should check the popout URL against the widget plugin ID', () => {
+            callsWidgetWindow.options = {callID: 'test-call-id', pluginID: CALLS_V2_PLUGIN_ID};
+            urlUtils.isCallsPopOutURL.mockReturnValue(true);
+            callsWidgetWindow.onPopOutOpen({url: 'http://localhost:8065/popouturl'});
+            expect(urlUtils.isCallsPopOutURL).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'test-call-id', CALLS_V2_PLUGIN_ID);
         });
 
         it('should not pop out when the URL does not match the calls popout URL', () => {
@@ -867,6 +884,49 @@ describe('main/windows/callsWidgetWindow', () => {
             callsWidgetWindow.options = {callID: 'test'};
             await callsWidgetWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test2'});
             expect(callsWidgetWindow.win).toEqual(window);
+        });
+
+        it.each([
+            [undefined, CALLS_PLUGIN_ID],
+            [CALLS_PLUGIN_ID, CALLS_PLUGIN_ID],
+            [CALLS_V2_PLUGIN_ID, CALLS_V2_PLUGIN_ID],
+            ['', CALLS_PLUGIN_ID],
+            [null, CALLS_PLUGIN_ID],
+        ])('should resolve pluginID %s to %s', async (pluginID, expected) => {
+            await callsWidgetWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test', pluginID});
+            expect(callsWidgetWindow.pluginID).toBe(expected);
+        });
+
+        it('should reset pluginID to the default when the next call does not send one', async () => {
+            await callsWidgetWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test', pluginID: CALLS_V2_PLUGIN_ID});
+            expect(callsWidgetWindow.pluginID).toBe(CALLS_V2_PLUGIN_ID);
+
+            let joined;
+            ipcMain.on.mockImplementation((_, callback) => {
+                joined = callback;
+            });
+            browserWindow.loadURL.mockImplementation(() => {
+                joined({sender: {id: 1}}, 'test2', 'session-2');
+                return Promise.resolve();
+            });
+            callsWidgetWindow.mainView = {view: {server: {id: 'server-1'}}, webContentsId: 2};
+            await callsWidgetWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test2'});
+            expect(callsWidgetWindow.pluginID).toBe(CALLS_PLUGIN_ID);
+        });
+
+        it('should load the widget from the given plugin', async () => {
+            const realWindow = new CallsWidgetWindow();
+            realWindow.close = jest.fn().mockResolvedValue();
+            WebContentsManager.getServerURLByViewId.mockReturnValue('http://server-1.com');
+            urlUtils.parseURL.mockImplementation((url) => new URL(url));
+            urlUtils.getFormattedPathName.mockImplementation((pathname) => (pathname.endsWith('/') ? pathname : `${pathname}/`));
+
+            await realWindow.handleCreateCallsWidgetWindow({sender: {id: 2}}, {callID: 'test', pluginID: CALLS_V2_PLUGIN_ID});
+
+            expect(browserWindow.loadURL).toHaveBeenCalledWith(
+                `http://server-1.com/plugins/${CALLS_V2_PLUGIN_ID}/standalone/widget.html?call_id=test`,
+                expect.anything(),
+            );
         });
 
         it('should register devtools-focused listener on widget webContents in init', async () => {

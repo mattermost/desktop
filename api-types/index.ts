@@ -95,6 +95,7 @@ export type DesktopAPI = {
         title: string;
         rootID: string;
         channelURL: string;
+        pluginID?: string;
     }) => Promise<{callID: string; sessionID: string}>;
     leaveCall: () => void;
 

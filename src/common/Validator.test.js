@@ -517,4 +517,34 @@ describe('common/Validator', () => {
             expect(Validator.desktopSourcesOptsSchema.validate({types}).error).toBeUndefined();
         });
     });
+    describe('joinCallOptsSchema', () => {
+        const opts = {callID: 'callid', title: '', rootID: '', channelURL: '/team/channels/town-square'};
+
+        it.each([
+            ['absent', undefined],
+            ['the v1 plugin ID', 'com.mattermost.calls'],
+            ['the v2 plugin ID', 'com.mattermost.calls_v2'],
+            ['empty', ''],
+            ['null', null],
+        ])('accepts pluginID when %s', (_, pluginID) => {
+            const value = pluginID === undefined ? opts : {...opts, pluginID};
+            expect(Validator.joinCallOptsSchema.validate(value).error).toBeUndefined();
+        });
+
+        it.each([
+            123,
+            'com.example.other-plugin',
+            'com.mattermost.calls_v3',
+            'COM.MATTERMOST.CALLS_V2',
+            '../api/v4',
+            'com.mattermost.calls_v2/../evil',
+            'com.mattermost.calls?x=1',
+        ])('rejects pluginID %s', (pluginID) => {
+            expect(Validator.joinCallOptsSchema.validate({...opts, pluginID}).error).toBeDefined();
+        });
+
+        it('rejects unknown keys', () => {
+            expect(Validator.joinCallOptsSchema.validate({...opts, unknownKey: true}).error).toBeDefined();
+        });
+    });
 });

@@ -4,7 +4,7 @@
 import Joi from 'joi';
 
 import {Logger} from 'common/log';
-import {MAX_DESKTOP_SOURCE_THUMBNAIL_DIMENSION} from 'common/utils/constants';
+import {CALLS_PLUGIN_IDS, MAX_DESKTOP_SOURCE_THUMBNAIL_DIMENSION} from 'common/utils/constants';
 import {isValidURL} from 'common/utils/url';
 
 import type {AppState} from 'types/appState';
@@ -427,6 +427,7 @@ export const joinCallOptsSchema = Joi.object({
     rootID: Joi.string().allow('').required(),
     channelURL: Joi.string().required(),
     startingCall: Joi.boolean(),
+    pluginID: Joi.string().valid(...CALLS_PLUGIN_IDS).allow('', null),
 });
 
 export const desktopSourcesOptsSchema = Joi.object({
