@@ -124,14 +124,14 @@ export const isTeamUrl = (serverURL: URL, inputURL: URL, withApi?: boolean) => {
     return !(paths.some((testPath) => isUrlType(testPath, serverURL, inputURL)));
 };
 
-export const isCallsPopOutURL = (serverURL: URL, inputURL: URL, callID: string) => {
+export const isCallsPopOutURL = (serverURL: URL, inputURL: URL, callID: string, pluginID = CALLS_PLUGIN_ID) => {
     const matches = inputURL.pathname.match(new RegExp(`^${escapeRegExp(getFormattedPathName(serverURL.pathname))}([A-Za-z0-9-_]+)/`, 'i'));
     if (matches?.length !== 2) {
         return false;
     }
 
     const teamName = matches[1];
-    const subPath = `${teamName}/${CALLS_PLUGIN_ID}/expanded/${callID}`;
+    const subPath = `${teamName}/${pluginID}/expanded/${callID}`;
 
     return isUrlType(subPath, serverURL, inputURL);
 };
