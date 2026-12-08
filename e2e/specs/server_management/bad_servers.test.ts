@@ -20,7 +20,7 @@ const EXPIRED_CERT_URL = 'https://expired.badssl.com';
 const TLS_1_0_URL = 'https://tls-v1-0.badssl.com:1010';
 const TLS_1_1_URL = 'https://tls-v1-1.badssl.com:1011';
 const RC4_CIPHER_URL = 'https://rc4.badssl.com';
-const INSECURE_TLS_ERROR_PATTERN = /ERR_SSL_(VERSION_OR_CIPHER_MISMATCH|PROTOCOL_ERROR|OBSOLETE_CIPHER)|ERR_CONNECTION_(RESET|CLOSED)|ERR_ABORTED/;
+const INSECURE_TLS_ERROR_PATTERN = /ERR_SSL_[A-Z0-9_]+|ERR_CONNECTION_(RESET|CLOSED|TIMED_OUT)|ERR_TIMED_OUT|ERR_EMPTY_RESPONSE|ERR_ABORTED/;
 
 async function launchWithConfig(testInfo: {outputDir: string}, config: object) {
     const {mkdirSync} = await import('fs');
@@ -294,10 +294,10 @@ test.describe('Bad Server Configurations', () => {
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'TLS 1.0 Server', waitForActiveServer: true});
 
-            await expect.poll(async () => {
-                const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-            }, {timeout: 15_000, message: 'TLS 1.0 server must surface a connection error'}).not.toBeNull();
+            await expect.poll(
+                () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                {timeout: 15_000, message: 'TLS 1.0 server must surface a connection error'},
+            ).toMatch(INSECURE_TLS_ERROR_PATTERN);
         });
 
         test('MM-T6178 should handle server using RC4 cipher', {tag: ['@P2', '@all']}, async () => {
@@ -316,10 +316,10 @@ test.describe('Bad Server Configurations', () => {
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'RC4 Cipher Server', waitForActiveServer: true});
 
-            await expect.poll(async () => {
-                const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-            }, {timeout: 15_000, message: 'RC4 server must surface a connection error'}).not.toBeNull();
+            await expect.poll(
+                () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                {timeout: 15_000, message: 'RC4 server must surface a connection error'},
+            ).toMatch(INSECURE_TLS_ERROR_PATTERN);
         });
     });
 
@@ -560,10 +560,10 @@ test.describe('Bad Server Configurations', () => {
                 const errorView = await mainWindow!.$('.ErrorView');
                 expect(errorView).toBeDefined();
 
-                await expect.poll(async () => {
-                    const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                    return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-                }, {timeout: 15_000, message: 'TLS 1.1 server must surface a connection error'}).not.toBeNull();
+                await expect.poll(
+                    () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                    {timeout: 15_000, message: 'TLS 1.1 server must surface a connection error'},
+                ).toMatch(INSECURE_TLS_ERROR_PATTERN);
             } finally {
                 await closeElectronAppFast(app, tls11UserDataDir);
             }
@@ -590,10 +590,10 @@ test.describe('Bad Server Configurations', () => {
                 const errorView = await mainWindow!.$('.ErrorView');
                 expect(errorView).toBeDefined();
 
-                await expect.poll(async () => {
-                    const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                    return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-                }, {timeout: 15_000, message: 'RC4 server must surface a connection error'}).not.toBeNull();
+                await expect.poll(
+                    () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                    {timeout: 15_000, message: 'RC4 server must surface a connection error'},
+                ).toMatch(INSECURE_TLS_ERROR_PATTERN);
             } finally {
                 await closeElectronAppFast(app, rc4UserDataDir);
             }

@@ -5,6 +5,8 @@ import {test, expect} from '../../fixtures/index';
 import {demoMattermostConfig} from '../../helpers/config';
 import {loginToMattermost} from '../../helpers/login';
 import {
+    getPostTextboxValue,
+    isOnChannelUrl,
     pressPostTextboxKey,
     typeIntoPostTextbox,
     waitForChannelPostListLoaded,
@@ -76,6 +78,10 @@ test.describe('permissions/untrusted_links', () => {
             await loginToMattermost(serverWin);
             await waitForMattermostShellReady(serverWin, {channelItem: '#sidebarItem_off-topic'});
             await serverWin.click('#sidebarItem_off-topic');
+            await expect.poll(
+                () => isOnChannelUrl(serverWin, 'off-topic'),
+                {timeout: 10_000, message: 'Channel view must finish switching to off-topic before composing'},
+            ).toBe(true);
             await waitForChannelPostListLoaded(serverWin);
 
             await stubShellOpenExternal(electronApp);
@@ -85,7 +91,7 @@ test.describe('permissions/untrusted_links', () => {
             try {
                 await typeIntoPostTextbox(serverWin, UNTRUSTED_LINK_MARKDOWN);
                 const sent = await serverWin.runInRenderer<boolean>(`
-                    const selector = '#channelHeaderSubmitButton, button[aria-label*="Send" i], [data-testid="SendMessageButton"]';
+                    const selector = '[data-testid="SendMessageButton"], #channelHeaderSubmitButton';
                     let sendButton = document.querySelector(selector);
                     const deadline = Date.now() + 5000;
                     while (
@@ -106,13 +112,22 @@ test.describe('permissions/untrusted_links', () => {
                 }
 
                 let resolvedUrl = '';
+                let emptyDraftPolls = 0;
+                let retyped = false;
                 await expect.poll(async () => {
                     const href = await findRenderedUntrustedLinkHref(serverWin, serverBaseUrl);
                     if (href) {
                         resolvedUrl = href;
                         return href;
                     }
-                    await pressPostTextboxKey(serverWin, 'Enter').catch(() => {});
+                    const draft = await getPostTextboxValue(serverWin);
+                    if (draft.includes('evil-link')) {
+                        await pressPostTextboxKey(serverWin, 'Enter').catch(() => {});
+                    } else if (!retyped && ++emptyDraftPolls >= 2) {
+                        retyped = true;
+                        await typeIntoPostTextbox(serverWin, UNTRUSTED_LINK_MARKDOWN);
+                        await pressPostTextboxKey(serverWin, 'Enter').catch(() => {});
+                    }
                     return null;
                 }, {
                     timeout: 15_000,

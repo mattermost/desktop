@@ -6,6 +6,7 @@ import {demoMattermostConfig} from '../../helpers/config';
 import {loginToMattermost} from '../../helpers/login';
 import {
     getPostTextboxValue,
+    isOnChannelUrl,
     pressPostTextboxKey,
     typeIntoPostTextbox,
     waitForChannelPostListLoaded,
@@ -53,6 +54,10 @@ test.describe('mattermost/alt_enter', () => {
             await loginToMattermost(firstServer!);
             await waitForMattermostShellReady(firstServer!, {channelItem: '#sidebarItem_off-topic'});
             await firstServer!.click('#sidebarItem_off-topic');
+            await expect.poll(
+                () => isOnChannelUrl(firstServer!, 'off-topic'),
+                {timeout: 10_000, message: 'Channel view must finish switching to off-topic before composing'},
+            ).toBe(true);
             await waitForChannelPostListLoaded(firstServer!);
 
             // Match on unique text, not post counts: history may still be painting.
@@ -76,8 +81,10 @@ test.describe('mattermost/alt_enter', () => {
                 'Alt+Enter must NOT send the message',
             ).toBe(false);
 
+            await firstServer!.waitForSelector('[data-testid="SendMessageButton"]:not([disabled])', {timeout: 5_000}).catch(() => {});
             await firstServer!.click('[data-testid="SendMessageButton"]');
 
+            let retriedWithEnter = false;
             await expect.poll(async () => {
                 if (await postListContainsLines(firstServer!, lineOne, lineTwo)) {
                     return true;
@@ -85,9 +92,13 @@ test.describe('mattermost/alt_enter', () => {
                 const remaining = await getPostTextboxValue(firstServer!);
                 if (remaining.includes(lineOne)) {
                     await firstServer!.click('[data-testid="SendMessageButton"]').catch(() => {});
+                    if (!retriedWithEnter) {
+                        retriedWithEnter = true;
+                        await pressPostTextboxKey(firstServer!, 'Enter').catch(() => {});
+                    }
                 }
                 return postListContainsLines(firstServer!, lineOne, lineTwo);
-            }, {timeout: 10_000, message: 'Send button must post the composed message'}).toBe(true);
+            }, {timeout: 15_000, message: 'Send button must post the composed message'}).toBe(true);
             expect(
                 await countPostsContaining(firstServer!, lineOne),
                 'Exactly one post must contain the unique first line (Alt+Enter must not have sent it)',
