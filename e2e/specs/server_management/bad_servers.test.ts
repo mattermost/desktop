@@ -6,7 +6,7 @@ import * as path from 'path';
 
 import {test, expect} from '../../fixtures/index';
 import {demoConfig, demoMattermostConfig} from '../../helpers/config';
-import {answerMessageModal, clearCertificateErrorCallbacks} from '../../helpers/dialog';
+import {answerMessageModal, clearCertificateErrorCallbacks, isMessageModalOpen} from '../../helpers/dialog';
 import {launchDirectTestApp} from '../../helpers/directLaunch';
 import {closeElectronAppFast} from '../../helpers/electronApp';
 import {waitForErrorView} from '../../helpers/errorView';
@@ -269,12 +269,45 @@ test.describe('Bad Server Configurations', () => {
                 {timeout: 10000},
             ).toBeDefined();
 
-            await answerMessageModal(app, 1, 30_000); // Cancel Connection on the cert prompt
+            const reloadExpiredCertServer = async () => {
+                await clearCertificateErrorCallbacks(app).catch(() => {});
+                await app.evaluate(() => {
+                    const refs = (global as any).__e2eTestRefs;
+                    const server = refs?.ServerManager?.getAllServers?.().find((s: {name: string}) => s.name === 'Expired Cert Server');
+                    if (!server) {
+                        return;
+                    }
+                    for (const view of refs.ViewManager?.getViewsByServerId?.(server.id) ?? []) {
+                        refs.WebContentsManager?.getView?.(view.id)?.reload?.();
+                    }
+                });
+            };
+
+            const cancelCertPromptOrReloadOnce = async () => {
+                const appeared = await expect.poll(
+                    () => isMessageModalOpen(app),
+                    {timeout: 15_000},
+                ).toBe(true).then(() => true).catch(() => false);
+                if (!appeared) {
+                    // External expired.badssl.com can transiently reset the TCP handshake
+                    // before Chromium inspects the cert; reload once to re-trigger the prompt.
+                    await reloadExpiredCertServer();
+                }
+                await answerMessageModal(app, 1, 30_000); // Cancel Connection on the cert prompt
+            };
+
+            await cancelCertPromptOrReloadOnce();
 
             const mainWindow = app.windows().find((w) => w.url().includes('index'));
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'Expired Cert Server', waitForActiveServer: true});
-            const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            let errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            if ((/ERR_CONNECTION_(RESET|CLOSED|TIMED_OUT)|ERR_TIMED_OUT/).test(errorInfo)) {
+                await reloadExpiredCertServer();
+                await answerMessageModal(app, 1, 30_000);
+                await waitForErrorView(app, {serverName: 'Expired Cert Server', waitForActiveServer: true});
+                errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            }
             expect(errorInfo).toContain('ERR_CERT_DATE_INVALID');
         });
 
