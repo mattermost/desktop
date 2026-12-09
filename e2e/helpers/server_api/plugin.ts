@@ -11,7 +11,7 @@ export const CALLS_PLUGIN_ID = 'com.mattermost.calls';
 // handler (plus OnConfigurationChange hooks and cluster config sync), and
 // /plugins/marketplace downloads + unpacks the bundle synchronously. Under
 // shared CI server load that exceeds the default 30s client timeout.
-const PLUGIN_LIFECYCLE_TIMEOUT_MS = 90_000;
+export const PLUGIN_LIFECYCLE_TIMEOUT_MS = 90_000;
 
 type PluginManifest = {
     id: string;
@@ -85,7 +85,7 @@ async function isCallsPluginConfigEnabled(baseUrl: string, token: string): Promi
  * desired state, retry the request once; otherwise let the caller's polling
  * loop wait for the transition to complete.
  */
-async function postCallsPluginLifecycle(
+export async function postCallsPluginLifecycle(
     baseUrl: string,
     token: string,
     action: 'enable' | 'disable',

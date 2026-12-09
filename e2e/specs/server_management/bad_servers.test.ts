@@ -270,7 +270,6 @@ test.describe('Bad Server Configurations', () => {
             ).toBeDefined();
 
             const reloadExpiredCertServer = async () => {
-                await clearCertificateErrorCallbacks(app).catch(() => {});
                 await app.evaluate(() => {
                     const refs = (global as any).__e2eTestRefs;
                     const server = refs?.ServerManager?.getAllServers?.().find((s: {name: string}) => s.name === 'Expired Cert Server');
@@ -288,9 +287,10 @@ test.describe('Bad Server Configurations', () => {
                     () => isMessageModalOpen(app),
                     {timeout: 15_000},
                 ).toBe(true).then(() => true).catch(() => false);
-                if (!appeared) {
+                if (!appeared && !isMessageModalOpen(app)) {
                     // External expired.badssl.com can transiently reset the TCP handshake
                     // before Chromium inspects the cert; reload once to re-trigger the prompt.
+                    // Keep certificateErrorCallbacks intact so any late prompt deduplicates.
                     await reloadExpiredCertServer();
                 }
                 await answerMessageModal(app, 1, 30_000); // Cancel Connection on the cert prompt

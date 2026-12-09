@@ -6,7 +6,7 @@ import * as path from 'path';
 
 import {test, expect} from '../../fixtures/index';
 import {demoConfig} from '../../helpers/config';
-import {answerMessageModal, clearCertificateErrorCallbacks, isMessageModalOpen} from '../../helpers/dialog';
+import {answerMessageModal, isMessageModalOpen} from '../../helpers/dialog';
 import {launchDirectTestApp} from '../../helpers/directLaunch';
 import {closeElectronApp, closeElectronAppFast} from '../../helpers/electronApp';
 import {buildServerMap} from '../../helpers/serverMap';
@@ -47,8 +47,10 @@ test(
                 () => isMessageModalOpen(app),
                 {timeout: 20_000},
             ).toBe(true).then(() => true).catch(() => false);
-            if (!promptAppeared) {
-                await clearCertificateErrorCallbacks(app).catch(() => {});
+            if (!promptAppeared && !isMessageModalOpen(app)) {
+                // Keep certificateErrorCallbacks intact so a late initial prompt that
+                // opens concurrently with the reload is deduplicated by
+                // handleAppCertificateError instead of queueing a second modal.
                 await app.evaluate(() => {
                     const refs = (global as any).__e2eTestRefs;
                     const server = refs?.ServerManager?.getAllServers?.().find((s: {name: string}) => s.name === 'Expired Cert');
