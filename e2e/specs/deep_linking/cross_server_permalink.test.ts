@@ -8,8 +8,11 @@ import {demoMattermostConfig, mattermostURL, type AppConfig} from '../../helpers
 import {loginToMattermost} from '../../helpers/login';
 import {
     POST_TEXTBOX_SELECTOR,
+    getPostTextboxValue,
+    isOnChannelUrl,
     typeIntoPostTextbox,
     pressPostTextboxKey,
+    waitForChannelPostListLoaded,
     waitForMattermostShellReady,
 } from '../../helpers/mattermostShell';
 import {prepareMattermostServerView} from '../../helpers/prepareServerView';
@@ -132,17 +135,15 @@ async function waitForServerPermalinkNavigation(
 
 async function openTownSquare(serverWin: ServerView): Promise<void> {
     await waitForMattermostShellReady(serverWin, {channelItem: '#sidebarItem_town-square'});
-    const onTownSquare = await serverWin.runInRenderer<boolean>(`
-        const item = document.querySelector('#sidebarItem_town-square');
-        return Boolean(
-            item?.classList.contains('active')
-            || item?.classList.contains('active-link')
-            || item?.getAttribute('aria-current') === 'page',
-        );
-    `);
+    const onTownSquare = await isOnChannelUrl(serverWin, 'town-square');
     if (!onTownSquare) {
         await serverWin.click('#sidebarItem_town-square');
+        await expect.poll(
+            () => isOnChannelUrl(serverWin, 'town-square'),
+            {timeout: 15_000, message: 'Channel view must finish switching to town-square before composing'},
+        ).toBe(true);
     }
+    await waitForChannelPostListLoaded(serverWin);
     await serverWin.waitForSelector(POST_TEXTBOX_SELECTOR, {timeout: 30_000});
 }
 
@@ -185,14 +186,13 @@ async function clickPostedPermalink(serverWin: ServerView, permalinkUrl: string,
     }, {targetUrl: permalinkUrl, openInNewWindow: useWindowOpen});
 }
 
-async function postMessageInChannel(serverWin: ServerView, message: string): Promise<void> {
-    await typeIntoPostTextbox(serverWin, message);
-
+async function clickEnabledSendOrEnter(serverWin: ServerView): Promise<void> {
+    await serverWin.waitForSelector('[data-testid="SendMessageButton"]:not([disabled])', {timeout: 5_000}).catch(() => {});
     const sent = await serverWin.evaluate(() => {
         const sendButton = document.querySelector(
-            '#channelHeaderSubmitButton, button[aria-label*="Send" i], [data-testid="SendMessageButton"]',
+            '[data-testid="SendMessageButton"], #channelHeaderSubmitButton, button[aria-label*="Send" i]',
         ) as HTMLButtonElement | null;
-        if (!sendButton) {
+        if (!sendButton || sendButton.disabled || sendButton.getAttribute('aria-disabled') === 'true') {
             return false;
         }
         sendButton.click();
@@ -203,15 +203,35 @@ async function postMessageInChannel(serverWin: ServerView, message: string): Pro
     }
 }
 
+async function postMessageInChannel(serverWin: ServerView, message: string): Promise<void> {
+    await typeIntoPostTextbox(serverWin, message);
+    await clickEnabledSendOrEnter(serverWin);
+}
+
 async function postMessageAndCapturePermalink(serverWin: ServerView, message: string): Promise<string> {
     await postMessageInChannel(serverWin, message);
 
+    let retriedWithEnter = false;
     await expect.poll(
-        () => serverWin.evaluate((needle) => {
-            const posts = Array.from(document.querySelectorAll('[id^="post_"], .post'));
-            return posts.some((post) => (post.textContent ?? '').includes(needle));
-        }, message),
-        {timeout: 15_000, message: 'Posted message must appear in the channel'},
+        async () => {
+            const appeared = await serverWin.evaluate((needle) => {
+                const posts = Array.from(document.querySelectorAll('[id^="post_"], .post'));
+                return posts.some((post) => (post.textContent ?? '').includes(needle));
+            }, message);
+            if (appeared) {
+                return true;
+            }
+            const draft = await getPostTextboxValue(serverWin).catch(() => '');
+            if (draft.includes(message)) {
+                await clickEnabledSendOrEnter(serverWin).catch(() => {});
+                if (!retriedWithEnter) {
+                    retriedWithEnter = true;
+                    await pressPostTextboxKey(serverWin, 'Enter').catch(() => {});
+                }
+            }
+            return false;
+        },
+        {timeout: 20_000, message: 'Posted message must appear in the channel'},
     ).toBe(true);
 
     const permalink = await serverWin.evaluate((needle) => {
