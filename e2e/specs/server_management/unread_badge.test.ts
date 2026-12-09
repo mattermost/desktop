@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import {test, expect} from '../../fixtures/index';
+import {waitForAppReady} from '../../helpers/appReadiness';
 import {
     clearAllBadgesViaAppState,
     readOsBadge,
@@ -19,7 +20,8 @@ test.describe('server_management/unread_badge', () => {
         if (process.platform === 'linux') {
             return;
         }
-        await waitForBadgeInfrastructure(electronApp);
+        await waitForAppReady(electronApp);
+        await waitForBadgeInfrastructure(electronApp, FIRST_SERVER);
     });
 
     test.afterEach(async ({electronApp}) => {
