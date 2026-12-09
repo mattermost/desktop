@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const e2eRoot = path.join(__dirname, '..');
+const clientSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/client.ts'), 'utf8');
 const userSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/user.ts'), 'utf8');
 const channelSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/channel.ts'), 'utf8');
 const pluginSrc = fs.readFileSync(path.join(e2eRoot, 'helpers/server_api/plugin.ts'), 'utf8');
@@ -45,5 +46,13 @@ describe('globalSetup leftover sweep + shard-1 Calls restart', () => {
     it('guards SiteURL config patch and re-applies Calls test mode disable on concurrent write races', () => {
         assert.match(globalSetupSrc, /currentConfig\.ServiceSettings\?\.SiteURL !== serverUrl/);
         assert.match(pluginSrc, /lastReason = 'test mode still enabled';\s+await disableCallsTestMode\(baseUrl, token\)/);
+    });
+
+    it('gives synchronous Calls plugin lifecycle requests a generous timeout and tolerates 408/504 fallthrough to polling', () => {
+        assert.match(clientSrc, /timeoutMs\?: number;/);
+        assert.match(clientSrc, /fetchWithTimeout\(`\$\{baseUrl\}\$\{path\}`, \{[\s\S]*?\}, timeoutMs\)/);
+        assert.match(pluginSrc, /const PLUGIN_LIFECYCLE_TIMEOUT_MS = 90_000;/);
+        assert.match(pluginSrc, /error\.status === 408 \|\| error\.status === 504/);
+        assert.match(pluginSrc, /case 'inactive':/);
     });
 });

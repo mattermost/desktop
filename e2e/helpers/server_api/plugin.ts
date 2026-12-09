@@ -1,10 +1,17 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {apiLogin, apiRequest} from './client';
+import {ApiRequestError, apiLogin, apiRequest} from './client';
 import {getTestServerCredentials} from './credentials';
 
 export const CALLS_PLUGIN_ID = 'com.mattermost.calls';
+
+// Mattermost's POST /plugins/{id}/{enable,disable} runs SaveConfig ->
+// syncPluginsActiveState -> Activate/Deactivate synchronously inside the HTTP
+// handler (plus OnConfigurationChange hooks and cluster config sync), and
+// /plugins/marketplace downloads + unpacks the bundle synchronously. Under
+// shared CI server load that exceeds the default 30s client timeout.
+const PLUGIN_LIFECYCLE_TIMEOUT_MS = 90_000;
 
 type PluginManifest = {
     id: string;
@@ -44,8 +51,71 @@ export async function resolveCallsPluginVersion(): Promise<string | undefined> {
 type ServerConfig = {
     PluginSettings?: {
         Plugins?: Record<string, Record<string, unknown>>;
+        PluginStates?: Record<string, {Enable?: boolean}>;
     };
 };
+
+function isTimeoutError(error: unknown): boolean {
+    return error instanceof ApiRequestError && (error.status === 408 || error.status === 504);
+}
+
+async function getCallsPluginState(baseUrl: string, token: string): Promise<'active' | 'inactive' | 'absent'> {
+    const plugins = await apiRequest<PluginList>(baseUrl, token, '/api/v4/plugins');
+    if (plugins.active.some((p) => p.id === CALLS_PLUGIN_ID)) {
+        return 'active';
+    }
+    if (plugins.inactive.some((p) => p.id === CALLS_PLUGIN_ID)) {
+        return 'inactive';
+    }
+    return 'absent';
+}
+
+async function isCallsPluginConfigEnabled(baseUrl: string, token: string): Promise<boolean | undefined> {
+    const config = await apiRequest<ServerConfig>(baseUrl, token, '/api/v4/config');
+    return config.PluginSettings?.PluginStates?.[CALLS_PLUGIN_ID]?.Enable;
+}
+
+/**
+ * Request a Calls plugin state transition (`enable` or `disable`).
+ *
+ * Mattermost executes plugin activation/deactivation synchronously inside
+ * SaveConfig, so an HTTP 408 (client timeout) or 504 (ingress/LB timeout) can
+ * occur even after the config write succeeded and the server is finishing the
+ * transition. If a timeout occurs and the config does not yet reflect the
+ * desired state, retry the request once; otherwise let the caller's polling
+ * loop wait for the transition to complete.
+ */
+async function postCallsPluginLifecycle(
+    baseUrl: string,
+    token: string,
+    action: 'enable' | 'disable',
+): Promise<void> {
+    const endpoint = `/api/v4/plugins/${CALLS_PLUGIN_ID}/${action}`;
+    const desiredEnabled = action === 'enable';
+    try {
+        await apiRequest<Record<string, unknown>>(baseUrl, token, endpoint, {
+            method: 'POST',
+            timeoutMs: PLUGIN_LIFECYCLE_TIMEOUT_MS,
+        });
+    } catch (error) {
+        if (!isTimeoutError(error)) {
+            throw error;
+        }
+        const configEnabled = await isCallsPluginConfigEnabled(baseUrl, token).catch(() => undefined);
+        if (configEnabled !== desiredEnabled) {
+            try {
+                await apiRequest<Record<string, unknown>>(baseUrl, token, endpoint, {
+                    method: 'POST',
+                    timeoutMs: PLUGIN_LIFECYCLE_TIMEOUT_MS,
+                });
+            } catch (retryError) {
+                if (!isTimeoutError(retryError)) {
+                    throw retryError;
+                }
+            }
+        }
+    }
+}
 
 export async function isCallsPluginEnabled(baseUrl: string, token: string): Promise<boolean> {
     const plugins = await apiRequest<PluginList>(baseUrl, token, '/api/v4/plugins');
@@ -157,12 +227,12 @@ async function disableCallsTestMode(baseUrl: string, token: string): Promise<voi
  * - Turns Test mode off once the plugin is active.
  */
 export async function ensureCallsPlugin(baseUrl: string, token: string): Promise<void> {
-    if (await isCallsPluginEnabled(baseUrl, token)) {
+    const state = await getCallsPluginState(baseUrl, token);
+    switch (state) {
+    case 'active': {
         // Restart resets the plugin's in-memory per-user API rate limiter
         // (burst 10, refill 1/sec), giving each spec file a fresh bucket.
-        await apiRequest<Record<string, unknown>>(baseUrl, token, `/api/v4/plugins/${CALLS_PLUGIN_ID}/disable`, {
-            method: 'POST',
-        });
+        await postCallsPluginLifecycle(baseUrl, token, 'disable');
 
         const disableDeadline = Date.now() + 30_000;
         while (Date.now() < disableDeadline) {
@@ -176,10 +246,14 @@ export async function ensureCallsPlugin(baseUrl: string, token: string): Promise
             throw new Error(`Calls plugin (${CALLS_PLUGIN_ID}) did not disable within 30s`);
         }
 
-        await apiRequest<Record<string, unknown>>(baseUrl, token, `/api/v4/plugins/${CALLS_PLUGIN_ID}/enable`, {
-            method: 'POST',
-        });
-    } else {
+        await postCallsPluginLifecycle(baseUrl, token, 'enable');
+        break;
+    }
+    case 'inactive':
+        // Plugin is already installed (e.g., left inactive after a prior interrupted restart).
+        await postCallsPluginLifecycle(baseUrl, token, 'enable');
+        break;
+    case 'absent':
         // Plugin is absent — install it from the marketplace.
         await apiRequest<Record<string, unknown>>(baseUrl, token, '/api/v4/config/patch', {
             method: 'PUT',
@@ -189,12 +263,16 @@ export async function ensureCallsPlugin(baseUrl: string, token: string): Promise
         await apiRequest<Record<string, unknown>>(baseUrl, token, '/api/v4/plugins/marketplace', {
             method: 'POST',
             body: JSON.stringify({id: CALLS_PLUGIN_ID, version: ''}),
+            timeoutMs: PLUGIN_LIFECYCLE_TIMEOUT_MS,
         });
 
         // Marketplace install leaves the plugin inactive — enable it explicitly.
-        await apiRequest<Record<string, unknown>>(baseUrl, token, `/api/v4/plugins/${CALLS_PLUGIN_ID}/enable`, {
-            method: 'POST',
-        });
+        await postCallsPluginLifecycle(baseUrl, token, 'enable');
+        break;
+    default: {
+        const exhaustive: never = state;
+        throw new Error(`Unhandled Calls plugin state: ${exhaustive}`);
+    }
     }
 
     // Wait until the plugin is active before reading or writing its config.

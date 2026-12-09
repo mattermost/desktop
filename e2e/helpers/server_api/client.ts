@@ -86,30 +86,35 @@ export async function apiLogin(baseUrl: string, loginId: string, password: strin
     throw new Error('POST /api/v4/users/login did not return a session token');
 }
 
+export type ApiRequestInit = RequestInit & {
+    timeoutMs?: number;
+};
+
 export async function apiRequest<T>(
     baseUrl: string,
     token: string,
     path: string,
-    init: RequestInit = {},
+    init: ApiRequestInit = {},
 ): Promise<T> {
+    const {timeoutMs = DEFAULT_API_TIMEOUT_MS, ...fetchInit} = init;
     let response: Response;
     try {
         response = await fetchWithTimeout(`${baseUrl}${path}`, {
-            ...init,
+            ...fetchInit,
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
-                ...normalizeHeaders(init.headers),
+                ...normalizeHeaders(fetchInit.headers),
             },
-        });
+        }, timeoutMs);
     } catch (error) {
         if (error instanceof Error && error.message.startsWith('Request timed out after')) {
-            throw new ApiRequestError(init.method ?? 'GET', path, 408, `Request timed out after ${DEFAULT_API_TIMEOUT_MS}ms`);
+            throw new ApiRequestError(fetchInit.method ?? 'GET', path, 408, `Request timed out after ${timeoutMs}ms`);
         }
         throw error;
     }
     if (!response.ok) {
-        throw new ApiRequestError(init.method ?? 'GET', path, response.status, await response.text());
+        throw new ApiRequestError(fetchInit.method ?? 'GET', path, response.status, await response.text());
     }
 
     return response.json() as Promise<T>;
