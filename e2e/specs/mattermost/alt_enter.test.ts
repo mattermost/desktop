@@ -84,7 +84,6 @@ test.describe('mattermost/alt_enter', () => {
             await firstServer!.waitForSelector('[data-testid="SendMessageButton"]:not([disabled])', {timeout: 5_000}).catch(() => {});
             await firstServer!.click('[data-testid="SendMessageButton"]');
 
-            let retriedWithEnter = false;
             await expect.poll(async () => {
                 if (await postListContainsLines(firstServer!, lineOne, lineTwo)) {
                     return true;
@@ -92,10 +91,6 @@ test.describe('mattermost/alt_enter', () => {
                 const remaining = await getPostTextboxValue(firstServer!);
                 if (remaining.includes(lineOne)) {
                     await firstServer!.click('[data-testid="SendMessageButton"]').catch(() => {});
-                    if (!retriedWithEnter) {
-                        retriedWithEnter = true;
-                        await pressPostTextboxKey(firstServer!, 'Enter').catch(() => {});
-                    }
                 }
                 return postListContainsLines(firstServer!, lineOne, lineTwo);
             }, {timeout: 15_000, message: 'Send button must post the composed message'}).toBe(true);
