@@ -380,7 +380,7 @@ describe('cmt-channel-notify', () => {
                 upstreamJobsSucceeded: true,
                 hasFailures: true,
             });
-            assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*\n/);
+            assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*\n/);
             assert.match(text, /\*\*0 failed\*\* · 100 passed · 0 skipped/);
             assert.match(text, /TSIO reported failed shard\(s\) not reflected in the test totals/);
             assert.doesNotMatch(text, /Detailed results/);
@@ -443,7 +443,7 @@ describe('cmt-channel-notify', () => {
                 perJobCounts: {},
                 upstreamJobsSucceeded: true,
             });
-            assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*\n/);
+            assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*\n/);
             assert.match(text, /TSIO status: `incomplete`/);
         });
 
@@ -503,7 +503,7 @@ describe('cmt-channel-notify', () => {
 
         it('is short, names master, the merged PR, and the failing suite', () => {
             const text = masterFailure();
-            assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*$/m);
+            assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*$/m);
             assert.match(text, /After merge of \[#3916 Fix the thing\]\(https:\/\/github\.com\/mattermost\/desktop\/pull\/3916\) by @\u200bdev · commit `a1b2c3d`/);
             assert.match(text, /Failing: 🐧 Linux Server `12\.1\.0-rc1` — 1 failed \(\[report\]\(https:\/\/test-io\.test\.mattermost\.com\/reports\/r\/rid-linux-1\)\)/);
             assert.match(text, /\[Workflow run\]\(https:\/\/github\.com\/mattermost\/desktop\/actions\/runs\/123456\)/);
@@ -564,7 +564,7 @@ describe('cmt-channel-notify', () => {
                 perJobCounts: {},
                 upstreamJobsSucceeded: true,
             });
-            assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*/);
+            assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*/);
             assert.match(text, /No per-leg results reported\./);
         });
 
@@ -654,12 +654,12 @@ describe('cmt-channel-notify', () => {
 
             it('renders green when triage cleared the failing legs', () => {
                 const text = masterFailure({triageLanes: lanes('SUCCESS')});
-                assert.match(text, /^:green_circle: \*\*Desktop Master E2E — flaky, no bug found\*\*/);
+                assert.match(text, /^🟢 \*\*Desktop Master E2E — flaky, no bug found\*\*/);
             });
 
             it('renders yellow when a policy status job failed with no policy leg, even if triage cleared the OS leg', () => {
                 const text = masterFailure({triageLanes: lanes('SUCCESS'), statusResults: {linux: 'failure', policy: 'failure'}});
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*/);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*/);
             });
 
             it('keeps the neutral heading when only a policy status failed and every report is complete with no failed test', () => {
@@ -679,7 +679,7 @@ describe('cmt-channel-notify', () => {
                     triageLanes: lanes('SUCCESS', {exonerated: '0'}),
                     statusResults: {linux: 'success', policy: 'failure'},
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
                 assert.match(text, /^\*\*0 failed\*\* · 141 passed · 4 skipped$/m);
                 assert.match(text, /^Status not cleared by triage: policy$/m);
                 assert.doesNotMatch(text, /failures held|results incomplete|No results/);
@@ -698,7 +698,7 @@ describe('cmt-channel-notify', () => {
                     },
                     triageLanes: lanes('SUCCESS'),
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
                 assert.match(text, /^⚙️ \*\*No results:\*\* 🐧 Linux \/ Server `12\.1\.0-rc1` — test results did not upload; re-run to see if anything failed$/m);
                 assert.doesNotMatch(text, /failures held|results incomplete/);
             });
@@ -720,9 +720,9 @@ describe('cmt-channel-notify', () => {
                     },
                     triageLanes: lanes('SUCCESS'),
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*$/m);
                 assert.match(text, /^⚙️ \*\*No results:\*\* 🐧 Linux \/ Server `12\.1\.0-rc1` — test results did not upload; re-run to see if anything failed$/m);
-                assert.doesNotMatch(text, /:green_circle:/, 'a missing shard is never the green triage-cleared alert');
+                assert.doesNotMatch(text, /🟢/, 'a missing shard is never the green triage-cleared alert');
             });
 
             it('names the status job triage did not clear: policy, or the OS status whose lane is not SUCCESS', () => {
@@ -737,12 +737,12 @@ describe('cmt-channel-notify', () => {
 
             it('stays red when triage leaves blocking failures', () => {
                 const text = masterFailure({triageLanes: lanes('FAILURE', {blocking: '1'})});
-                assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*/);
+                assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*/);
             });
 
             it('names an uncleared status in the red alert too', () => {
                 const text = masterFailure({triageLanes: lanes('FAILURE', {blocking: '1'}), statusResults: {linux: 'failure', policy: 'failure'}});
-                assert.match(text, /^:red_circle: /);
+                assert.match(text, /^🔴 /);
                 assert.match(text, /^Status not cleared by triage: linux, policy$/m);
             });
 
@@ -772,7 +772,7 @@ describe('cmt-channel-notify', () => {
 
             it('names the tests on an alert that needs investigation too', () => {
                 const text = masterFailure({triageLanes: lanes('ACTION_REQUIRED', {findingsRecorded: true, findings: [bookmark]})});
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*/);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*/);
                 assert.match(text, /^• `MM-T5611` Open a bookmark URL\/link — the cause is not clear · 🐧 Linux$/m);
             });
 
@@ -804,7 +804,7 @@ describe('cmt-channel-notify', () => {
 
             it('renders yellow when triage could not settle a leg', () => {
                 const text = masterFailure({triageLanes: lanes('ACTION_REQUIRED')});
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — not all green on `master`\*\*/);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — not all green on `master`\*\*/);
                 assert.match(text, /AI triage could not settle: 🐧 Linux \/ Server `12\.1\.0-rc1` — not counted as flaky or as a bug/);
                 assert.ok(!(/exonerated|broken on trunk/).test(text), 'uses the existing triage wording, no new jargon');
             });
@@ -842,7 +842,7 @@ describe('cmt-channel-notify', () => {
                     mergedPr: {number: 3916, title: 'Fix the thing', url: 'https://github.com/mattermost/desktop/pull/3916', author: 'dev'},
                     triageLanes: [],
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — setup problem\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — setup problem\*\*$/m);
                 assert.match(text, /\*\*0 failed\*\* · 672 passed · 36 skipped/);
                 assert.match(text, /⚙️ \*\*Setup:\*\* 🐧 Linux · Server `12\.1\.0-rc2` · 1 of 3 test groups ran no tests\. Not a product bug\./);
                 assert.doesNotMatch(text, /could not settle|needs investigation/);
@@ -876,9 +876,9 @@ describe('cmt-channel-notify', () => {
                     },
                     upstreamJobsSucceeded: true,
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — setup problem\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — setup problem\*\*$/m);
                 assert.match(text, /⚙️ \*\*Setup:\*\* 🐧 Linux · Server `master` · 1 of 3 test groups ran no tests\. Not a product bug\./);
-                assert.doesNotMatch(text, /:red_circle:|Missing\/empty:/);
+                assert.doesNotMatch(text, /🔴|Missing\/empty:/);
             });
 
             it('does not call a shard that just completed with no tests yet a setup problem: its tests may still be landing', () => {
@@ -928,7 +928,7 @@ describe('cmt-channel-notify', () => {
                     },
                     upstreamJobsSucceeded: true,
                 });
-                assert.match(text, /^:red_circle: \*\*Desktop Master E2E — failure on `master`\*\*$/m);
+                assert.match(text, /^🔴 \*\*Desktop Master E2E — failure on `master`\*\*$/m);
                 assert.match(text, /⚙️ \*\*Setup:\*\* 🐧 Linux · Server `master` · 1 of 1 test group ran no tests\. Not a product bug\./);
                 assert.match(text, /Missing\/empty: 🍎 macOS \/ Server `master`/);
             });
@@ -950,7 +950,7 @@ describe('cmt-channel-notify', () => {
                     upstreamJobsSucceeded: true,
                     triageLanes: [{platform: 'linux', verdict: 'SUCCESS', blocking: 0, exonerated: 2}],
                 });
-                assert.match(text, /^:yellow_circle: \*\*Desktop Master E2E — setup problem\*\*$/m);
+                assert.match(text, /^🟡 \*\*Desktop Master E2E — setup problem\*\*$/m);
                 assert.match(text, /^🔁 The 2 failed tests \(1 leg\) are not product bugs: AI triage found them flaky, already failing on master, or an infra failure\.$/m);
                 assert.match(text, /⚙️ \*\*Setup:\*\* 🐧 Linux · Server `master` · 1 of 3 test groups ran no tests\./);
             });
@@ -1008,7 +1008,7 @@ describe('cmt-channel-notify', () => {
                         {platform: 'macos', verdict: 'SUCCESS', blocking: '0', exonerated: '1'},
                     ],
                 });
-                assert.match(text, /^:red_circle:/);
+                assert.match(text, /^🔴/);
                 assert.match(text, /Failing: 🐧 Linux Server `master` — 2 failed/);
                 assert.doesNotMatch(text, /🍎 macOS Server/, 'cleared legs are not listed as failing');
                 assert.match(text, /AI triage cleared 1 failing leg \(flaky \/ failed in master \/ Infra failure\); the rest still block\./);
@@ -1053,7 +1053,7 @@ describe('cmt-channel-notify', () => {
 
                     await notifyCmtChannel({...base, triageLanes: lanes('ACTION_REQUIRED')});
                     assert.equal(webhookBodies.length, 1, 'inconclusive master failure must post');
-                    assert.match(webhookBodies[0], /^:yellow_circle:/);
+                    assert.match(webhookBodies[0], /^🟡/);
                 } finally {
                     global.fetch = originalFetch;
                 }

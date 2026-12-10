@@ -65,12 +65,15 @@ async function setUpCallsPlugin(restartPlugin: boolean): Promise<void> {
     }
 
     // SiteURL is required by the Calls plugin /logs/upload endpoint to construct DM
-    // links in ephemeral posts. Setting it here means the config_changed WebSocket
-    // event and any resulting webapp reload land long before the first spec runs.
-    await apiRequest(serverUrl, token, '/api/v4/config/patch', {
-        method: 'PUT',
-        body: JSON.stringify({ServiceSettings: {SiteURL: serverUrl}}),
-    });
+    // links in ephemeral posts. Skip the write when already set so parallel shards
+    // do not race concurrent /api/v4/config/patch writes with shard 1's Calls setup.
+    const currentConfig = await apiRequest<{ServiceSettings?: {SiteURL?: string}}>(serverUrl, token, '/api/v4/config');
+    if (currentConfig.ServiceSettings?.SiteURL !== serverUrl) {
+        await apiRequest(serverUrl, token, '/api/v4/config/patch', {
+            method: 'PUT',
+            body: JSON.stringify({ServiceSettings: {SiteURL: serverUrl}}),
+        });
+    }
 }
 
 function readMacOsDefault(domain: string, key: string): string | null {

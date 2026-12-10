@@ -4,7 +4,7 @@
 import {test, expect} from '../../fixtures/index';
 import {demoMattermostConfig} from '../../helpers/config';
 import {loginToMattermost} from '../../helpers/login';
-import {POST_TEXTBOX_SELECTOR, typeIntoPostTextbox, waitForMattermostShellReady} from '../../helpers/mattermostShell';
+import {POST_TEXTBOX_SELECTOR, isOnChannelUrl, typeIntoPostTextbox, waitForMattermostShellReady} from '../../helpers/mattermostShell';
 import {reloadServerView} from '../../helpers/serverContext';
 import {apiLogin, apiRequest} from '../../helpers/server_api/client';
 import {getTestServerCredentials} from '../../helpers/server_api/credentials';
@@ -50,6 +50,10 @@ test.describe('macos_only/cmd_enter', () => {
             await reloadServerView(serverWin.app, serverWin.webContentsId);
             await waitForMattermostShellReady(serverWin, {channelItem: '#sidebarItem_off-topic'});
             await serverWin.click('#sidebarItem_off-topic');
+            await expect.poll(
+                () => isOnChannelUrl(serverWin, 'off-topic'),
+                {timeout: 10_000, message: 'Channel view must finish switching to off-topic before composing'},
+            ).toBe(true);
             await serverWin.waitForSelector(POST_TEXTBOX_SELECTOR, {timeout: 15_000});
             await typeIntoPostTextbox(serverWin, 'mac line');
             await serverWin.keyboard.press('Meta+Enter');

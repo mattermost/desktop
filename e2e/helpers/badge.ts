@@ -15,14 +15,21 @@ export type OsBadgeState = {
     hasOverlay: boolean;
 };
 
-export async function waitForBadgeInfrastructure(app: ElectronApplication): Promise<void> {
+export async function waitForBadgeInfrastructure(app: ElectronApplication, expectedServerName?: string): Promise<void> {
     await expect.poll(
-        async () => evaluateInMainProcess(app, () => {
+        async () => evaluateInMainProcessWithArg(app, (_electron, serverName) => {
             const e2eTestRefsKey = '__e2eTestRefs';
             const refs = (global as Record<string, unknown>)[e2eTestRefsKey] as E2eGlobalRefs | undefined;
-            return Boolean(refs?.AppState && refs?.ServerManager);
-        }),
-        {timeout: 30_000, message: 'AppState and ServerManager must be exposed on __e2eTestRefs'},
+            if (!refs?.AppState || !refs?.ServerManager) {
+                return false;
+            }
+            const servers = refs.ServerManager.getAllServers?.() ?? [];
+            if (serverName) {
+                return servers.some((s: {name: string}) => s.name === serverName);
+            }
+            return servers.length > 0;
+        }, expectedServerName),
+        {timeout: 30_000, message: 'AppState and initialized ServerManager servers must be exposed on __e2eTestRefs'},
     ).toBe(true);
 }
 

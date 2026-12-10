@@ -13,7 +13,7 @@ import {
     triggerDownloadFromPopup,
     waitForDownloadFile,
 } from '../../helpers/downloads';
-import {waitForConfigValue} from '../../helpers/settingsConfig';
+import {readConfigValue, waitForConfigValue} from '../../helpers/settingsConfig';
 import {openSettingsWindow} from '../../helpers/settingsWindow';
 
 test.describe('settings/download_location', () => {
@@ -63,7 +63,7 @@ test.describe('settings/download_location', () => {
                 await stubOpenDialogResults(app, [{canceled: true, filePaths: []}]);
                 await settingsWindow.click('#saveDownloadLocation');
                 await expect.poll(
-                    () => JSON.parse(fs.readFileSync(configFilePath, 'utf-8')).downloadLocation,
+                    () => readConfigValue<string>(configFilePath, 'downloadLocation'),
                     {timeout: 5_000, message: 'Canceling the folder picker must keep the previous download location'},
                 ).toBe(desktopDir);
 

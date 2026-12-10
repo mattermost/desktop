@@ -657,7 +657,7 @@ function formatCmtVerdictMessage({fold, compositeIdentity, stats = {}, reportUrl
         'untriaged-failures': 'tests failed but were not checked',
         'no-triage-lanes': 'tests failed but there was nothing to check',
     };
-    let headline = `:yellow_circle: ${name}: ${unchecked[fold.kind] || 'not every run could be checked'}`;
+    let headline = `🟡 ${name}: ${unchecked[fold.kind] || 'not every run could be checked'}`;
     if (fold.kind === 'blocking') {
         let red = `${count(redUnnamed.length, 'run', 'runs')} failed, but which tests is not known`;
         if (productBugs.length) {
@@ -667,11 +667,11 @@ function formatCmtVerdictMessage({fold, compositeIdentity, stats = {}, reportUrl
         } else if (incomplete.length && !redUnnamed.length) {
             red = 'test results did not fully upload, re-run to see if anything failed';
         }
-        headline = `:red_circle: ${name}: ${red}`;
+        headline = `🔴 ${name}: ${red}`;
     } else if (fold.kind === 'flaky') {
-        headline = `:green_circle: ${name}: no product bugs found${testTag}`;
+        headline = `🟢 ${name}: no product bugs found${testTag}`;
     } else if (fold.kind === 'passed') {
-        headline = `:green_circle: ${name}: all tests passed`;
+        headline = `🟢 ${name}: all tests passed`;
     }
 
     const lines = [headline];

@@ -22,6 +22,9 @@ const {foldMasterTriage, formatMasterTestLines, redStatusNotCleared, unclearedSt
 const OS_ORDER = {linux: 0, macos: 1, windows: 2};
 const FETCH_TIMEOUT_MS = 15_000;
 
+// The consolidated report of a full multi-OS run can take TSIO more than 15s to build.
+const CONSOLIDATED_TIMEOUT_MS = 90_000;
+
 /**
  * Fetch with an abort timeout that stays armed until `readBody` finishes
  * (headers + body), so a stalled `res.json()`/`res.text()` cannot hang CI.
@@ -491,13 +494,13 @@ function formatMasterChannelMessage({
     // exists so direct callers still render a truthful message.
     if (triage && triage.verdict === 'cleared') {
         const shaPart = shortSha ? ` @ \`${shortSha}\`` : '';
-        return `:green_circle: **Desktop Master E2E — flaky, no bug found** on \`${branch}\`${shaPart} (${passed} passed, ${skipped} skipped)${links ? ` — ${links}` : ''}\n`;
+        return `🟢 **Desktop Master E2E — flaky, no bug found** on \`${branch}\`${shaPart} (${passed} passed, ${skipped} skipped)${links ? ` — ${links}` : ''}\n`;
     }
 
     if (triage && triage.verdict === 'inconclusive') {
         // Neutral: an inconclusive run is held failures, a failed status, or missing results; the lines below say which.
         const lines = [
-            `:yellow_circle: **Desktop Master E2E — not all green on \`${branch}\`**`,
+            `🟡 **Desktop Master E2E — not all green on \`${branch}\`**`,
             formatMasterAttribution({compositeIdentity, mergedPr, headCommit, shortSha}),
             `**${failed} failed** · ${passed} passed · ${skipped} skipped`,
         ];
@@ -533,7 +536,7 @@ function formatMasterChannelMessage({
 
     if (triage && triage.verdict === 'setup') {
         const lines = [
-            ':yellow_circle: **Desktop Master E2E — setup problem**',
+            '🟡 **Desktop Master E2E — setup problem**',
             `**${failed} failed** · ${passed} passed · ${skipped} skipped`,
             ...formatSetupProblemLines(legs, triage.setupLegs),
             formatMasterAttribution({compositeIdentity, mergedPr, headCommit, shortSha}),
@@ -549,7 +552,7 @@ function formatMasterChannelMessage({
 
     if (!triage && perJobCountsAvailable && setupLegs.length > 0 && !overallFailed && missingLegs.every((leg) => leg.status === 'no-results')) {
         const lines = [
-            ':yellow_circle: **Desktop Master E2E — setup problem**',
+            '🟡 **Desktop Master E2E — setup problem**',
             `**${failed} failed** · ${passed} passed · ${skipped} skipped`,
             ...formatSetupProblemLines(legs, setupLegs),
             formatMasterAttribution({compositeIdentity, mergedPr, headCommit, shortSha}),
@@ -561,7 +564,7 @@ function formatMasterChannelMessage({
     }
 
     const lines = [
-        `:red_circle: **Desktop Master E2E — failure on \`${branch}\`**`,
+        `🔴 **Desktop Master E2E — failure on \`${branch}\`**`,
         formatMasterAttribution({compositeIdentity, mergedPr, headCommit, shortSha}),
         `**${failed} failed** · ${passed} passed · ${skipped} skipped`,
     ];
@@ -901,6 +904,7 @@ async function fetchPerJobCountsFromConsolidated(baseUrl, compositeIdentity, gro
             }
             return res.json();
         },
+        CONSOLIDATED_TIMEOUT_MS,
     );
 
     const counts = {};

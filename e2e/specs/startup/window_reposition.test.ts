@@ -77,19 +77,32 @@ test.describe('startup/window_reposition', () => {
                 // BrowserWindow.minimize() — MM-T824 is darwin/win32-only for
                 // the same reason. Wait for the transition when it happens;
                 // otherwise skip restore rather than fail the reposition case.
-                await app.evaluate(async () => {
+                await app.evaluate(async ({app: electronApp}) => {
                     const refs = (global as any).__e2eTestRefs;
                     const main = refs?.MainWindow?.get?.();
                     if (!main) {
                         throw new Error('MainWindow test ref is not available');
                     }
 
-                    const waitForMinimized = async (expected: boolean) => {
-                        const timeoutMs = process.platform === 'linux' ? 1_000 : 5_000;
+                    if (process.platform === 'darwin') {
+                        electronApp.show();
+                    }
+                    if (!main.isVisible()) {
+                        main.show();
+                    }
+
+                    const waitForMinimized = async (expected: boolean, retryAction?: () => void) => {
+                        const timeoutMs = process.platform === 'linux' ? 1_000 : 15_000;
                         const deadline = Date.now() + timeoutMs;
+                        const retryAt = Date.now() + 3_000;
+                        let retried = false;
                         while (Date.now() < deadline) {
                             if (Boolean(main.isMinimized()) === expected) {
                                 return true;
+                            }
+                            if (retryAction && !retried && Date.now() >= retryAt) {
+                                retried = true;
+                                retryAction();
                             }
                             await new Promise((resolve) => setTimeout(resolve, 50));
                         }
@@ -97,7 +110,7 @@ test.describe('startup/window_reposition', () => {
                     };
 
                     main.minimize();
-                    const didMinimize = await waitForMinimized(true);
+                    const didMinimize = await waitForMinimized(true, () => main.minimize());
                     if (!didMinimize) {
                         if (process.platform === 'linux') {
                             return;
@@ -105,7 +118,7 @@ test.describe('startup/window_reposition', () => {
                         throw new Error('Window isMinimized() did not become true');
                     }
                     main.restore();
-                    if (!await waitForMinimized(false)) {
+                    if (!await waitForMinimized(false, () => main.restore())) {
                         throw new Error('Window isMinimized() did not become false');
                     }
                 });

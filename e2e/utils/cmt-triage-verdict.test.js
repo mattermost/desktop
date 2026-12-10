@@ -237,7 +237,7 @@ describe('formatCmtVerdictMessage', () => {
         const fold = foldCmtVerdicts({lanes: clearedLinux, expectedLanes: linuxLanes, expectTriage: true, stats: {passed: 807, failed: 5, skipped: 12}});
         const text = formatCmtVerdictMessage({fold, compositeIdentity: identity, stats: {passed: 807, failed: 5, skipped: 12}, ...links});
         assert.equal(text, [
-            ':green_circle: **Desktop CMT v6.2.5-rc.1**: no product bugs found',
+            '🟢 **Desktop CMT v6.2.5-rc.1**: no product bugs found',
             '🔁 **Not product bugs:** 15 failures were checked and cleared',
             '807 passed · 5 failed · 12 skipped · [Report](https://test-io.test.mattermost.com/reports/desktop/v6.2.5-rc.1/a51f2e2/cmt-desktop) · [Run](https://github.com/mattermost/desktop/actions/runs/40460811152)',
             '',
@@ -248,7 +248,7 @@ describe('formatCmtVerdictMessage', () => {
         const lanes = [...clearedLinux.slice(1), {platform: 'linux', serverVersion: '10.11.25', verdict: 'FAILURE', blocking: '2', exonerated: '1'}];
         const fold = foldCmtVerdicts({lanes, expectedLanes: linuxLanes, expectTriage: true, stats: {passed: 807, failed: 5, skipped: 12}});
         const text = formatCmtVerdictMessage({fold, compositeIdentity: identity, stats: {passed: 807, failed: 5, skipped: 12}, ...links});
-        assert.match(text, /^:red_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: 1 run failed, but which tests is not known$/m);
+        assert.match(text, /^🔴 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: 1 run failed, but which tests is not known$/m);
         assert.match(text, /^⚙️ \*\*Failed, test not known:\*\* 🐧 Linux, server 10\.11\.25 — look at the run$/m);
         assert.ok(!text.includes('likely bug'), 'a held failure is not called a bug: triage cannot tell one on a release build');
         assert.ok(!text.includes('11.7.14'), 'cleared legs are not listed');
@@ -258,7 +258,7 @@ describe('formatCmtVerdictMessage', () => {
         const lanes = [...clearedLinux.slice(1), {platform: 'linux', serverVersion: '10.11.25', verdict: 'ACTION_REQUIRED', blocking: '1', exonerated: '0'}];
         const fold = foldCmtVerdicts({lanes, expectedLanes: linuxLanes, expectTriage: true, stats: {passed: 807, failed: 5, skipped: 12}});
         const text = formatCmtVerdictMessage({fold, compositeIdentity: identity, stats: {passed: 807, failed: 5, skipped: 12}, ...links});
-        assert.match(text, /^:yellow_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: not every run could be checked$/m);
+        assert.match(text, /^🟡 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: not every run could be checked$/m);
         assert.match(text, /^⚙️ \*\*Could not check:\*\* 🐧 Linux, server 10\.11\.25 — look at the run$/m);
         assert.ok(!text.includes('likely bug'));
     });
@@ -266,7 +266,7 @@ describe('formatCmtVerdictMessage', () => {
     it('renders a clean run as a two-line green pass', () => {
         const fold = foldCmtVerdicts({lanes: [], expectedLanes: linuxLanes, expectTriage: false, stats: {passed: 812, failed: 0, skipped: 12}});
         const text = formatCmtVerdictMessage({fold, compositeIdentity: identity, stats: {passed: 812, failed: 0, skipped: 12}, ...links});
-        assert.match(text, /^:green_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: all tests passed$/m);
+        assert.match(text, /^🟢 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: all tests passed$/m);
         assert.equal(text.trimEnd().split('\n').length, 2);
     });
 });
@@ -351,7 +351,7 @@ describe('per-test CMT message', () => {
         const fold = foldCmtVerdicts({lanes, expectedLanes: matrix, expectTriage: true, stats});
         const text = formatCmtVerdictMessage({fold, compositeIdentity: {...identity, branch: 'v6.3.2-rc.2'}, stats, ...links});
         assert.equal(text, [
-            ':red_circle: **Desktop CMT v6.3.2-rc.2**: no product bugs found · 1 failure held · 3 test bugs',
+            '🔴 **Desktop CMT v6.3.2-rc.2**: no product bugs found · 1 failure held · 3 test bugs',
             '🔎 **Needs a look** (1)',
             '• `MM-T2633` back button returns to login after mock SSO… — the cause is not clear · 🐧🍎🪟 6 of 15 runs, on server 12.0.1 and 12.1.0-rc2',
             '🧪 **Test bugs** (3)',
@@ -376,13 +376,13 @@ describe('per-test CMT message', () => {
         const appBug = lanes.map((l) => (l.platform === 'linux' && l.serverVersion === '11.11.3' ? appBugLane(l) : l));
         const redFold = foldCmtVerdicts({lanes: appBug, expectedLanes: matrix, expectTriage: true, stats});
         const red = formatCmtVerdictMessage({fold: redFold, compositeIdentity: identity, stats, ...links});
-        assert.match(red, /^:red_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: 1 product bug found · 2 test bugs$/m);
+        assert.match(red, /^🔴 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: 1 product bug found · 2 test bugs$/m);
         assert.match(red, /^• `MM-T4054` Open\/Close permanent link media preview — The preview modal never opens\. · 🐧🍎🪟 15 of 15 runs$/m, 'the most severe label and its explanation');
         assert.match(red, /^🔎 \*\*Needs a look\*\* \(1\)$/m);
         assert.match(redFold.statusDescription, /^1 product bug found · /);
         const cleared = lanes.map((l) => ({...l, verdict: 'SUCCESS', blocking: '0', findings: l.findings.filter((f) => !f.blocking)}));
         const green = formatCmtVerdictMessage({fold: foldCmtVerdicts({lanes: cleared, expectedLanes: matrix, expectTriage: true, stats}), compositeIdentity: identity, stats, ...links});
-        assert.match(green, /^:green_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: no product bugs found · 3 test bugs$/m);
+        assert.match(green, /^🟢 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: no product bugs found · 3 test bugs$/m);
         assert.match(green, /^🧪 \*\*Test bugs\*\* \(3\)$/m);
         assert.ok(!(/compat|lane|out of date|needs investigation/).test(green), 'no triage jargon');
     });
@@ -434,7 +434,7 @@ describe('per-test CMT message', () => {
         const noneHeld = lanes.map(incomplete);
         const noneHeldFold = foldCmtVerdicts({lanes: noneHeld, expectedLanes: matrix, expectTriage: true, stats});
         const red = formatCmtVerdictMessage({fold: noneHeldFold, compositeIdentity: identity, stats, ...links});
-        assert.match(red, /^:red_circle: \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: test results did not fully upload, re-run to see if anything failed$/m);
+        assert.match(red, /^🔴 \*\*Desktop CMT v6\.2\.5-rc\.1\*\*: test results did not fully upload, re-run to see if anything failed$/m);
         assert.match(noneHeldFold.statusDescription, /^Test results did not fully upload, re-run · /, 'partial results claim nothing, bug or not');
     });
 

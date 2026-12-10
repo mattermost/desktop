@@ -8,6 +8,7 @@ import {
     POST_TEXTBOX_SELECTOR,
     applySpellcheckSuggestion,
     getPostTextboxWordPoint,
+    isOnChannelUrl,
     listenForNativeContextMenu,
     rightClickAtPoint,
     typeIntoPostTextbox,
@@ -36,6 +37,10 @@ test.describe('right_click_menu_options/spellcheck', () => {
             await loginToMattermost(serverWin);
             await waitForMattermostShell(serverWin);
             await serverWin.click('#sidebarItem_off-topic');
+            await expect.poll(
+                () => isOnChannelUrl(serverWin, 'off-topic'),
+                {timeout: 10_000, message: 'Channel view must finish switching to off-topic before composing'},
+            ).toBe(true);
             await serverWin.waitForSelector(POST_TEXTBOX_SELECTOR, {timeout: 15_000});
 
             await typeIntoPostTextbox(serverWin, MISSPELLED_WORD);
@@ -73,6 +78,10 @@ test.describe('right_click_menu_options/spellcheck', () => {
             await loginToMattermost(serverWin);
             await waitForMattermostShell(serverWin);
             await serverWin.click('#sidebarItem_off-topic');
+            await expect.poll(
+                () => isOnChannelUrl(serverWin, 'off-topic'),
+                {timeout: 10_000, message: 'Channel view must finish switching to off-topic before composing'},
+            ).toBe(true);
             await serverWin.waitForSelector(POST_TEXTBOX_SELECTOR, {timeout: 15_000});
 
             await typeIntoPostTextbox(serverWin, MISSPELLED_WORD);

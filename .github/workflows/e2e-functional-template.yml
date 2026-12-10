@@ -117,8 +117,8 @@ jobs:
     # 11.8.4).
     name: e2e-on-${{ inputs.runs-on }}-${{ inputs.MM_SERVER_VERSION }}${{ inputs.shard != '1-of-1' && format('-{0}', inputs.shard) || '' }}
     runs-on: ${{ inputs.runs-on }}
-    # Unsharded CMT legs take up to ~37m; sharded PR/master legs finish well under 30.
-    timeout-minutes: ${{ inputs.cmt && 60 || 30 }}
+    # Unsharded CMT legs take up to ~37m; sharded macOS (2 shards) and slow-mirror Linux legs can exceed 30m with retries.
+    timeout-minutes: ${{ inputs.cmt && 60 || 45 }}
     permissions:
       contents: read
       id-token: write

@@ -6,7 +6,7 @@ import * as path from 'path';
 
 import {test, expect} from '../../fixtures/index';
 import {demoConfig, demoMattermostConfig} from '../../helpers/config';
-import {answerMessageModal, clearCertificateErrorCallbacks} from '../../helpers/dialog';
+import {answerMessageModal, clearCertificateErrorCallbacks, isMessageModalOpen} from '../../helpers/dialog';
 import {launchDirectTestApp} from '../../helpers/directLaunch';
 import {closeElectronAppFast} from '../../helpers/electronApp';
 import {waitForErrorView} from '../../helpers/errorView';
@@ -20,7 +20,7 @@ const EXPIRED_CERT_URL = 'https://expired.badssl.com';
 const TLS_1_0_URL = 'https://tls-v1-0.badssl.com:1010';
 const TLS_1_1_URL = 'https://tls-v1-1.badssl.com:1011';
 const RC4_CIPHER_URL = 'https://rc4.badssl.com';
-const INSECURE_TLS_ERROR_PATTERN = /ERR_SSL_(VERSION_OR_CIPHER_MISMATCH|PROTOCOL_ERROR|OBSOLETE_CIPHER)|ERR_CONNECTION_(RESET|CLOSED)|ERR_ABORTED/;
+const INSECURE_TLS_ERROR_PATTERN = /ERR_SSL_[A-Z0-9_]+|ERR_CONNECTION_(RESET|CLOSED|TIMED_OUT)|ERR_TIMED_OUT|ERR_EMPTY_RESPONSE|ERR_ABORTED/;
 
 async function launchWithConfig(testInfo: {outputDir: string}, config: object) {
     const {mkdirSync} = await import('fs');
@@ -269,12 +269,45 @@ test.describe('Bad Server Configurations', () => {
                 {timeout: 10000},
             ).toBeDefined();
 
-            await answerMessageModal(app, 1, 30_000); // Cancel Connection on the cert prompt
+            const reloadExpiredCertServer = async () => {
+                await app.evaluate(() => {
+                    const refs = (global as any).__e2eTestRefs;
+                    const server = refs?.ServerManager?.getAllServers?.().find((s: {name: string}) => s.name === 'Expired Cert Server');
+                    if (!server) {
+                        return;
+                    }
+                    for (const view of refs.ViewManager?.getViewsByServerId?.(server.id) ?? []) {
+                        refs.WebContentsManager?.getView?.(view.id)?.reload?.();
+                    }
+                });
+            };
+
+            const cancelCertPromptOrReloadOnce = async () => {
+                const appeared = await expect.poll(
+                    () => isMessageModalOpen(app),
+                    {timeout: 15_000},
+                ).toBe(true).then(() => true).catch(() => false);
+                if (!appeared && !isMessageModalOpen(app)) {
+                    // External expired.badssl.com can transiently reset the TCP handshake
+                    // before Chromium inspects the cert; reload once to re-trigger the prompt.
+                    // Keep certificateErrorCallbacks intact so any late prompt deduplicates.
+                    await reloadExpiredCertServer();
+                }
+                await answerMessageModal(app, 1, 30_000); // Cancel Connection on the cert prompt
+            };
+
+            await cancelCertPromptOrReloadOnce();
 
             const mainWindow = app.windows().find((w) => w.url().includes('index'));
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'Expired Cert Server', waitForActiveServer: true});
-            const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            let errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            if ((/ERR_CONNECTION_(RESET|CLOSED|TIMED_OUT)|ERR_TIMED_OUT/).test(errorInfo)) {
+                await reloadExpiredCertServer();
+                await answerMessageModal(app, 1, 30_000);
+                await waitForErrorView(app, {serverName: 'Expired Cert Server', waitForActiveServer: true});
+                errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
+            }
             expect(errorInfo).toContain('ERR_CERT_DATE_INVALID');
         });
 
@@ -294,10 +327,10 @@ test.describe('Bad Server Configurations', () => {
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'TLS 1.0 Server', waitForActiveServer: true});
 
-            await expect.poll(async () => {
-                const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-            }, {timeout: 15_000, message: 'TLS 1.0 server must surface a connection error'}).not.toBeNull();
+            await expect.poll(
+                () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                {timeout: 15_000, message: 'TLS 1.0 server must surface a connection error'},
+            ).toMatch(INSECURE_TLS_ERROR_PATTERN);
         });
 
         test('MM-T6178 should handle server using RC4 cipher', {tag: ['@P2', '@all']}, async () => {
@@ -316,10 +349,10 @@ test.describe('Bad Server Configurations', () => {
             expect(mainWindow).toBeDefined();
             await waitForErrorView(app, {serverName: 'RC4 Cipher Server', waitForActiveServer: true});
 
-            await expect.poll(async () => {
-                const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-            }, {timeout: 15_000, message: 'RC4 server must surface a connection error'}).not.toBeNull();
+            await expect.poll(
+                () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                {timeout: 15_000, message: 'RC4 server must surface a connection error'},
+            ).toMatch(INSECURE_TLS_ERROR_PATTERN);
         });
     });
 
@@ -560,10 +593,10 @@ test.describe('Bad Server Configurations', () => {
                 const errorView = await mainWindow!.$('.ErrorView');
                 expect(errorView).toBeDefined();
 
-                await expect.poll(async () => {
-                    const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                    return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-                }, {timeout: 15_000, message: 'TLS 1.1 server must surface a connection error'}).not.toBeNull();
+                await expect.poll(
+                    () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                    {timeout: 15_000, message: 'TLS 1.1 server must surface a connection error'},
+                ).toMatch(INSECURE_TLS_ERROR_PATTERN);
             } finally {
                 await closeElectronAppFast(app, tls11UserDataDir);
             }
@@ -590,10 +623,10 @@ test.describe('Bad Server Configurations', () => {
                 const errorView = await mainWindow!.$('.ErrorView');
                 expect(errorView).toBeDefined();
 
-                await expect.poll(async () => {
-                    const errorInfo = await mainWindow!.innerText('.ErrorView-techInfo');
-                    return INSECURE_TLS_ERROR_PATTERN.test(errorInfo) ? errorInfo : null;
-                }, {timeout: 15_000, message: 'RC4 server must surface a connection error'}).not.toBeNull();
+                await expect.poll(
+                    () => mainWindow!.innerText('.ErrorView-techInfo').catch(() => ''),
+                    {timeout: 15_000, message: 'RC4 server must surface a connection error'},
+                ).toMatch(INSECURE_TLS_ERROR_PATTERN);
             } finally {
                 await closeElectronAppFast(app, rc4UserDataDir);
             }

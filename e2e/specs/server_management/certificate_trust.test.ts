@@ -6,7 +6,7 @@ import * as path from 'path';
 
 import {test, expect} from '../../fixtures/index';
 import {demoConfig} from '../../helpers/config';
-import {answerMessageModal} from '../../helpers/dialog';
+import {answerMessageModal, isMessageModalOpen} from '../../helpers/dialog';
 import {launchDirectTestApp} from '../../helpers/directLaunch';
 import {closeElectronApp, closeElectronAppFast} from '../../helpers/electronApp';
 import {buildServerMap} from '../../helpers/serverMap';
@@ -40,9 +40,28 @@ test(
         });
 
         try {
-            // Answer the launch cert prompt directly. The old test cancelled here and
-            // reloaded only because its single-mode message-box stub forced every
-            // dialog to "cancel"; per-modal answering lets us trust on first load.
+            // Answer the launch cert prompt directly. If external expired.badssl.com
+            // transiently drops the TCP connection before TLS cert inspection, reload
+            // the server view once so the certificate error dialog appears.
+            const promptAppeared = await expect.poll(
+                () => isMessageModalOpen(app),
+                {timeout: 20_000},
+            ).toBe(true).then(() => true).catch(() => false);
+            if (!promptAppeared && !isMessageModalOpen(app)) {
+                // Keep certificateErrorCallbacks intact so a late initial prompt that
+                // opens concurrently with the reload is deduplicated by
+                // handleAppCertificateError instead of queueing a second modal.
+                await app.evaluate(() => {
+                    const refs = (global as any).__e2eTestRefs;
+                    const server = refs?.ServerManager?.getAllServers?.().find((s: {name: string}) => s.name === 'Expired Cert');
+                    if (!server) {
+                        return;
+                    }
+                    for (const view of refs.ViewManager?.getViewsByServerId?.(server.id) ?? []) {
+                        refs.WebContentsManager?.getView?.(view.id)?.reload?.();
+                    }
+                });
+            }
             await answerMessageModal(app, 0, 45_000); // More Details
             await answerMessageModal(app, 0, 45_000); // Trust Insecure Certificate
 

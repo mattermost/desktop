@@ -59,10 +59,18 @@ test(
 
             await downloadsWindow.click('.DownloadsDropdown__clearAllButton');
 
-            await expect.poll(
-                () => Object.keys(JSON.parse(fs.readFileSync(path.join(userDataDir, 'downloads.json'), 'utf-8'))).length,
-                {timeout: 10_000},
-            ).toBe(0);
+            const downloadsPath = path.join(userDataDir, 'downloads.json');
+            await expect.poll(() => {
+                try {
+                    const raw = fs.readFileSync(downloadsPath, 'utf-8');
+                    if (!raw || raw.trim().length === 0) {
+                        return -1;
+                    }
+                    return Object.keys(JSON.parse(raw)).length;
+                } catch {
+                    return -1;
+                }
+            }, {timeout: 10_000}).toBe(0);
             await expect.poll(
                 () => downloadsWindow.locator('.DownloadsDropdown__File').count(),
                 {timeout: 10_000},
