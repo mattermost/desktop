@@ -1,3 +1,6 @@
+// Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
+// See LICENSE.txt for license information.
+
 import {execFileSync} from 'child_process';
 import fs from 'fs';
 import os from 'os';
