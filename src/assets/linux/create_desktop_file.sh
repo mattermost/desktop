@@ -7,13 +7,13 @@ cd "$(dirname "$THIS_PATH")"
 FULL_PATH=$(pwd)
 cd "$WORKING_DIR"
 
-ESCAPED_PATH=$(printf '%s' "$FULL_PATH" | sed 's/ /\\ /g')
+ESCAPED_PATH=$(printf '%s' "$FULL_PATH" | sed 's/\\/\\\\/g; s/"/\\"/g')
 
 cat <<EOS > com.Mattermost.Desktop.desktop
 [Desktop Entry]
 Name=Mattermost
 Comment=Mattermost Desktop application for Linux
-Exec=${ESCAPED_PATH}/com.Mattermost.Desktop %U
+Exec="${ESCAPED_PATH}/com.Mattermost.Desktop" %U
 Terminal=false
 Type=Application
 MimeType=x-scheme-handler/mattermost
