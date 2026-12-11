@@ -1,3 +1,4 @@
+#!/bin/sh
 set -e
 WORKING_DIR=$(pwd)
 THIS_PATH=$(readlink -f "$0")
