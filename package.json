@@ -27,6 +27,7 @@
     "i18n-extract": "formatjs extract \"src/**/*.{js,jsx,ts,tsx}\" --additional-function-names localizeMessage --ignore \"**/*.d.ts\" --ignore \"**/*.test.*\" --out-file i18n/en.json --format scripts/i18n_formatter.js --id-interpolation-pattern \"[sha512:contenthash:base64:6]\" --preserve-whitespace --throws",
     "i18n-extract:check": "npm run i18n-extract && git diff --exit-code -- i18n/en.json",
     "i18n-check": "node scripts/check_i18n.mjs",
+    "test:i18n-scripts": "node --test \"scripts/*.test.mjs\"",
     "lint:js": "eslint --ext .js,.jsx,.tsx,.ts --cache .",
     "lint:js-quiet": "npm run lint:js -- --quiet",
     "fix:js": "npm run lint:js-quiet -- --fix",
