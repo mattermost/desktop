@@ -1240,8 +1240,8 @@
     "description": ""
   },
   "renderer.components.settingsPage.viewLimit.description": {
-    "defaultMessage": "The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for no limit.",
-    "description": "Help text under the 'Maximum number of open views' number input in Settings > General; leaving the field empty removes the limit."
+    "defaultMessage": "The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for the default, 15.",
+    "description": "Help text under the 'Maximum number of open views' number input in Settings > General; leaving the field empty uses the default limit of 15."
   },
   "renderer.components.showCertificateModal.algorithm": {
     "defaultMessage": "Algorithm",

@@ -261,7 +261,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         subLabel: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.viewLimit.description'
-                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for no limit.'
+                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for the default, 15.'
                             />
                         ),
                         allowUndefinedValue: true,
