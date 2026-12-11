@@ -10,6 +10,7 @@ import Config from 'common/config';
 import {Logger, setLoggingLevel} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import AutoLauncher from 'main/AutoLauncher';
+import i18nManager from 'main/i18nManager';
 
 import type {CombinedConfig, CurrentConfig} from 'types/config';
 import type {DeveloperSettings} from 'types/settings';
@@ -92,6 +93,9 @@ export function handleConfigUpdate(newConfig: CombinedConfig) {
 
     if (app.isReady()) {
         handleMainWindowIsShown();
+
+        // Before EMIT_CONFIGURATION, which rebuilds the menus in it.
+        i18nManager.useConfiguredLanguage(newConfig.appLanguage);
     }
 
     if (newConfig.trayIconTheme) {

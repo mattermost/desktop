@@ -495,11 +495,7 @@ async function initializeAfterAppReady() {
 
     // needs to be done after app ready
     // must be done before update menu
-    if (Config.appLanguage) {
-        i18nManager.setLocale(Config.appLanguage);
-    } else if (!i18nManager.setLocale(app.getLocale())) {
-        i18nManager.setLocale(app.getLocaleCountryCode());
-    }
+    i18nManager.useConfiguredLanguage(Config.appLanguage);
 
     MenuManager.refreshMenu();
 

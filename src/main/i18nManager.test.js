@@ -3,9 +3,18 @@
 
 import i18nManager, {I18nManager, localizeMessage} from 'main/i18nManager';
 
+import {app, webContents} from 'electron';
+
 jest.mock('electron', () => ({
+    app: {
+        getLocale: jest.fn(),
+        getLocaleCountryCode: jest.fn(),
+    },
     ipcMain: {
         handle: jest.fn(),
+    },
+    webContents: {
+        getAllWebContents: jest.fn(() => []),
     },
 }));
 
@@ -28,6 +37,53 @@ describe('main/i18nManager', () => {
         expect(i18n.currentLanguage.value).toBe('fr');
         expect(i18n.setLocale('zz')).toBe(false);
         expect(i18n.currentLanguage.value).toBe('fr');
+    });
+});
+
+describe('main/i18nManager/useConfiguredLanguage', () => {
+    const internal = {getURL: () => 'mattermost-desktop://renderer/settings.html', send: jest.fn()};
+    const server = {getURL: () => 'https://mattermost.example.com/', send: jest.fn()};
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        webContents.getAllWebContents.mockReturnValue([internal, server]);
+        app.getLocale.mockReturnValue('zz');
+        app.getLocaleCountryCode.mockReturnValue('zz');
+    });
+
+    it('should show the chosen language and tell only the app\'s own windows', () => {
+        const i18n = new I18nManager();
+
+        expect(i18n.useConfiguredLanguage('fr')).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('fr');
+        expect(internal.send).toHaveBeenCalledWith('language-changed');
+        expect(server.send).not.toHaveBeenCalled();
+    });
+
+    it('should tell no one when the language stays the same', () => {
+        const i18n = new I18nManager();
+        i18n.useConfiguredLanguage('fr');
+        internal.send.mockClear();
+
+        expect(i18n.useConfiguredLanguage('fr')).toBe(false);
+        expect(internal.send).not.toHaveBeenCalled();
+    });
+
+    it('should go back to the system language when the choice is cleared', () => {
+        const i18n = new I18nManager();
+        i18n.useConfiguredLanguage('fr');
+        app.getLocale.mockReturnValue('de');
+
+        expect(i18n.useConfiguredLanguage('')).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('de');
+    });
+
+    it('should fall back to English when neither is available', () => {
+        const i18n = new I18nManager();
+        i18n.useConfiguredLanguage('fr');
+
+        expect(i18n.useConfiguredLanguage(undefined)).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('en');
     });
 });
 
