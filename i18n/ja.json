@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "ネイティブタイトルバーを使用する",
   "renderer.components.settingsPage.useNativeTitleBar.description": "有効な場合、アプリはネイティブタイトルバーを使用します。",
   "renderer.components.settingsPage.viewLimit": "開くことができるビュー数の上限",
-  "renderer.components.settingsPage.viewLimit.description": "サーバー毎にアプリケーション内で同時に開くことのできるタブおよびウィンドウの合計の最大数です。無制限にする場合は空のままにしてください。",
   "renderer.components.showCertificateModal.algorithm": "アルゴリズム",
   "renderer.components.showCertificateModal.commonName": "コモンネーム",
   "renderer.components.showCertificateModal.issuerName": "発行者名",

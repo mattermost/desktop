@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Doğal başlık çubuğu kullanılsın",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Açıldığında, uygulama doğal başlık çubuğunu kullanır.",
   "renderer.components.settingsPage.viewLimit": "En fazla açık görünüm sayısı",
-  "renderer.components.settingsPage.viewLimit.description": "Uygulamada her sunucu için aynı anda açık olabilecek en fazla sekme ve pencere sayısı toplamı. Sınır olmaması için boş bırakın.",
   "renderer.components.showCertificateModal.algorithm": "Algoritma",
   "renderer.components.showCertificateModal.commonName": "Ortak ad",
   "renderer.components.showCertificateModal.issuerName": "Yayınlayan adı",

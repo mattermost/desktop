@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Użyj natywnego paska tytułu",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Jeśli ta opcja jest włączona, aplikacja będzie używać natywnego paska tytułu.",
   "renderer.components.settingsPage.viewLimit": "Maksymalna liczba otwartych widoków",
-  "renderer.components.settingsPage.viewLimit.description": "Maksymalna łączna liczba kart i okien, które mogą być jednocześnie otwarte w aplikacji dla jednego serwera. Pozostaw puste, aby nie ustawiać limitu.",
   "renderer.components.showCertificateModal.algorithm": "Algorytm",
   "renderer.components.showCertificateModal.commonName": "Nazwa zwyczajowa",
   "renderer.components.showCertificateModal.issuerName": "Nazwa wystawcy",

@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Використовувати вбудований заголовок вікна",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Якщо увімкнено, програма використовуватиме вбудований заголовок вікна.",
   "renderer.components.settingsPage.viewLimit": "Максимальна кількість відкритих переглядів",
-  "renderer.components.settingsPage.viewLimit.description": "Максимальна сукупна кількість вкладок і вікон, які можуть бути одночасно відкриті в програмі для одного сервера. Залиште поле порожнім, щоб не обмежувати кількість.",
   "renderer.components.showCertificateModal.algorithm": "Алгоритм",
   "renderer.components.showCertificateModal.commonName": "Загальне ім'я",
   "renderer.components.showCertificateModal.issuerName": "Ім'я видавця",

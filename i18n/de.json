@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Native Titelleiste verwenden",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Wenn aktiviert, verwendet die App die native Titelleiste.",
   "renderer.components.settingsPage.viewLimit": "Maximale Anzahl von offenen Ansichten",
-  "renderer.components.settingsPage.viewLimit.description": "Die maximale Anzahl von Tabs und Fenstern zusammen, die in der Anwendung pro Server gleichzeitig geöffnet sein können. Leer lassen, um kein Limit festzulegen.",
   "renderer.components.showCertificateModal.algorithm": "Algorithmus",
   "renderer.components.showCertificateModal.commonName": "Common Name",
   "renderer.components.showCertificateModal.issuerName": "Aussteller Name",

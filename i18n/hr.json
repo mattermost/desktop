@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Koristi naslovnu traku sustava",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Ako je uključeno, aplikacija će koristiti naslovnu traku sustava.",
   "renderer.components.settingsPage.viewLimit": "Maksimalan broj otvorenih prikaza",
-  "renderer.components.settingsPage.viewLimit.description": "Maksimalan ukupan broj kartica i prozora koji u aplikaciji mogu istovremeno biti otvoreni po serveru. Ostavi prazno za rad bez ograničenja.",
   "renderer.components.showCertificateModal.algorithm": "Algoritam",
   "renderer.components.showCertificateModal.commonName": "Zajedničko ime",
   "renderer.components.showCertificateModal.issuerName": "Ime izdavača",

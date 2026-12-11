@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Usar la barra de título nativa",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Si se habilita, la aplicación usará la barra de título nativa.",
   "renderer.components.settingsPage.viewLimit": "Número máximo de vistas abiertas",
-  "renderer.components.settingsPage.viewLimit.description": "El número máximo de pestañas y ventanas, en conjunto, que pueden estar abiertas a la vez en la aplicación por servidor. Déjalo en blanco para no tener límite.",
   "renderer.components.showCertificateModal.algorithm": "Algoritmo",
   "renderer.components.showCertificateModal.commonName": "Nombre común",
   "renderer.components.showCertificateModal.issuerName": "Nombre emisor",

@@ -309,7 +309,6 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Utiliser la barre de titre native",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Si cette option est activée, l'application utilise la barre de titre native.",
   "renderer.components.settingsPage.viewLimit": "Nombre maximal de vues ouvertes",
-  "renderer.components.settingsPage.viewLimit.description": "Le nombre maximal d'onglets et de fenêtres, pris ensemble, pouvant être ouverts simultanément dans l'application pour chaque serveur. Laissez ce champ vide pour ne fixer aucune limite.",
   "renderer.components.showCertificateModal.algorithm": "Algorithme",
   "renderer.components.showCertificateModal.commonName": "Nom commun",
   "renderer.components.showCertificateModal.issuerName": "Nom de l'émetteur",
