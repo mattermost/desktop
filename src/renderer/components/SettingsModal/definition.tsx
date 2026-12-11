@@ -348,7 +348,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             <>
                                 <FormattedMessage
                                     id='renderer.components.settingsPage.appLanguage.description'
-                                    defaultMessage='The language that the Desktop App will use for menu items and popups. This feature is still in beta, and some languages will be missing translations.'
+                                    defaultMessage='The language that the Desktop App will use for menu items and popups.'
                                 />
                                 &nbsp;
                                 <FormattedMessage

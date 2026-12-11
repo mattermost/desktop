@@ -5,6 +5,7 @@
     "doNotTranslate": false,
     "aliases": [
       "Tab",
+      "Tabs",
       "New Tab",
       "Close Tab"
     ]
@@ -35,7 +36,7 @@
     ]
   },
   "system tray": {
-    "definition": "The OS status area (Windows/Linux) where the app can show its icon and keep running when closed.",
+    "definition": "The OS status area where the app can show its icon and keep running when closed: the notification area on Windows and Linux, the menu bar on macOS.",
     "partOfSpeech": "noun",
     "doNotTranslate": false,
     "aliases": [
@@ -44,7 +45,7 @@
     ]
   },
   "notification area": {
-    "definition": "The area of the OS taskbar where the tray icon is displayed; used in Windows settings wording.",
+    "definition": "The area of the Windows or Linux taskbar or panel where the tray icon is displayed; used in the settings wording on both.",
     "partOfSpeech": "noun",
     "doNotTranslate": false
   },

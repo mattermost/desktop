@@ -940,8 +940,8 @@
     "description": "Label for the dropdown in Settings > Language that selects the desktop app's UI language."
   },
   "renderer.components.settingsPage.appLanguage.description": {
-    "defaultMessage": "The language that the Desktop App will use for menu items and popups. This feature is still in beta, and some languages will be missing translations.",
-    "description": "Help text under the App Language dropdown in Settings > Language, explaining what the chosen language affects and noting that the feature is in beta."
+    "defaultMessage": "The language that the Desktop App will use for menu items and popups.",
+    "description": "Help text under the App Language dropdown in Settings > Language, explaining what the chosen language affects."
   },
   "renderer.components.settingsPage.appLanguage.placeholder": {
     "defaultMessage": "Use system default",
