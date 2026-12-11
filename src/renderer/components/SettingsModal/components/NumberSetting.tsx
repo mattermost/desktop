@@ -11,14 +11,14 @@ import './NumberSetting.scss';
 type Props = {
     id: string;
     label: React.ReactNode;
-    value?: number;
-    onSave: (key: string, value?: number) => void;
+    value?: number | null;
+    onSave: (key: string, value: number | null) => void;
     subLabel?: React.ReactNode;
     min?: number;
     max?: number;
     step?: number;
     bottomBorder?: boolean;
-    defaultValue?: number;
+    defaultValue?: number | null;
     allowUndefinedValue?: boolean;
 };
 
@@ -35,12 +35,13 @@ export default function NumberSetting({
     defaultValue,
     allowUndefinedValue,
 }: Props) {
-    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? propValue : propValue ?? defaultValue);
+    const [value, setValue] = useState<number | undefined>((allowUndefinedValue ? propValue : propValue ?? defaultValue) ?? undefined);
 
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        // Saved as null rather than undefined so the blank value survives JSON serialization of the config
         if (allowUndefinedValue && event.target.value === '') {
             setValue(undefined);
-            onSave(id, undefined);
+            onSave(id, null);
             return;
         }
         const newValue = parseInt(event.target.value, 10);

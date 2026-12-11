@@ -63,7 +63,7 @@ export type ConfigV4 = {
     enableMetrics?: boolean;
     enableSentry?: boolean;
     enableSessionAttributes?: boolean;
-    viewLimit?: number;
+    viewLimit?: number | null;
     themeSyncing?: boolean;
     skippedVersions?: string[];
     useNativeTitleBar?: boolean;

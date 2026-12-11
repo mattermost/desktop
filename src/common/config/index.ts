@@ -116,7 +116,7 @@ export class Config extends EventEmitter {
         this.localConfigData = Object.assign({}, this.localConfigData, {
             servers,
             lastActiveServer: lastActiveServer ?? this.localConfigData?.lastActiveServer,
-            viewLimit: this.localConfigData?.viewLimit ? Math.max(this.localConfigData.viewLimit, servers.length) : undefined,
+            viewLimit: this.localConfigData?.viewLimit ? Math.max(this.localConfigData.viewLimit, servers.length) : this.localConfigData?.viewLimit,
         });
         this.regenerateCombinedConfigData();
         this.saveLocalConfigData();
@@ -246,7 +246,7 @@ export class Config extends EventEmitter {
     }
 
     get viewLimit() {
-        return this.combinedData?.viewLimit ?? 15;
+        return this.combinedData ? this.combinedData.viewLimit : defaultPreferences.viewLimit;
     }
 
     get themeSyncing() {
