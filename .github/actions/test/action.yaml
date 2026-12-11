@@ -22,6 +22,7 @@ runs:
       run: |
         npm run i18n-extract:check
         npm run i18n-check
+        npm run test:i18n-scripts
     - name: ci/run-unit-ci
       shell: ${{ inputs.shell }}
       env:
