@@ -77,7 +77,7 @@ describeLinux('src/assets/linux/create_desktop_file.sh', () => {
 
         execFileSync('sh', [scriptCopy], {cwd: dir});
 
-        const expectedPath = dir.replace(/\\/g, '\\\\');
+        const expectedPath = dir.replace(/\\/g, '\\\\\\\\');
         expect(readExecLine(path.join(dir, 'com.Mattermost.Desktop.desktop'))).toBe(
             `Exec="${expectedPath}/com.Mattermost.Desktop" %U`,
         );
@@ -89,20 +89,21 @@ describeLinux('src/assets/linux/create_desktop_file.sh', () => {
 
         execFileSync('sh', [scriptCopy], {cwd: dir});
 
-        const expectedPath = dir.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        const expectedPath = dir.replace(/\\/g, '\\\\\\\\').replace(/"/g, '\\"');
         expect(readExecLine(path.join(dir, 'com.Mattermost.Desktop.desktop'))).toBe(
             `Exec="${expectedPath}/com.Mattermost.Desktop" %U`,
         );
     });
 
-    it.each(['dir$var', 'dir`cmd`'])('preserves shell-like characters (%s) safely in Exec', (folderName) => {
+    it.each(['dir$var', 'dir`cmd`'])('escapes $ and backticks in Exec per XDG spec for %s', (folderName) => {
         const dir = createTempWorkspace(folderName);
         const scriptCopy = path.join(dir, 'create_desktop_file.sh');
 
         execFileSync('sh', [scriptCopy], {cwd: dir});
 
+        const expectedPath = dir.replace(/\\/g, '\\\\\\\\').replace(/"/g, '\\"').replace(/[$`]/g, '\\$&');
         expect(readExecLine(path.join(dir, 'com.Mattermost.Desktop.desktop'))).toBe(
-            `Exec="${dir}/com.Mattermost.Desktop" %U`,
+            `Exec="${expectedPath}/com.Mattermost.Desktop" %U`,
         );
     });
 
