@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Použít nativní záhlaví okna",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Pokud je povoleno, aplikace použije nativní záhlaví okna.",
   "renderer.components.settingsPage.viewLimit": "Maximální počet otevřených zobrazení",
+  "renderer.components.settingsPage.viewLimit.description": "Maximální celkový počet panelů a oken, které mohou být v aplikaci současně otevřeny pro jeden server. Ponechte pole prázdné, chcete-li použít výchozí hodnotu 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritmus",
   "renderer.components.showCertificateModal.commonName": "Běžný název",
   "renderer.components.showCertificateModal.issuerName": "Název vydavatele",

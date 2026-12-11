@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Använd inbyggt titelfält",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Om aktiverad använder appen det inbyggda titelfältet.",
   "renderer.components.settingsPage.viewLimit": "Maximalt antal öppna vyer",
+  "renderer.components.settingsPage.viewLimit.description": "Det högsta antalet flikar och fönster sammanlagt som kan vara öppna samtidigt i appen per server. Lämna tomt för att använda standardvärdet, 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritm",
   "renderer.components.showCertificateModal.commonName": "Vanligt namn",
   "renderer.components.showCertificateModal.issuerName": "Utfärdarens namn",

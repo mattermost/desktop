@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "使用原生标题栏",
   "renderer.components.settingsPage.useNativeTitleBar.description": "如果启用，应用将使用原生标题栏。",
   "renderer.components.settingsPage.viewLimit": "最大打开视图数",
+  "renderer.components.settingsPage.viewLimit.description": "应用中每个服务器可同时打开的标签页和窗口的最大总数。留空则使用默认值 15。",
   "renderer.components.showCertificateModal.algorithm": "算法",
   "renderer.components.showCertificateModal.commonName": "通用名称",
   "renderer.components.showCertificateModal.issuerName": "签发者名称",

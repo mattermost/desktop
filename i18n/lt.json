@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Naudoti sistemos antraštės juostą",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Jei įjungta, programa naudos sistemos antraštės juostą.",
   "renderer.components.settingsPage.viewLimit": "Didžiausias atidarytų vaizdų skaičius",
+  "renderer.components.settingsPage.viewLimit.description": "Didžiausias bendras skirtukų ir langų skaičius, kuris vienu metu gali būti atidarytas programoje vienam serveriui. Palikite tuščią, jei norite naudoti numatytąją reikšmę – 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritmas",
   "renderer.components.showCertificateModal.commonName": "Bendrasis pavadinimas",
   "renderer.components.showCertificateModal.issuerName": "Išduodančios įstaigos pavadinimas",

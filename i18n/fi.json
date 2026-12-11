@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Käytä järjestelmän omaa otsikkopalkkia",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Jos käytössä, sovellus käyttää järjestelmän omaa otsikkopalkkia.",
   "renderer.components.settingsPage.viewLimit": "Avoimien näkymien enimmäismäärä",
+  "renderer.components.settingsPage.viewLimit.description": "Välilehtien ja ikkunoiden yhteenlaskettu enimmäismäärä, joka sovelluksessa voi olla samanaikaisesti avoinna palvelinta kohden. Jätä tyhjäksi, jos haluat käyttää oletusarvoa 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritmi",
   "renderer.components.showCertificateModal.commonName": "Yleisnimi",
   "renderer.components.showCertificateModal.issuerName": "Myöntäjän nimi",

@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Использовать родную строку заголовка",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Если эта функция включена, приложение будет использовать системную строку заголовка.",
   "renderer.components.settingsPage.viewLimit": "Максимальное количество открытых видов",
+  "renderer.components.settingsPage.viewLimit.description": "Максимальное общее количество вкладок и окон, которые могут быть одновременно открыты в приложении для одного сервера. Оставьте поле пустым, чтобы использовать значение по умолчанию — 15.",
   "renderer.components.showCertificateModal.algorithm": "Алгоритм",
   "renderer.components.showCertificateModal.commonName": "Общее имя (CN)",
   "renderer.components.showCertificateModal.issuerName": "Имя издателя",

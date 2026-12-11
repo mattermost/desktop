@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Gebruik de oorspronkelijke titelbalk",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Indien ingeschakeld, gebruikt de app de oorspronkelijke titelbalk.",
   "renderer.components.settingsPage.viewLimit": "Maximaal aantal open weergaven",
+  "renderer.components.settingsPage.viewLimit.description": "Het maximale aantal tabbladen en vensters samen dat per server tegelijk geopend kan zijn in de app. Laat leeg om de standaardwaarde, 15, te gebruiken.",
   "renderer.components.showCertificateModal.algorithm": "Algoritme",
   "renderer.components.showCertificateModal.commonName": "Common Name",
   "renderer.components.showCertificateModal.issuerName": "Naam uitgever",

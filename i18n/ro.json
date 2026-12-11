@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Utilizați bara de titlu nativă",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Dacă este activată, aplicația va utiliza bara de titlu nativă.",
   "renderer.components.settingsPage.viewLimit": "Numărul maxim de vizualizări deschise",
+  "renderer.components.settingsPage.viewLimit.description": "Numărul maxim de file și ferestre, luate împreună, care pot fi deschise simultan în aplicație pentru fiecare server. Lăsați necompletat pentru a folosi valoarea implicită, 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritm",
   "renderer.components.showCertificateModal.commonName": "Nume comun",
   "renderer.components.showCertificateModal.issuerName": "Numele emitentului",

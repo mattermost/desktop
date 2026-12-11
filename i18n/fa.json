@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "استفاده از نوار عنوان بومی",
   "renderer.components.settingsPage.useNativeTitleBar.description": "اگر فعال شود، برنامه از نوار عنوان بومی استفاده می‌کند.",
   "renderer.components.settingsPage.viewLimit": "حداکثر تعداد نماهای باز",
+  "renderer.components.settingsPage.viewLimit.description": "حداکثر مجموع تعداد زبانه‌ها و پنجره‌هایی که می‌توانند به‌طور هم‌زمان برای هر سرور در برنامه باز باشند. برای استفاده از مقدار پیش‌فرض، یعنی 15، این قسمت را خالی بگذارید.",
   "renderer.components.showCertificateModal.algorithm": "الگوریتم",
   "renderer.components.showCertificateModal.commonName": "نام معمول",
   "renderer.components.showCertificateModal.issuerName": "نام صادرکننده",

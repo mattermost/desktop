@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Bruk systemets tittellinje",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Hvis aktivert, bruker appen systemets tittellinje.",
   "renderer.components.settingsPage.viewLimit": "Maksimalt antall åpne visninger",
+  "renderer.components.settingsPage.viewLimit.description": "Det maksimale antallet faner og vinduer til sammen som kan være åpne samtidig i appen per server. La feltet stå tomt for å bruke standardverdien, 15.",
   "renderer.components.showCertificateModal.algorithm": "Algoritme",
   "renderer.components.showCertificateModal.commonName": "Common Name (CN)",
   "renderer.components.showCertificateModal.issuerName": "Navn på utsteder",

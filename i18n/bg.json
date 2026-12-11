@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Използвай системната заглавна лента",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Ако е включено, приложението ще използва системната заглавна лента.",
   "renderer.components.settingsPage.viewLimit": "Максимален брой отворени изгледи",
+  "renderer.components.settingsPage.viewLimit.description": "Максималният общ брой раздели и прозорци, които могат да бъдат отворени едновременно в приложението за един сървър. Оставете полето празно, за да се използва стойността по подразбиране – 15.",
   "renderer.components.showCertificateModal.algorithm": "Алгоритъм",
   "renderer.components.showCertificateModal.commonName": "Общо име",
   "renderer.components.showCertificateModal.issuerName": "Име на издателя",

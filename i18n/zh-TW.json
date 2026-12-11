@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "使用原生標題列",
   "renderer.components.settingsPage.useNativeTitleBar.description": "如果啟用，應用程式將使用原生標題列。",
   "renderer.components.settingsPage.viewLimit": "可開啟檢視畫面的數量上限",
+  "renderer.components.settingsPage.viewLimit.description": "應用程式中每個伺服器可同時開啟的分頁與視窗總數上限。留空則使用預設值 15。",
   "renderer.components.showCertificateModal.algorithm": "演算法",
   "renderer.components.showCertificateModal.commonName": "常用名稱",
   "renderer.components.showCertificateModal.issuerName": "發行者名稱",

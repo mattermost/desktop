@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Sử dụng thanh tiêu đề gốc của hệ thống",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Nếu được bật, ứng dụng sẽ sử dụng thanh tiêu đề gốc của hệ thống.",
   "renderer.components.settingsPage.viewLimit": "Số trang xem được mở tối đa",
+  "renderer.components.settingsPage.viewLimit.description": "Tổng số tab và cửa sổ tối đa có thể mở cùng lúc trong ứng dụng cho mỗi máy chủ. Để trống để dùng giá trị mặc định là 15.",
   "renderer.components.showCertificateModal.algorithm": "Thuật toán",
   "renderer.components.showCertificateModal.commonName": "Tên gọi chung",
   "renderer.components.showCertificateModal.issuerName": "Tên tổ chức phát hành",

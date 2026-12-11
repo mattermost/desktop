@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "기본 제목 표시줄 사용",
   "renderer.components.settingsPage.useNativeTitleBar.description": "활성화하면 앱에서 운영 체제의 기본 제목 표시줄을 사용합니다.",
   "renderer.components.settingsPage.viewLimit": "열 수 있는 보기의 최대 개수",
+  "renderer.components.settingsPage.viewLimit.description": "애플리케이션에서 서버별로 동시에 열 수 있는 탭과 창을 합친 최대 개수입니다. 비워 두면 기본값인 15가 사용됩니다.",
   "renderer.components.showCertificateModal.algorithm": "알고리즘",
   "renderer.components.showCertificateModal.commonName": "일반이름(CN)",
   "renderer.components.showCertificateModal.issuerName": "발행자 이름",

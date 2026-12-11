@@ -309,6 +309,7 @@
   "renderer.components.settingsPage.useNativeTitleBar": "Natív címsor használata",
   "renderer.components.settingsPage.useNativeTitleBar.description": "Ha engedélyezve van, az alkalmazás a natív címsort használja.",
   "renderer.components.settingsPage.viewLimit": "Megnyitott nézetek maximális száma",
+  "renderer.components.settingsPage.viewLimit.description": "Az alkalmazásban szerverenként egyszerre megnyitható fülek és ablakok együttes maximális száma. Hagyja üresen az alapértelmezett érték (15) használatához.",
   "renderer.components.showCertificateModal.algorithm": "Algoritmus",
   "renderer.components.showCertificateModal.commonName": "Általános név",
   "renderer.components.showCertificateModal.issuerName": "Kibocsátó neve",
