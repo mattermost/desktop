@@ -194,6 +194,14 @@ describe('common/config', () => {
             expect(startApp(saved).viewLimit).toBeNull();
         });
 
+        it('should keep the default limit when servers change and the user has never set it', () => {
+            const config = startApp({version: 4, servers: []});
+
+            config.setServers([server], 0);
+            expect(config.viewLimit).toBe(15);
+            expect(startApp(lastSavedConfig()).viewLimit).toBe(15);
+        });
+
         it('should keep no limit when servers change', () => {
             const config = startApp({version: 4, servers: [], viewLimit: null});
 
