@@ -99,6 +99,7 @@ declare global {
             getSessionAttributes: () => Promise<Record<string, string>>;
             getTheme: () => Promise<Theme>;
 
+            onLanguageChange: (listener: () => void) => () => void;
             onReloadConfiguration: (listener: () => void) => () => void;
             onDarkModeChange: (listener: (darkMode: boolean) => void) => void;
             onThemeChange: (listener: (theme: Theme) => void) => void;

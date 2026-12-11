@@ -16,8 +16,15 @@ export default class IntlProvider extends React.PureComponent<any, State> {
         this.state = {};
     }
 
+    private offLanguageChange?: () => void;
+
     async componentDidMount() {
+        this.offLanguageChange = window.desktop.onLanguageChange(this.getLanguageInformation);
         await this.getLanguageInformation();
+    }
+
+    componentWillUnmount() {
+        this.offLanguageChange?.();
     }
 
     getLanguageInformation = async () => {
@@ -32,7 +39,6 @@ export default class IntlProvider extends React.PureComponent<any, State> {
 
         return (
             <BaseIntlProvider
-                key={this.state.language.value}
                 locale={this.state.language.value}
                 messages={this.state.language.url}
                 textComponent='span'
