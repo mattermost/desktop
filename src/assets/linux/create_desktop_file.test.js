@@ -101,7 +101,7 @@ describeLinux('src/assets/linux/create_desktop_file.sh', () => {
 
         execFileSync('sh', [scriptCopy], {cwd: dir});
 
-        const expectedPath = dir.replace(/\\/g, '\\\\\\\\').replace(/"/g, '\\"').replace(/[$`]/g, '\\$&');
+        const expectedPath = dir.replace(/\\/g, '\\\\\\\\').replace(/"/g, '\\"').replace(/[$`]/g, '\\\\$&');
         expect(readExecLine(path.join(dir, 'com.Mattermost.Desktop.desktop'))).toBe(
             `Exec="${expectedPath}/com.Mattermost.Desktop" %U`,
         );

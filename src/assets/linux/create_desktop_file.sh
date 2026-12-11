@@ -5,7 +5,7 @@ cd "$(dirname "$THIS_PATH")"
 FULL_PATH=$(pwd)
 cd "$WORKING_DIR"
 
-ESCAPED_PATH=$(printf '%s' "$FULL_PATH" | sed 's/\\/\\\\\\\\/g; s/["$`]/\\&/g')
+ESCAPED_PATH=$(printf '%s' "$FULL_PATH" | sed 's/\\/\\\\\\\\/g; s/"/\\"/g; s/[$`]/\\\\&/g')
 
 cat <<EOS > com.Mattermost.Desktop.desktop
 [Desktop Entry]
