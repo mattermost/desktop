@@ -123,7 +123,6 @@ describeLinux('src/assets/linux/create_desktop_file.sh', () => {
 
     it('resolves symlinked script paths to the real install directory in Exec', () => {
         const realDir = createTempWorkspace('real-install-dir');
-        const scriptCopy = path.join(realDir, 'create_desktop_file.sh');
 
         const linkParent = fs.mkdtempSync(path.join(os.tmpdir(), 'mm-desktop-link-'));
         tempDirs.push(linkParent);
