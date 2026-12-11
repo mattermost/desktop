@@ -22,7 +22,7 @@ export function createAppMenu(): MenuItemConstructorOptions {
         label: '&' + appName,
         submenu: [
             {
-                label: localizeMessage('main.menus.app.file.about', 'About {appName}', {appName}),
+                label: localizeMessage({id: 'main.menus.app.file.about', defaultMessage: 'About {appName}'}, {appName}),
                 role: 'about',
             },
             {type: 'separator'},
@@ -30,16 +30,16 @@ export function createAppMenu(): MenuItemConstructorOptions {
             {type: 'separator'},
             {
                 role: 'hide',
-                label: localizeMessage('main.menus.app.file.hide', 'Hide {appName}', {appName}),
+                label: localizeMessage({id: 'main.menus.app.file.hide', defaultMessage: 'Hide {appName}'}, {appName}),
             }, {
                 role: 'hideOthers',
-                label: localizeMessage('main.menus.app.file.hideOthers', 'Hide Others'),
+                label: localizeMessage({id: 'main.menus.app.file.hideOthers', defaultMessage: 'Hide Others'}),
             }, {
                 role: 'unhide',
-                label: localizeMessage('main.menus.app.file.unhide', 'Show All'),
+                label: localizeMessage({id: 'main.menus.app.file.unhide', defaultMessage: 'Show All'}),
             }, {type: 'separator'}, {
                 role: 'quit',
-                label: localizeMessage('main.menus.app.file.quit', 'Quit {appName}', {appName}),
+                label: localizeMessage({id: 'main.menus.app.file.quit', defaultMessage: 'Quit {appName}'}, {appName}),
             },
         ],
     };
@@ -54,14 +54,14 @@ export function createFileMenu() {
             ...getSettingsAndSignInToAnotherServerMenu(),
             {type: 'separator'}, {
                 role: 'quit',
-                label: localizeMessage('main.menus.app.file.exit', 'Exit'),
+                label: localizeMessage({id: 'main.menus.app.file.exit', defaultMessage: 'Exit'}),
                 accelerator: 'CmdOrCtrl+Q',
             });
     }
 
     return {
         id: 'file',
-        label: localizeMessage('main.menus.app.file', '&File'),
+        label: localizeMessage({id: 'main.menus.app.file', defaultMessage: '&File'}),
         submenu: fileMenu,
     };
 }
@@ -79,7 +79,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
     const currentServerId = ServerManager.getCurrentServerId();
     if (currentServerId) {
         baseFileMenu.push({
-            label: localizeMessage('main.menus.app.window.newWindow', 'New Window'),
+            label: localizeMessage({id: 'main.menus.app.window.newWindow', defaultMessage: 'New Window'}),
             accelerator: 'CmdOrCtrl+N',
             enabled: !ViewManager.isViewLimitReached(),
             click() {
@@ -87,7 +87,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
             },
         },
         {
-            label: localizeMessage('main.menus.app.window.newTab', 'New Tab'),
+            label: localizeMessage({id: 'main.menus.app.window.newTab', defaultMessage: 'New Tab'}),
             accelerator: 'CmdOrCtrl+T',
             enabled: !ViewManager.isViewLimitReached(),
             click() {
@@ -107,7 +107,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
     const mainWindowContentFocused = isMainWindowContentFocused();
     baseFileMenu.push({
         role: 'close',
-        label: localizeMessage('main.menus.app.window.closeWindow', 'Close Window'),
+        label: localizeMessage({id: 'main.menus.app.window.closeWindow', defaultMessage: 'Close Window'}),
         accelerator: mainWindowContentFocused ? 'CmdOrCtrl+Shift+W' : 'CmdOrCtrl+W',
     });
 
@@ -115,7 +115,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
     if (mainWindowContentFocused) {
         if (tabs.length > 1) {
             baseFileMenu.push({
-                label: localizeMessage('main.menus.app.window.closeTab', 'Close Tab'),
+                label: localizeMessage({id: 'main.menus.app.window.closeTab', defaultMessage: 'Close Tab'}),
                 accelerator: 'CmdOrCtrl+W',
                 click(_: MenuItem, window?: BaseWindow) {
                     if (MainWindow.get() === window) {
@@ -130,7 +130,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
             });
         } else {
             baseFileMenu.push({
-                label: localizeMessage('main.menus.app.window.closeWindow', 'Close Window'),
+                label: localizeMessage({id: 'main.menus.app.window.closeWindow', defaultMessage: 'Close Window'}),
                 visible: false,
                 accelerator: 'CmdOrCtrl+W',
                 click() {
@@ -144,7 +144,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
 }
 
 function getSettingsAndSignInToAnotherServerMenu(): MenuItemConstructorOptions[] {
-    const settingsLabel = process.platform === 'darwin' ? localizeMessage('main.menus.app.file.preferences', 'Preferences...') : localizeMessage('main.menus.app.file.settings', 'Settings...');
+    const settingsLabel = process.platform === 'darwin' ? localizeMessage({id: 'main.menus.app.file.preferences', defaultMessage: 'Preferences...'}) : localizeMessage({id: 'main.menus.app.file.settings', defaultMessage: 'Settings...'});
     const platformAppMenu: MenuItemConstructorOptions[] = [{
         label: settingsLabel,
         accelerator: 'CmdOrCtrl+,',
@@ -155,7 +155,7 @@ function getSettingsAndSignInToAnotherServerMenu(): MenuItemConstructorOptions[]
 
     if (Config.enableServerManagement === true && ServerManager.hasServers()) {
         platformAppMenu.push({
-            label: localizeMessage('main.menus.app.file.signInToAnotherServer', 'Sign in to Another Server'),
+            label: localizeMessage({id: 'main.menus.app.file.signInToAnotherServer', defaultMessage: 'Sign in to Another Server'}),
             click() {
                 ServerHub.showNewServerModal();
             },

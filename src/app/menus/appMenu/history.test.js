@@ -27,7 +27,7 @@ describe('app/menus/appMenu/history', () => {
     beforeEach(() => {
         WebContentsManager.getFocusedView.mockReturnValue(mockView);
         TabManager.getCurrentActiveTabView.mockReturnValue(undefined);
-        localizeMessage.mockImplementation((id) => {
+        localizeMessage.mockImplementation(({id}) => {
             const translations = {
                 'main.menus.app.history': '&History',
                 'main.menus.app.history.back': 'Back',
@@ -175,9 +175,9 @@ describe('app/menus/appMenu/history', () => {
         it('should use localizeMessage for all labels', () => {
             createHistoryMenu();
 
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.history', '&History');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.history.back', 'Back');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.history.forward', 'Forward');
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.history', defaultMessage: '&History'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.history.back', defaultMessage: 'Back'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.history.forward', defaultMessage: 'Forward'});
         });
 
         it('should use arrow functions for click handlers', () => {

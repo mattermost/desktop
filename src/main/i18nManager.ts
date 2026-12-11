@@ -5,14 +5,16 @@ import {ipcMain} from 'electron';
 
 import {GET_AVAILABLE_LANGUAGES, GET_LANGUAGE_INFORMATION} from 'common/communication';
 import {Logger} from 'common/log';
+import type {MessageDescriptor} from 'common/utils/messages';
 
 import type {Language} from '../../i18n/i18n';
 import {languages} from '../../i18n/i18n';
+import {resolveLanguage} from '../../i18n/languages';
 
-export function localizeMessage(s: string, defaultString = '', values: any = {}) {
-    let str = i18nManager.currentLanguage.url[s] || defaultString;
+export function localizeMessage({id, defaultMessage}: MessageDescriptor, values: Record<string, unknown> = {}) {
+    let str = i18nManager.currentLanguage.url[id] || defaultMessage;
     for (const key of Object.keys(values)) {
-        str = str.replace(new RegExp(`{${key}}`, 'g'), values[key]);
+        str = str.replace(new RegExp(`{${key}}`, 'g'), String(values[key]));
     }
     return str;
 }
@@ -32,9 +34,10 @@ export class I18nManager {
     setLocale = (locale: string) => {
         log.debug('setLocale', {locale});
 
-        if (this.isLanguageAvailable(locale)) {
-            this.currentLanguage = this.getLanguages()[locale];
-            log.info('Set new language', {locale});
+        const language = resolveLanguage(locale);
+        if (language && this.isLanguageAvailable(language)) {
+            this.currentLanguage = this.getLanguages()[language];
+            log.info('Set new language', {locale, language});
             return true;
         }
 

@@ -84,7 +84,7 @@ describe('main/app/popoutMenu', () => {
         TabManager.getOrderedTabsForServer.mockReturnValue([mockView]);
         Menu.buildFromTemplate.mockReturnValue(mockMenu);
 
-        localizeMessage.mockImplementation((id) => {
+        localizeMessage.mockImplementation(({id}) => {
             const messages = {
                 'main.menus.popoutMenu.copyLink': 'Copy Link',
                 'main.menus.popoutMenu.moveToMainWindow': 'Move to main window',

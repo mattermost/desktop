@@ -3,6 +3,10 @@
 
 import i18nManager, {I18nManager, localizeMessage} from 'main/i18nManager';
 
+import en from '../../i18n/en.json';
+import {languages, toMessages} from '../../i18n/i18n';
+import {resolveLanguage} from '../../i18n/languages';
+
 jest.mock('electron', () => ({
     ipcMain: {
         handle: jest.fn(),
@@ -29,6 +33,60 @@ describe('main/i18nManager', () => {
         expect(i18n.setLocale('zz')).toBe(false);
         expect(i18n.currentLanguage.value).toBe('fr');
     });
+
+    it('should resolve system locales to a supported language', () => {
+        const i18n = new I18nManager();
+
+        expect(i18n.setLocale('pt-PT')).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('pt');
+        expect(i18n.setLocale('ar')).toBe(false);
+        expect(i18n.currentLanguage.value).toBe('pt');
+    });
+});
+
+describe('i18n/languages', () => {
+    it('should offer exactly the monorepo locales', () => {
+        expect(Object.keys(languages).sort()).toEqual([
+            'bg', 'cs', 'da', 'de', 'en', 'en-AU', 'es', 'fa', 'fi', 'fr', 'hr', 'hu', 'it', 'ja', 'ko',
+            'lt', 'nb-NO', 'nl', 'pl', 'pt', 'pt-BR', 'ro', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW',
+        ]);
+    });
+
+    it.each([
+        ['de', 'de'],
+        ['de-DE', 'de'],
+        ['en-US', 'en'],
+        ['en-GB', 'en'],
+        ['en_AU', 'en-AU'],
+        ['es-419', 'es'],
+        ['nb', 'nb-NO'],
+        ['nb-NO', 'nb-NO'],
+        ['no', 'nb-NO'],
+        ['pt-BR', 'pt-BR'],
+        ['pt-PT', 'pt'],
+        ['zh-CN', 'zh-CN'],
+        ['zh-TW', 'zh-TW'],
+        ['zh-Hant-HK', 'zh-TW'],
+        ['zh-SG', 'zh-CN'],
+    ])('should resolve %s to %s', (locale, language) => {
+        expect(resolveLanguage(locale)).toBe(language);
+    });
+
+    it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
+        expect(resolveLanguage(locale)).toBeUndefined();
+    });
+
+    it('should flatten catalog entries to their message', () => {
+        expect(toMessages({
+            flat: 'Flat',
+            described: {defaultMessage: 'Described', description: 'Where it appears'},
+        })).toEqual({flat: 'Flat', described: 'Described'});
+    });
+
+    it('should render English from en.json', () => {
+        const [key, entry] = Object.entries(en)[0];
+        expect(languages.en.url[key]).toBe(typeof entry === 'string' ? entry : entry.defaultMessage);
+    });
 });
 
 describe('main/i18nManager/localizeMessage', () => {
@@ -43,30 +101,30 @@ describe('main/i18nManager/localizeMessage', () => {
     };
 
     it('should get a simple translation', () => {
-        expect(localizeMessage('simple_key', 'different_translation')).toBe('simple_translation');
+        expect(localizeMessage({id: 'simple_key', defaultMessage: 'different_translation'})).toBe('simple_translation');
     });
 
     it('should default if does not exist', () => {
-        expect(localizeMessage('unsimple_key', 'different_translation')).toBe('different_translation');
+        expect(localizeMessage({id: 'unsimple_key', defaultMessage: 'different_translation'})).toBe('different_translation');
     });
 
     it('should replace', () => {
-        expect(localizeMessage('simple_replace_key', null, {key: 'replacement'})).toBe('simple_translation replacement');
+        expect(localizeMessage({id: 'simple_replace_key', defaultMessage: ''}, {key: 'replacement'})).toBe('simple_translation replacement');
     });
 
     it('should not replace if key is missing', () => {
-        expect(localizeMessage('simple_replace_key', null, {})).toBe('simple_translation {key}');
+        expect(localizeMessage({id: 'simple_replace_key', defaultMessage: ''}, {})).toBe('simple_translation {key}');
     });
 
     it('should replace twice', () => {
-        expect(localizeMessage('replace_two_key', null, {replace: 'replacement1', replace_again: 'replacement2'})).toBe('replacement1 replacement2');
+        expect(localizeMessage({id: 'replace_two_key', defaultMessage: ''}, {replace: 'replacement1', replace_again: 'replacement2'})).toBe('replacement1 replacement2');
     });
 
     it('should ignore nested braces', () => {
-        expect(localizeMessage('nested_braces', null, {replace: 'replacement'})).toBe('{replacement}');
+        expect(localizeMessage({id: 'nested_braces', defaultMessage: ''}, {replace: 'replacement'})).toBe('{replacement}');
     });
 
     it('should replace multiple of the same', () => {
-        expect(localizeMessage('multiple_same', null, {replace: 'replacement', key: 'key1'})).toBe('replacement replacement key1');
+        expect(localizeMessage({id: 'multiple_same', defaultMessage: ''}, {replace: 'replacement', key: 'key1'})).toBe('replacement replacement key1');
     });
 });

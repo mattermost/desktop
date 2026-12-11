@@ -11,7 +11,7 @@ jest.mock('main/i18nManager', () => ({
 
 describe('app/menus/appMenu/edit', () => {
     beforeEach(() => {
-        localizeMessage.mockImplementation((id) => {
+        localizeMessage.mockImplementation(({id}) => {
             const translations = {
                 'main.menus.app.edit': '&Edit',
                 'main.menus.app.edit.undo': 'Undo',
@@ -116,14 +116,14 @@ describe('app/menus/appMenu/edit', () => {
         it('should use localizeMessage for all labels', () => {
             createEditMenu();
 
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit', '&Edit');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.undo', 'Undo');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.redo', 'Redo');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.cut', 'Cut');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.copy', 'Copy');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.paste', 'Paste');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.pasteAndMatchStyle', 'Paste and Match Style');
-            expect(localizeMessage).toHaveBeenCalledWith('main.menus.app.edit.selectAll', 'Select All');
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit', defaultMessage: '&Edit'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.undo', defaultMessage: 'Undo'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.redo', defaultMessage: 'Redo'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.cut', defaultMessage: 'Cut'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.copy', defaultMessage: 'Copy'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.paste', defaultMessage: 'Paste'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.pasteAndMatchStyle', defaultMessage: 'Paste and Match Style'});
+            expect(localizeMessage).toHaveBeenCalledWith({id: 'main.menus.app.edit.selectAll', defaultMessage: 'Select All'});
         });
     });
 });

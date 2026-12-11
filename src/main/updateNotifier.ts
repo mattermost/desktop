@@ -85,10 +85,10 @@ export class UpdateNotifier {
         ipcMain.emit(NO_UPDATE_AVAILABLE);
         MessageModal.showMessageModal({
             title: app.name,
-            message: localizeMessage('main.autoUpdater.noUpdate.message', 'You\'re up to date'),
+            message: localizeMessage({id: 'main.autoUpdater.noUpdate.message', defaultMessage: 'You\'re up to date'}),
             type: 'info',
-            buttons: [localizeMessage('label.ok', 'OK')],
-            detail: localizeMessage('main.autoUpdater.noUpdate.detail', 'You are using the latest version of the {appName} Desktop App (version {version}). You\'ll be notified when a new version is available to install.', {appName: app.name, version}),
+            buttons: [localizeMessage({id: 'label.ok', defaultMessage: 'OK'})],
+            detail: localizeMessage({id: 'main.autoUpdater.noUpdate.detail', defaultMessage: 'You are using the latest version of the {appName} Desktop App (version {version}). You\'ll be notified when a new version is available to install.'}, {appName: app.name, version}),
         });
     };
 

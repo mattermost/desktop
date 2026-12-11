@@ -1859,19 +1859,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
-## mmjstool
-
-This product contains 'mmjstool' by Mattermost.
-
-Set of utilities to help in mattermost development.
-
-* HOMEPAGE:
-  * https://github.com/mattermost/mattermost-utilities
-
-* LICENSE: Apache License 2.0
-
----
-
 ## node-loader
 
 This product contains 'node-loader' by webpack-contrib.

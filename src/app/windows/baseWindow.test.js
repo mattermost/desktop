@@ -124,7 +124,7 @@ describe('BaseWindow', () => {
         path.join.mockReturnValue('icon.png');
         path.resolve.mockReturnValue('assets');
         app.getAppPath.mockReturnValue('/app/path');
-        localizeMessage.mockImplementation((key) => key);
+        localizeMessage.mockImplementation(({id}) => id);
     });
 
     describe('constructor', () => {

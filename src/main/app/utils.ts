@@ -211,12 +211,12 @@ export async function clearDataForServer(server: MattermostServer) {
         title: server.name,
         type: 'warning',
         buttons: [
-            localizeMessage('main.app.utils.clearDataForServer.confirm', 'Clear Data'),
-            localizeMessage('main.app.utils.clearDataForServer.cancel', 'Cancel'),
+            localizeMessage({id: 'main.app.utils.clearDataForServer.confirm', defaultMessage: 'Clear Data'}),
+            localizeMessage({id: 'main.app.utils.clearDataForServer.cancel', defaultMessage: 'Cancel'}),
         ],
         defaultId: 1,
         cancelId: 1,
-        message: localizeMessage('main.app.utils.clearDataForServer.message', 'This action will erase all session, cache, cookie and storage data for the server "{serverName}". Are you sure you want to clear data for this server?', {serverName: server.name}),
+        message: localizeMessage({id: 'main.app.utils.clearDataForServer.message', defaultMessage: 'This action will erase all session, cache, cookie and storage data for the server "{serverName}". Are you sure you want to clear data for this server?'}, {serverName: server.name}),
     });
 
     if (response.response === 0) {
@@ -238,12 +238,12 @@ export async function clearAllData() {
         title: app.name,
         type: 'warning',
         buttons: [
-            localizeMessage('main.app.utils.clearAllData.confirm', 'Clear All Data'),
-            localizeMessage('main.app.utils.clearAllData.cancel', 'Cancel'),
+            localizeMessage({id: 'main.app.utils.clearAllData.confirm', defaultMessage: 'Clear All Data'}),
+            localizeMessage({id: 'main.app.utils.clearAllData.cancel', defaultMessage: 'Cancel'}),
         ],
         defaultId: 1,
         cancelId: 1,
-        message: localizeMessage('main.app.utils.clearAllData.message', 'This action will erase all session, cache, cookie and storage data for all server. Performing this action will restart the application. Are you sure you want to clear all data?'),
+        message: localizeMessage({id: 'main.app.utils.clearAllData.message', defaultMessage: 'This action will erase all session, cache, cookie and storage data for all server. Performing this action will restart the application. Are you sure you want to clear all data?'}),
     });
 
     if (response.response === 0) {

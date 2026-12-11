@@ -83,17 +83,17 @@ async function setOverlayIcon(badgeText: string | undefined, description: string
 }
 
 export function showBadgeWindows(sessionExpired: boolean, mentionCount: number, showUnreadBadge: boolean) {
-    let description = localizeMessage('main.badge.noUnreads', 'You have no unread messages');
+    let description = localizeMessage({id: 'main.badge.noUnreads', defaultMessage: 'You have no unread messages'});
     let text;
     if (mentionCount > 0) {
         text = (mentionCount > MAX_WIN_COUNT) ? `${MAX_WIN_COUNT}+` : mentionCount.toString();
-        description = localizeMessage('main.badge.unreadMentions', 'You have unread mentions ({mentionCount})', {mentionCount});
+        description = localizeMessage({id: 'main.badge.unreadMentions', defaultMessage: 'You have unread mentions ({mentionCount})'}, {mentionCount});
     } else if (showUnreadBadge && showUnreadBadgeSetting) {
         text = '•';
-        description = localizeMessage('main.badge.unreadChannels', 'You have unread channels');
+        description = localizeMessage({id: 'main.badge.unreadChannels', defaultMessage: 'You have unread channels'});
     } else if (sessionExpired) {
         text = '!';
-        description = localizeMessage('main.badge.sessionExpired', 'Session Expired: Please sign in to continue receiving notifications.');
+        description = localizeMessage({id: 'main.badge.sessionExpired', defaultMessage: 'Session Expired: Please sign in to continue receiving notifications.'});
     }
     setOverlayIcon(text, description, mentionCount > 99);
 }

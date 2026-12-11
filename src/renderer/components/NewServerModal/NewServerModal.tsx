@@ -192,7 +192,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 type: STATUS.WARNING,
                 value: this.props.intl.formatMessage({
                     id: 'renderer.components.newServerModal.error.serverUrlExists',
-                    defaultMessage: 'A server named {serverName} with the same Site URL already exists.',
+                    defaultMessage: 'A server with the same URL already exists.',
                 }, {
                     serverName: this.state.validationResult.existingServerName,
                 }),
@@ -432,7 +432,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                 })}
                                 placeholder={this.props.intl.formatMessage({
                                     id: 'renderer.components.newServerModal.serverDisplayName',
-                                    defaultMessage: 'Server display name',
+                                    defaultMessage: 'Server Display Name',
                                 })}
                             />
                         </>

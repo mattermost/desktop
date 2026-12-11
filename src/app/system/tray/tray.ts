@@ -156,11 +156,11 @@ export class TrayIcon {
 
     private onAppStateUpdate = (anyExpired: boolean, anyMentions: number, anyUnreads: boolean) => {
         if (anyMentions > 0) {
-            this.update('mention', localizeMessage('main.tray.tray.mention', 'You have been mentioned'));
+            this.update('mention', localizeMessage({id: 'main.tray.tray.mention', defaultMessage: 'You have been mentioned'}));
         } else if (anyUnreads) {
-            this.update('unread', localizeMessage('main.tray.tray.unread', 'You have unread channels'));
+            this.update('unread', localizeMessage({id: 'main.tray.tray.unread', defaultMessage: 'You have unread channels'}));
         } else if (anyExpired) {
-            this.update('mention', localizeMessage('main.tray.tray.expired', 'Session Expired: Please sign in to continue receiving notifications.'));
+            this.update('mention', localizeMessage({id: 'main.tray.tray.expired', defaultMessage: 'Session Expired: Please sign in to continue receiving notifications.'}));
         } else {
             this.update('normal', app.name);
         }

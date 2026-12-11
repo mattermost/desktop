@@ -19,7 +19,7 @@ import {getFocusedOrActiveTabView} from './menuTargetView';
 export default function createViewMenu() {
     const devToolsSubMenu: MenuItemConstructorOptions[] = [
         {
-            label: localizeMessage('main.menus.app.view.devToolsMainWindow', 'Developer Tools for Main Window'),
+            label: localizeMessage({id: 'main.menus.app.view.devToolsMainWindow', defaultMessage: 'Developer Tools for Main Window'}),
             accelerator: (() => {
                 if (process.platform === 'darwin') {
                     return 'Alt+Command+I';
@@ -31,7 +31,7 @@ export default function createViewMenu() {
             },
         },
         {
-            label: localizeMessage('main.menus.app.view.devToolsCurrentTab', 'Developer Tools for Current Tab'),
+            label: localizeMessage({id: 'main.menus.app.view.devToolsCurrentTab', defaultMessage: 'Developer Tools for Current Tab'}),
             click() {
                 TabManager.getCurrentActiveTabView()?.openDevTools();
             },
@@ -41,7 +41,7 @@ export default function createViewMenu() {
 
     if (CallsWidgetWindow.isOpen()) {
         devToolsSubMenu.push({
-            label: localizeMessage('main.menus.app.view.devToolsCurrentCallWidget', 'Developer Tools for Call Widget'),
+            label: localizeMessage({id: 'main.menus.app.view.devToolsCurrentCallWidget', defaultMessage: 'Developer Tools for Call Widget'}),
             click() {
                 CallsWidgetWindow.openDevTools();
             },
@@ -49,7 +49,7 @@ export default function createViewMenu() {
 
         if (CallsWidgetWindow.isPopoutOpen()) {
             devToolsSubMenu.push({
-                label: localizeMessage('main.menus.app.view.devToolsCurrentCallWidgetPopout', 'Developer Tools for Call Widget Popout'),
+                label: localizeMessage({id: 'main.menus.app.view.devToolsCurrentCallWidgetPopout', defaultMessage: 'Developer Tools for Call Widget Popout'}),
                 click() {
                     CallsWidgetWindow.openPopoutDevTools();
                 },
@@ -61,7 +61,7 @@ export default function createViewMenu() {
         devToolsSubMenu.push(
             {type: 'separator'},
             {
-                label: localizeMessage('main.menus.app.view.developerModeBrowserOnly', 'Browser Only Mode'),
+                label: localizeMessage({id: 'main.menus.app.view.developerModeBrowserOnly', defaultMessage: 'Browser Only Mode'}),
                 type: 'checkbox' as const,
                 checked: DeveloperMode.get('browserOnly'),
                 click() {
@@ -69,7 +69,7 @@ export default function createViewMenu() {
                 },
             },
             {
-                label: localizeMessage('main.menus.app.view.developerModeDisableNotificationStorage', 'Disable Notification Storage'),
+                label: localizeMessage({id: 'main.menus.app.view.developerModeDisableNotificationStorage', defaultMessage: 'Disable Notification Storage'}),
                 type: 'checkbox' as const,
                 checked: DeveloperMode.get('disableNotificationStorage'),
                 click() {
@@ -77,7 +77,7 @@ export default function createViewMenu() {
                 },
             },
             {
-                label: localizeMessage('main.menus.app.view.developerModeDisableUserActivityMonitor', 'Disable User Activity Monitor'),
+                label: localizeMessage({id: 'main.menus.app.view.developerModeDisableUserActivityMonitor', defaultMessage: 'Disable User Activity Monitor'}),
                 type: 'checkbox' as const,
                 checked: DeveloperMode.get('disableUserActivityMonitor'),
                 click() {
@@ -85,7 +85,7 @@ export default function createViewMenu() {
                 },
             },
             {
-                label: localizeMessage('main.menus.app.view.developerModeDisableContextMenu', 'Disable Context Menu'),
+                label: localizeMessage({id: 'main.menus.app.view.developerModeDisableContextMenu', defaultMessage: 'Disable Context Menu'}),
                 type: 'checkbox' as const,
                 checked: DeveloperMode.get('disableContextMenu'),
                 click() {
@@ -93,7 +93,7 @@ export default function createViewMenu() {
                 },
             },
             {
-                label: localizeMessage('main.menus.app.view.developerModeDisableDevTools', 'Disable React/Redux Dev Tools'),
+                label: localizeMessage({id: 'main.menus.app.view.developerModeDisableDevTools', defaultMessage: 'Disable React/Redux Dev Tools'}),
                 type: 'checkbox' as const,
                 checked: DeveloperMode.get('disableDevTools'),
                 click() {
@@ -104,13 +104,13 @@ export default function createViewMenu() {
     }
 
     const viewSubMenu: Electron.MenuItemConstructorOptions[] = [{
-        label: localizeMessage('main.menus.app.view.find', 'Find..'),
+        label: localizeMessage({id: 'main.menus.app.view.find', defaultMessage: 'Find..'}),
         accelerator: 'CmdOrCtrl+F',
         click() {
             WebContentsManager.getFocusedView()?.openFind();
         },
     }, {
-        label: localizeMessage('main.menus.app.view.reload', 'Reload'),
+        label: localizeMessage({id: 'main.menus.app.view.reload', defaultMessage: 'Reload'}),
         accelerator: 'CmdOrCtrl+R',
         click() {
             const view = getFocusedOrActiveTabView();
@@ -119,7 +119,7 @@ export default function createViewMenu() {
             }
         },
     }, {
-        label: localizeMessage('main.menus.app.view.clearCacheAndReload', 'Clear Cache and Reload'),
+        label: localizeMessage({id: 'main.menus.app.view.clearCacheAndReload', defaultMessage: 'Clear Cache and Reload'}),
         accelerator: 'Shift+CmdOrCtrl+R',
         click() {
             const view = getFocusedOrActiveTabView();
@@ -132,18 +132,18 @@ export default function createViewMenu() {
     if (process.platform !== 'linux') {
         viewSubMenu.push({
             role: 'togglefullscreen',
-            label: localizeMessage('main.menus.app.view.fullscreen', 'Toggle Full Screen'),
+            label: localizeMessage({id: 'main.menus.app.view.fullscreen', defaultMessage: 'Toggle Full Screen'}),
             accelerator: process.platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11',
         });
     }
 
     viewSubMenu.push({type: 'separator'}, {
-        label: localizeMessage('main.menus.app.view.actualSize', 'Actual Size'),
+        label: localizeMessage({id: 'main.menus.app.view.actualSize', defaultMessage: 'Actual Size'}),
         role: 'resetZoom',
         accelerator: 'CmdOrCtrl+0',
     }, {
         role: 'zoomIn',
-        label: localizeMessage('main.menus.app.view.zoomIn', 'Zoom In'),
+        label: localizeMessage({id: 'main.menus.app.view.zoomIn', defaultMessage: 'Zoom In'}),
         accelerator: 'CmdOrCtrl+=',
     }, {
         role: 'zoomIn',
@@ -155,7 +155,7 @@ export default function createViewMenu() {
         accelerator: 'CmdOrCtrl+Plus',
     }, {
         role: 'zoomOut',
-        label: localizeMessage('main.menus.app.view.zoomOut', 'Zoom Out'),
+        label: localizeMessage({id: 'main.menus.app.view.zoomOut', defaultMessage: 'Zoom Out'}),
         accelerator: 'CmdOrCtrl+-',
     }, {
         role: 'zoomOut',
@@ -163,7 +163,7 @@ export default function createViewMenu() {
         accelerator: 'CmdOrCtrl+Shift+-',
     }, {type: 'separator'}, {
         id: 'app-menu-downloads',
-        label: localizeMessage('main.menus.app.view.downloads', 'Downloads'),
+        label: localizeMessage({id: 'main.menus.app.view.downloads', defaultMessage: 'Downloads'}),
         enabled: downloadsManager.hasDownloads(),
         click() {
             return downloadsManager.openDownloadsDropdown();
@@ -174,7 +174,7 @@ export default function createViewMenu() {
     if (currentServerId) {
         viewSubMenu.push({
             id: 'clear-data-for-server',
-            label: localizeMessage('main.menus.app.view.clearDataForServer', 'Clear Data for Current Server'),
+            label: localizeMessage({id: 'main.menus.app.view.clearDataForServer', defaultMessage: 'Clear Data for Current Server'}),
             async click() {
                 const server = ServerManager.getServer(currentServerId);
                 if (!server) {
@@ -187,19 +187,19 @@ export default function createViewMenu() {
 
     viewSubMenu.push({
         id: 'clear-data',
-        label: localizeMessage('main.menus.app.view.clearAllData', 'Clear All Data'),
+        label: localizeMessage({id: 'main.menus.app.view.clearAllData', defaultMessage: 'Clear All Data'}),
         async click() {
             return clearAllData();
         },
     }, {type: 'separator'}, {
-        label: localizeMessage('main.menus.app.view.devToolsSubMenu', 'Developer Tools'),
+        label: localizeMessage({id: 'main.menus.app.view.devToolsSubMenu', defaultMessage: 'Developer Tools'}),
         submenu: devToolsSubMenu,
     });
 
     if (process.platform === 'linux') {
         viewSubMenu.push({type: 'separator'});
         viewSubMenu.push({
-            label: localizeMessage('main.menus.app.view.toggleDarkMode', 'Toggle Dark Mode'),
+            label: localizeMessage({id: 'main.menus.app.view.toggleDarkMode', defaultMessage: 'Toggle Dark Mode'}),
             click() {
                 Config.set('darkMode', !Config.darkMode);
             },
@@ -208,7 +208,7 @@ export default function createViewMenu() {
 
     return {
         id: 'view',
-        label: localizeMessage('main.menus.app.view', '&View'),
+        label: localizeMessage({id: 'main.menus.app.view', defaultMessage: '&View'}),
         submenu: viewSubMenu,
     };
 }

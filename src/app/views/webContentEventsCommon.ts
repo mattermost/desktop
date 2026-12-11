@@ -13,10 +13,9 @@ import {localizeMessage} from 'main/i18nManager';
 
 export function showInvalidLinkModal() {
     MessageModal.showErrorModal(
-        localizeMessage('main.webContentEvents.invalidLinkTitle', 'Invalid Link'),
+        localizeMessage({id: 'main.webContentEvents.invalidLinkTitle', defaultMessage: 'Invalid Link'}),
         localizeMessage(
-            'main.webContentEvents.invalidLinkDescription',
-            'The link you clicked appears to be malformed and cannot be opened. Please check the URL for errors before trying again.',
+            {id: 'main.webContentEvents.invalidLinkDescription', defaultMessage: 'The link you clicked appears to be malformed and cannot be opened. Please check the URL for errors before trying again.'},
         ),
     );
 }
