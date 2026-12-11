@@ -76,6 +76,14 @@
       "src/common/**/*.ts",
       "src/main/**/*.ts"
     ],
+    "coverageThreshold": {
+      "./src/common/auth/": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
     "testMatch": [
       "**/src/**/*.test.js",
       "**/src/**/*.test.ts"

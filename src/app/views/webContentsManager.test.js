@@ -458,6 +458,69 @@ describe('app/views/webContentsManager', () => {
         });
     });
 
+    describe('handleWebSocketSessionExpired', () => {
+        const webContentsManager = new WebContentsManager();
+        const mockEvent = {
+            sender: {id: 123},
+        };
+        const mockView = {
+            id: 'test-view',
+            serverId: 'server-1',
+        };
+
+        beforeEach(() => {
+            webContentsManager.webContentsIdToView = new Map();
+            ServerManager.setLoggedIn = jest.fn();
+            ServerManager.getRemoteInfo = jest.fn();
+            ViewManager.getViewLog.mockReturnValue({debug: jest.fn()});
+            ViewManager.isPrimaryView.mockReturnValue(true);
+            AppState.updateExpired.mockClear();
+        });
+
+        afterEach(() => {
+            jest.clearAllMocks();
+        });
+
+        it('should expire session on close code 4002 when MultiAuthPolicy is enabled', () => {
+            webContentsManager.webContentsIdToView.set(123, mockView);
+            ServerManager.getRemoteInfo.mockReturnValue({multiAuthPolicyEnabled: true});
+
+            ipcMain.emit('websocket-session-expired', mockEvent, 4002);
+
+            expect(ServerManager.setLoggedIn).toHaveBeenCalledWith('server-1', false);
+            expect(AppState.updateExpired).toHaveBeenCalledWith('server-1', true);
+        });
+
+        it('should do nothing when MultiAuthPolicy is disabled', () => {
+            webContentsManager.webContentsIdToView.set(123, mockView);
+            ServerManager.getRemoteInfo.mockReturnValue({multiAuthPolicyEnabled: false});
+
+            ipcMain.emit('websocket-session-expired', mockEvent, 4002);
+
+            expect(ServerManager.setLoggedIn).not.toHaveBeenCalled();
+            expect(AppState.updateExpired).not.toHaveBeenCalled();
+        });
+
+        it('should ignore non-4002 close codes even when MultiAuthPolicy is enabled', () => {
+            webContentsManager.webContentsIdToView.set(123, mockView);
+            ServerManager.getRemoteInfo.mockReturnValue({multiAuthPolicyEnabled: true});
+
+            ipcMain.emit('websocket-session-expired', mockEvent, 1000);
+
+            expect(ServerManager.setLoggedIn).not.toHaveBeenCalled();
+            expect(AppState.updateExpired).not.toHaveBeenCalled();
+        });
+
+        it('should ignore unknown views', () => {
+            ServerManager.getRemoteInfo.mockReturnValue({multiAuthPolicyEnabled: true});
+
+            ipcMain.emit('websocket-session-expired', {sender: {id: 999}}, 4002);
+
+            expect(ServerManager.setLoggedIn).not.toHaveBeenCalled();
+            expect(AppState.updateExpired).not.toHaveBeenCalled();
+        });
+    });
+
     describe('clearCacheAndReloadView', () => {
         const webContentsManager = new WebContentsManager();
         const mockView = {

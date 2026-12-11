@@ -12,12 +12,14 @@ import popoutMenu from 'app/popoutMenu';
 import WebContentsEventManager from 'app/views/webContentEvents';
 import type BaseWindow from 'app/windows/baseWindow';
 import AppState from 'common/appState';
+import {isSessionExpiredCloseCode} from 'common/auth/multiAuthPolicy';
 import {
     REACT_APP_INITIALIZED,
     OPEN_SERVER_UPGRADE_LINK,
     OPEN_CHANGELOG_LINK,
     GET_VIEW_INFO_FOR_TEST,
     SESSION_EXPIRED,
+    WEBSOCKET_SESSION_EXPIRED,
     GET_IS_DEV_MODE,
     UNREADS_AND_MENTIONS,
     TAB_LOGIN_CHANGED,
@@ -66,6 +68,7 @@ export class WebContentsManager {
             [Joi.boolean().required(), Joi.number().integer().min(0).required()],
         ));
         ipcMain.on(SESSION_EXPIRED, ipcValidate(this.handleSessionExpired, [Joi.boolean().required()]));
+        ipcMain.on(WEBSOCKET_SESSION_EXPIRED, ipcValidate(this.handleWebSocketSessionExpired, [Joi.number().integer().required()]));
         ipcMain.on(OPEN_POPOUT_MENU, this.handleOpenPopoutMenu);
         ipcMain.on(UPDATE_SERVER_THEME, ipcValidate(this.handleUpdateServerTheme, [themeSchema.required()]));
         ipcMain.on(UPDATE_THEME, ipcValidate(this.handleUpdateTheme, [themeSchema.required()]));
@@ -278,6 +281,18 @@ export class WebContentsManager {
         }
 
         AppState.updateExpired(view.serverId, isExpired);
+    };
+
+    private handleWebSocketSessionExpired = (event: IpcMainEvent, closeCode: number) => {
+        const view = this.getViewByWebContentsId(event.sender.id);
+        if (!view) {
+            return;
+        }
+        const multiAuthPolicyEnabled = Boolean(ServerManager.getRemoteInfo(view.serverId)?.multiAuthPolicyEnabled);
+        if (!isSessionExpiredCloseCode(closeCode, multiAuthPolicyEnabled)) {
+            return;
+        }
+        this.handleSessionExpired(event, true);
     };
 
     private handleGetViewInfoForTest = (event: IpcMainInvokeEvent) => {

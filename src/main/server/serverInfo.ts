@@ -98,6 +98,7 @@ export class ServerInfo {
     private onGetConfig = (data: ClientConfig) => {
         this.remoteInfo.serverVersion = data.Version;
         this.remoteInfo.sessionAttributesEnabled = data.FeatureFlagSessionAttributes === 'true';
+        this.remoteInfo.multiAuthPolicyEnabled = data.FeatureFlagMultiAuthPolicy === 'true';
         this.remoteInfo.siteURL = data.SiteURL;
         this.remoteInfo.siteName = data.SiteName;
         this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || data.BuildBoards === 'true';

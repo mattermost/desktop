@@ -131,5 +131,18 @@ describe('main/server/serverInfo', () => {
             expect(info.remoteInfo.sessionAttributesEnabled).toBe(false);
             expect(info.remoteInfo.sessionAttributesManifest).toBeUndefined();
         });
+
+        it.each([
+            ['true', true],
+            ['false', false],
+            [undefined, false],
+        ])('should set multiAuthPolicyEnabled to %s when FeatureFlagMultiAuthPolicy is %p', async (flagValue, expected) => {
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            getServerAPI.mockImplementation((url, auth, success) => {
+                success(JSON.stringify({FeatureFlagMultiAuthPolicy: flagValue}));
+            });
+            await info.fetchConfigData();
+            expect(info.remoteInfo.multiAuthPolicyEnabled).toBe(expected);
+        });
     });
 });

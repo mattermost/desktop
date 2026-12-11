@@ -57,6 +57,7 @@ export const UPDATE_MENTIONS = 'update_mentions';
 export const UPDATE_MENTIONS_FOR_SERVER = 'update_mentions_for_server';
 export const UNREADS_AND_MENTIONS = 'unreads-and-mentions';
 export const SESSION_EXPIRED = 'session_expired';
+export const WEBSOCKET_SESSION_EXPIRED = 'websocket-session-expired';
 
 export const REACT_APP_INITIALIZED = 'react-app-initialized';
 
