@@ -8,7 +8,6 @@ import {app, Notification} from 'electron';
 import {v4 as uuid} from 'uuid';
 
 import Utils from 'common/utils/util';
-import {localizeMessage} from 'main/i18nManager';
 
 import type {MentionOptions} from 'types/notification';
 
@@ -16,7 +15,6 @@ const assetsDir = path.resolve(app.getAppPath(), 'assets');
 const appIconURL = path.resolve(assetsDir, 'appicon_48.png');
 
 const defaultOptions = {
-    title: localizeMessage({id: 'main.notifications.mention.title', defaultMessage: 'Someone mentioned you'}),
     silent: false,
     icon: appIconURL,
     urgency: 'normal' as Notification['urgency'],

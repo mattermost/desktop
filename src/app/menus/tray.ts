@@ -27,7 +27,7 @@ export default function createTrayMenu() {
         }), {
             type: 'separator',
         }, {
-            label: process.platform === 'darwin' ? localizeMessage({id: 'main.menus.tray.preferences', defaultMessage: 'Preferences...'}) : localizeMessage({id: 'main.menus.tray.settings', defaultMessage: 'Settings...'}),
+            label: process.platform === 'darwin' ? localizeMessage({id: 'main.menus.tray.preferences', defaultMessage: 'Preferences…'}) : localizeMessage({id: 'main.menus.tray.settings', defaultMessage: 'Settings…'}),
             click: () => {
                 const mainWindow = MainWindow.get();
                 if (!mainWindow || MessageModal.isCloseConfirmOpen()) {

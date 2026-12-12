@@ -144,7 +144,7 @@ function getBaseFileMenu(): MenuItemConstructorOptions[] {
 }
 
 function getSettingsAndSignInToAnotherServerMenu(): MenuItemConstructorOptions[] {
-    const settingsLabel = process.platform === 'darwin' ? localizeMessage({id: 'main.menus.app.file.preferences', defaultMessage: 'Preferences...'}) : localizeMessage({id: 'main.menus.app.file.settings', defaultMessage: 'Settings...'});
+    const settingsLabel = process.platform === 'darwin' ? localizeMessage({id: 'main.menus.app.file.preferences', defaultMessage: 'Preferences…'}) : localizeMessage({id: 'main.menus.app.file.settings', defaultMessage: 'Settings…'});
     const platformAppMenu: MenuItemConstructorOptions[] = [{
         label: settingsLabel,
         accelerator: 'CmdOrCtrl+,',

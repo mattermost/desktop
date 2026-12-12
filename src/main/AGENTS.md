@@ -27,7 +27,7 @@ Collects CPU and memory metrics across all processes and views, sending them to 
 
 - **`AutoLauncher`** (`AutoLauncher.ts`): Auto-start on login via `auto-launch`.
 - **`ThemeManager`**: Syncs the Desktop App themes with the server and OS native theme.
-- **`I18nManager`**: Localization — loads language files from `i18n/`, provides `localizeMessage()`.
+- **`I18nManager`**: Localization — loads language files from `i18n/`, provides `localizeMessage({id, defaultMessage}, values)`; `npm run i18n-extract` collects its descriptors into `i18n/en.json`.
 - **`DeveloperMode`**: Enabled in dev mode, nightly builds, or via `MM_DESKTOP_DEVELOPER_MODE`. Changes core behaviour of the app for debugging purposes.
 - **`CriticalErrorHandler`** (`CriticalErrorHandler.ts`): Handles uncaught exceptions, integrates with Sentry.
 - **`SentryHandler`** (`sentryHandler.ts`): Initializes Sentry SDK for error tracking in production. Adds app and platform context. Controlled by `Config.enableSentry`.

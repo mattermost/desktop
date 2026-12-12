@@ -87,7 +87,7 @@ export default function LoginModal({onCancel, onLogin, getAuthInfo}: Props) {
                 <FormattedMessage
                     id='renderer.modals.preAuth.proxyMessage'
                     defaultMessage='The proxy at {url} requires additional authentication before you can proceed.'
-                    values={{url: request.url}}
+                    values={{url: `${authInfo.host}:${authInfo.port}`}}
                 />
             ) : (
                 <FormattedMessage
@@ -105,7 +105,7 @@ export default function LoginModal({onCancel, onLogin, getAuthInfo}: Props) {
                 inputSize={SIZE.LARGE}
                 value={username}
                 onChange={onUsernameChange}
-                placeholder={intl.formatMessage({id: 'renderer.modals.login.loginModal.username', defaultMessage: 'User Name'})}
+                placeholder={intl.formatMessage({id: 'renderer.modals.login.loginModal.username', defaultMessage: 'Username'})}
             />
             <Input
                 id='loginModalPassword'

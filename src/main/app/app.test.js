@@ -9,6 +9,7 @@ import WebContentsManager from 'app/views/webContentsManager';
 import ServerManager from 'common/servers/serverManager';
 import {handleAppActivate, handleAppWillFinishLaunching, handleAppCertificateError, certificateErrorCallbacks} from 'main/app/app';
 import {getDeeplinkingURL, openDeepLink} from 'main/app/utils';
+import {localizeMessage} from 'main/i18nManager';
 import CertificateStore from 'main/security/certificateStore';
 
 jest.mock('electron', () => ({
@@ -229,6 +230,29 @@ describe('main/app/app', () => {
             expect(certificateErrorCallbacks.has('server-1:http://server-1.com:error-1')).toBe(false);
             expect(CertificateStore.add).toHaveBeenCalledWith(new URL('http://server-1.com'), certificate, true);
             expect(CertificateStore.save).toHaveBeenCalled();
+        });
+
+        describe('dialog detail', () => {
+            beforeEach(() => {
+                localizeMessage.mockImplementation(({defaultMessage}, values = {}) => defaultMessage.replace(/{(\w+)}/g, (_, key) => values[key]));
+                MessageModal.showMessageModal.mockResolvedValue({response: 1});
+            });
+
+            it('should show the origin and error of a certificate never seen before', async () => {
+                CertificateStore.isExisting.mockReturnValue(false);
+                await handleAppCertificateError(event, webContents, testURL, 'error-1', certificate, callback);
+                expect(MessageModal.showMessageModal).toHaveBeenCalledWith(expect.objectContaining({
+                    detail: 'Origin: http://server-1.com\nError: error-1',
+                }), expect.anything());
+            });
+
+            it('should say the certificate changed before the origin and error', async () => {
+                CertificateStore.isExisting.mockReturnValue(true);
+                await handleAppCertificateError(event, webContents, testURL, 'error-1', certificate, callback);
+                expect(MessageModal.showMessageModal).toHaveBeenCalledWith(expect.objectContaining({
+                    detail: 'The certificate is different from the previous one.\n\nOrigin: http://server-1.com\nError: error-1',
+                }), expect.anything());
+            });
         });
     });
 });

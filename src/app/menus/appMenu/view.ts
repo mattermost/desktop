@@ -104,7 +104,7 @@ export default function createViewMenu() {
     }
 
     const viewSubMenu: Electron.MenuItemConstructorOptions[] = [{
-        label: localizeMessage({id: 'main.menus.app.view.find', defaultMessage: 'Find..'}),
+        label: localizeMessage({id: 'main.menus.app.view.find', defaultMessage: 'Find…'}),
         accelerator: 'CmdOrCtrl+F',
         click() {
             WebContentsManager.getFocusedView()?.openFind();

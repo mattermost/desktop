@@ -43,7 +43,7 @@ reviews:
           fact, or a control unusable by keyboard or screen reader.
         - Do not post: typos, grammar, or wording; requests to qualify accurate statements;
           formatting, import order, or type errors (ESLint, `check-types`, and the
-          `i18n-extract` diff on `i18n/en.json` all run in CI); extra test assertions
+          `i18n-extract:check` on `i18n/en.json` all run in CI); extra test assertions
           where no gap lets a bug pass; defensive checks for inputs with no realistic
           trigger; log, error-message, or comment polish; refactors for consistency.
 
@@ -175,9 +175,12 @@ reviews:
 
     - path: "i18n/*.json"
       instructions: |
-        Only `i18n/en.json` is edited in PRs. Every other locale file is updated by Weblate
-        translation PRs; do not review translation wording. Flag only invalid JSON or ICU
-        placeholders (`{name}`, plural/select syntax) that differ from `en.json`.
+        `config.json` and `baseline.json` configure the monorepo's translation pipeline;
+        every other file is a catalog. Only `i18n/en.json` is edited in feature PRs, by
+        `npm run i18n-extract`, and each entry needs a description. Every other catalog is
+        updated by AI translation PRs from the monorepo's pipeline (see `i18n/README.md`);
+        do not review translation wording. Flag only invalid JSON or ICU placeholders
+        (`{name}`, plural/select syntax) that differ from `en.json`.
 
     - path: "patches/**"
       instructions: |

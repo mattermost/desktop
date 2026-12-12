@@ -87,7 +87,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         subLabel: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.launchAppMinimized.description'
-                                defaultMessage='If enabled, the app will start in system tray, and will not show the window on launch.'
+                                defaultMessage='If enabled, the app will start in the notification area and will not show the window on launch.'
                             />
                         ),
                     },
@@ -97,7 +97,12 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                     component: CheckSetting,
                     condition: window.process.platform === 'darwin' || window.process.platform === 'linux',
                     props: {
-                        label: (
+                        label: window.process.platform === 'darwin' ? (
+                            <FormattedMessage
+                                id='renderer.components.settingsPage.trayIcon.show.mac'
+                                defaultMessage='Show icon in the menu bar'
+                            />
+                        ) : (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.trayIcon.show'
                                 defaultMessage='Show icon in the notification area'
@@ -119,7 +124,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         label: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.trayIcon.color'
-                                defaultMessage='Icon color: '
+                                defaultMessage='Icon color'
                             />
                         ),
                         options: [
@@ -179,14 +184,14 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         label: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.minimizeToTray'
-                                defaultMessage='Leave app running in notification area when application window is closed'
+                                defaultMessage='Leave the app running in the notification area when the app window is closed'
                             />
                         ),
                         subLabel: (
                             <>
                                 <FormattedMessage
                                     id='renderer.components.settingsPage.minimizeToTray.description'
-                                    defaultMessage='If enabled, the app stays running in the notification area after app window is closed.'
+                                    defaultMessage='If enabled, the app stays running in the notification area after the app window is closed.'
                                 />
                                 <br/>
                                 <FormattedMessage
@@ -211,7 +216,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         subLabel: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.fullscreen.description'
-                                defaultMessage='If enabled, the {appName} application will always open in full screen'
+                                defaultMessage='If enabled, the {appName} application will always open in full screen.'
                                 values={{appName: (await window.desktop.getVersion()).name}}
                             />
                         ),
@@ -232,7 +237,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             <>
                                 <FormattedMessage
                                     id='renderer.components.settingsPage.useNativeTitleBar.description'
-                                    defaultMessage='If enabled, the app will use the native title bar'
+                                    defaultMessage='If enabled, the app will use the native title bar.'
                                 />
                                 <br/>
                                 <FormattedMessage
@@ -256,7 +261,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                         subLabel: (
                             <FormattedMessage
                                 id='renderer.components.settingsPage.viewLimit.description'
-                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Set to blank for no limit.'
+                                defaultMessage='The maximum number of tabs and windows combined that can be open simultaneously in the application per server. Leave blank for the default, 15.'
                             />
                         ),
                         allowUndefinedValue: true,
@@ -343,7 +348,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             <>
                                 <FormattedMessage
                                     id='renderer.components.settingsPage.appLanguage.description'
-                                    defaultMessage='The language that the Desktop App will use for menu items and popups. Still in beta, some languages will be missing translation strings.'
+                                    defaultMessage='The language that the Desktop App will use for menu items and popups.'
                                 />
                                 &nbsp;
                                 <FormattedMessage
@@ -513,10 +518,17 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             />
                         ),
                         subLabel: (
-                            <FormattedMessage
-                                id='renderer.components.settingsPage.enableSentry.description'
-                                defaultMessage='If enabled, error reports and crash information will be sent to help identify and fix issues in the application. Setting takes effect after restarting the app.'
-                            />
+                            <>
+                                <FormattedMessage
+                                    id='renderer.components.settingsPage.enableSentry.description'
+                                    defaultMessage='If enabled, error reports and crash information will be sent to help identify and fix issues in the application.'
+                                />
+                                &nbsp;
+                                <FormattedMessage
+                                    id='renderer.components.settingsPage.afterRestart'
+                                    defaultMessage='Setting takes effect after restarting the app.'
+                                />
+                            </>
                         ),
                     },
                 },
@@ -552,7 +564,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             <>
                                 <FormattedMessage
                                     id='renderer.components.settingsPage.enableHardwareAcceleration.description'
-                                    defaultMessage='If enabled, {appName} UI is rendered more efficiently but can lead to decreased stability for some systems.'
+                                    defaultMessage='If enabled, the {appName} UI is rendered more efficiently, but this can lead to decreased stability on some systems.'
                                     values={{appName: (await window.desktop.getVersion()).name}}
                                 />
                                 &nbsp;

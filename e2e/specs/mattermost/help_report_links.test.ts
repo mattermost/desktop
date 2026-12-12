@@ -42,16 +42,16 @@ test.describe('mattermost/help_report_links', () => {
                     reportProblemLink: EXTERNAL_REPORT_URL,
                 });
 
-                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'User guide'});
+                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'User Guide'});
                 await expect.poll(
                     () => getShellOpenExternalCalls(electronApp),
                     {timeout: 10_000, message: 'Help link must open in the system browser'},
                 ).toContain(EXTERNAL_HELP_URL);
 
-                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'Report a problem'});
+                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'Report a Problem'});
                 await expect.poll(
                     () => getShellOpenExternalCalls(electronApp),
-                    {timeout: 10_000, message: 'Report a problem link must open in the system browser'},
+                    {timeout: 10_000, message: 'Report a Problem link must open in the system browser'},
                 ).toContain(EXTERNAL_REPORT_URL);
 
                 const serverOrigin = new URL(mattermostURL).origin;
@@ -61,7 +61,7 @@ test.describe('mattermost/help_report_links', () => {
                     reportProblemLink: `${serverOrigin}/channels/off-topic`,
                 });
 
-                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'User guide'});
+                await clickApplicationMenuItem(electronApp, 'help', {labelIncludes: 'User Guide'});
                 await expect.poll(
                     () => getShellOpenExternalCalls(electronApp),
                     {timeout: 10_000, message: 'Server channel Help link must be opened via shell.openExternal on desktop'},
@@ -73,8 +73,8 @@ test.describe('mattermost/help_report_links', () => {
                 });
 
                 const labels = await getHelpSubmenuLabels(electronApp);
-                expect(labels.some((label) => label.includes('User guide'))).toBe(false);
-                expect(labels.some((label) => label.includes('Report a problem'))).toBe(false);
+                expect(labels.some((label) => label.includes('User Guide'))).toBe(false);
+                expect(labels.some((label) => label.includes('Report a Problem'))).toBe(false);
             } finally {
                 await restoreShellOpenExternal(electronApp);
             }

@@ -1,0 +1,71 @@
+{
+  "tab": {
+    "target": "fane"
+  },
+  "view": {
+    "target": "visning",
+    "note": "'View limit reached' = 'Visningsgrensen nådd'. One string leaves 'Current View' in English; avoid."
+  },
+  "main window": {
+    "target": "hovedvindu"
+  },
+  "popout window": {
+    "target": "popout-vindu",
+    "note": "Existing strings keep 'Popout' ('Popout-meny')."
+  },
+  "system tray": {
+    "target": "systemstatusfelt",
+    "note": "Existing rendering ('i systemstatusfeltet'); 'Minimize to Tray' = 'Minimer til statusfelt'."
+  },
+  "notification area": {
+    "target": "varslingsområde",
+    "note": "Existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name; 'Dock-ikonet'."
+  },
+  "taskbar": {
+    "target": "oppgavelinje",
+    "note": "Windows term. One string leaves 'taskbar' in English; avoid."
+  },
+  "badge": {
+    "target": "merke",
+    "note": "Existing: 'et rødt merke'."
+  },
+  "flash": {
+    "target": "blinke"
+  },
+  "check for updates": {
+    "target": "se etter oppdateringer"
+  },
+  "downloads": {
+    "target": "nedlastinger"
+  },
+  "developer tools": {
+    "target": "utviklerverktøy",
+    "note": "Existing strings mix 'Utviklerverktøy' and 'Verktøy for utviklere'; prefer 'Utviklerverktøy'."
+  },
+  "spell checker": {
+    "target": "stavekontroll"
+  },
+  "certificate": {
+    "target": "sertifikat"
+  },
+  "authentication secret": {
+    "target": "autentiseringshemmelighet"
+  },
+  "title bar": {
+    "target": "tittellinje"
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "'Zoom In' = 'Zoom inn', 'Zoom Out' = 'Zoom ut'."
+  },
+  "full screen": {
+    "target": "fullskjerm"
+  },
+  "clear data": {
+    "target": "slett data"
+  }
+}

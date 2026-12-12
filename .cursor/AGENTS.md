@@ -15,7 +15,7 @@ Findings come from a manual session against Desktop App 43.3.0 on Xvfb `:99`, us
 - **App-drawn UI:** welcome screen, Add Server modal, Settings (all tabs), the server dropdown, the tab bar, the three-dot menu (File, Edit, View, History, Window, Help and the Developer Tools submenu), the downloads dropdown and the quit-confirmation dialog.
 - **Server web content in the `WebContentsView`:** render, scroll, hover, click. Right-click in a text field shows a context menu. Typing works with the procedure below.
 - **Keyboard accelerators:** `Ctrl+,`, `Ctrl+T`, `Ctrl+N`, `Ctrl+Tab`, `Ctrl+1`, `Ctrl+Shift+1`, `Ctrl+Shift+S`, `Ctrl+R`, `Ctrl+W`, `Ctrl+Shift+W`, `F12`, `Ctrl+Shift+I`, and zoom (`Ctrl+=`, `Ctrl+-`, `Ctrl+0`).
-- **Extra X windows:** new window (`Ctrl+N`), tab "Move to new window", thread popout, detached DevTools and the file manager opened by Help > Run diagnostics. Count them with `DISPLAY=:99 xwininfo -root -tree`.
+- **Extra X windows:** new window (`Ctrl+N`), tab "Move to New Window", thread popout, detached DevTools and the file manager opened by Help > Run diagnostics. Count them with `DISPLAY=:99 xwininfo -root -tree`.
 - **Native GTK dialogs:** the file chooser opened by the attachment button works (type a path with `Ctrl+L`).
 - **Downloads and external links:** download an attachment and use the Downloads dropdown. Clicking a link opens the system browser.
 - **Shell verification:** `xwininfo`, `xdotool`, `ps`, and `~/.config/Electron/logs/main.log`.

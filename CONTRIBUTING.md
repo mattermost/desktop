@@ -42,5 +42,6 @@ npm run lint:js
 npm run check-types
 npm run test
 ```
-2. If you are fixing a bug, consider writing a unit test for the change so that the issue does not resurface. If you are adding a new feature, consider additionally writing end-to-end (E2E) tests to thoroughly test the changes.
-3. Please complete the [Mattermost CLA](https://mattermost.com/contribute/) prior to submitting a PR.
+2. If you add or change user-facing strings, run `npm run i18n-extract` and describe each new string in `i18n/en.json`. Change only `en.json`: the other languages are translated automatically. See [`i18n/README.md`](i18n/README.md).
+3. If you are fixing a bug, consider writing a unit test for the change so that the issue does not resurface. If you are adding a new feature, consider additionally writing end-to-end (E2E) tests to thoroughly test the changes.
+4. Please complete the [Mattermost CLA](https://mattermost.com/contribute/) prior to submitting a PR.

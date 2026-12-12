@@ -32,7 +32,7 @@ export class DownloadNotification extends Notification {
         }
 
         options.title = process.platform === 'win32' ? serverName : localizeMessage({id: 'main.notifications.download.complete.title', defaultMessage: 'Download Complete'});
-        options.body = process.platform === 'win32' ? localizeMessage({id: 'main.notifications.download.complete.body', defaultMessage: 'Download Complete \n {fileName}'}, {fileName}) : fileName;
+        options.body = process.platform === 'win32' ? localizeMessage({id: 'main.notifications.download.complete.body', defaultMessage: 'Download Complete\n{fileName}'}, {fileName}) : fileName;
 
         super(options);
 
