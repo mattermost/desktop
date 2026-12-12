@@ -43,7 +43,7 @@ const DownloadsDropdownMenu = () => {
             return (
                 <FormattedMessage
                     id='renderer.downloadsDropdownMenu.ShowInFileManager'
-                    defaultMessage='Show in File Manager'
+                    defaultMessage='Show in file manager'
                 />);
         case 'win32':
             return (
@@ -56,7 +56,7 @@ const DownloadsDropdownMenu = () => {
             return (
                 <FormattedMessage
                     id='renderer.downloadsDropdownMenu.ShowInFolder'
-                    defaultMessage='Show in Folder'
+                    defaultMessage='Show in folder'
                 />);
         }
     };
@@ -186,7 +186,7 @@ const DownloadsDropdownMenu = () => {
                         >
                             <FormattedMessage
                                 id='renderer.downloadsDropdownMenu.CancelDownload'
-                                defaultMessage='Cancel Download'
+                                defaultMessage='Cancel download'
                             />
                         </div>
                     </>

@@ -87,23 +87,23 @@ describe('app/menus/appMenu/help', () => {
     });
 
     describe('createHelpMenu', () => {
-        it('should show the "Run diagnostics" item under help', () => {
+        it('should show the "Run Diagnostics" item under help', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.RunDiagnostics') {
-                    return 'Run diagnostics';
+                    return 'Run Diagnostics';
                 }
                 return id;
             });
             const menu = createHelpMenu();
             const diagnosticsItem = menu.submenu.find((item) => item.id === 'diagnostics');
             expect(diagnosticsItem).not.toBe(undefined);
-            expect(diagnosticsItem.label).toBe('Run diagnostics');
+            expect(diagnosticsItem.label).toBe('Run Diagnostics');
         });
 
         it('should call Diagnostics.run when diagnostics is clicked', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.RunDiagnostics') {
-                    return 'Run diagnostics';
+                    return 'Run Diagnostics';
                 }
                 return id;
             });
@@ -116,24 +116,24 @@ describe('app/menus/appMenu/help', () => {
         it('should show user guide when help link is available', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
-                    return 'User guide';
+                    return 'User Guide';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const userGuideItem = menu.submenu.find((item) => item.label === 'User guide');
+            const userGuideItem = menu.submenu.find((item) => item.label === 'User Guide');
             expect(userGuideItem).not.toBe(undefined);
         });
 
         it('should call shell.openExternal with server help link when user guide is clicked', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
-                    return 'User guide';
+                    return 'User Guide';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const userGuideItem = menu.submenu.find((item) => item.label === 'User guide');
+            const userGuideItem = menu.submenu.find((item) => item.label === 'User Guide');
             userGuideItem.click();
             expect(shell.openExternal).toHaveBeenCalledWith('http://server-help.com');
         });
@@ -142,12 +142,12 @@ describe('app/menus/appMenu/help', () => {
             ServerManager.getRemoteInfo.mockReturnValue({});
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
-                    return 'User guide';
+                    return 'User Guide';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const userGuideItem = menu.submenu.find((item) => item.label === 'User guide');
+            const userGuideItem = menu.submenu.find((item) => item.label === 'User Guide');
             userGuideItem.click();
             expect(shell.openExternal).toHaveBeenCalledWith('http://link-to-help.site.com');
         });
@@ -183,13 +183,13 @@ describe('app/menus/appMenu/help', () => {
                     });
                     localizeMessage.mockImplementation(({id}) => {
                         if (id === 'main.menus.app.help.userGuide') {
-                            return 'User guide';
+                            return 'User Guide';
                         }
                         return id;
                     });
 
                     const menu = createHelpMenu();
-                    const userGuideItem = menu.submenu.find((item) => item.label === 'User guide');
+                    const userGuideItem = menu.submenu.find((item) => item.label === 'User Guide');
 
                     if (testCase.expectLinkExists) {
                         expect(userGuideItem).not.toBe(undefined);
@@ -231,7 +231,7 @@ describe('app/menus/appMenu/help', () => {
         it('should show logs option', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.ShowLogs') {
-                    return 'Show logs';
+                    return 'Show Logs';
                 }
                 return id;
             });
@@ -243,7 +243,7 @@ describe('app/menus/appMenu/help', () => {
         it('should call shell.showItemInFolder when logs is clicked', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.ShowLogs') {
-                    return 'Show logs';
+                    return 'Show Logs';
                 }
                 return id;
             });
@@ -256,24 +256,24 @@ describe('app/menus/appMenu/help', () => {
         it('should show report problem option', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
-                    return 'Report a problem';
+                    return 'Report a Problem';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a problem');
+            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             expect(reportProblemItem).not.toBe(undefined);
         });
 
         it('should call shell.openExternal with server report problem link when report problem is clicked', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
-                    return 'Report a problem';
+                    return 'Report a Problem';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a problem');
+            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             reportProblemItem.click();
             expect(shell.openExternal).toHaveBeenCalledWith('http://server-report.com');
         });
@@ -284,12 +284,12 @@ describe('app/menus/appMenu/help', () => {
             });
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
-                    return 'Report a problem';
+                    return 'Report a Problem';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a problem');
+            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             reportProblemItem.click();
             expect(shell.openExternal).toHaveBeenCalledWith('https://support.mattermost.com/hc/en-us/requests/new');
         });
@@ -300,12 +300,12 @@ describe('app/menus/appMenu/help', () => {
             });
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
-                    return 'Report a problem';
+                    return 'Report a Problem';
                 }
                 return id;
             });
             const menu = createHelpMenu();
-            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a problem');
+            const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             reportProblemItem.click();
             expect(shell.openExternal).toHaveBeenCalledWith('https://mattermost.com/pl/report-a-bug');
         });
@@ -341,12 +341,12 @@ describe('app/menus/appMenu/help', () => {
                     });
                     localizeMessage.mockImplementation(({id}) => {
                         if (id === 'main.menus.app.help.reportProblem') {
-                            return 'Report a problem';
+                            return 'Report a Problem';
                         }
                         return id;
                     });
                     const menu = createHelpMenu();
-                    const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a problem');
+                    const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
 
                     if (testCase.expectLinkExists) {
                         expect(reportProblemItem).not.toBe(undefined);

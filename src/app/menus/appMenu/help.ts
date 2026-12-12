@@ -34,7 +34,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     const helpLink = currentRemoteInfo?.helpLink ?? Config.helpLink;
     if (isHttpLink(helpLink)) {
         submenu.push({
-            label: localizeMessage({id: 'main.menus.app.help.userGuide', defaultMessage: 'User guide'}),
+            label: localizeMessage({id: 'main.menus.app.help.userGuide', defaultMessage: 'User Guide'}),
             click() {
                 openExternalSafely(helpLink);
             },
@@ -57,7 +57,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
 
     submenu.push({
         id: 'Show logs',
-        label: localizeMessage({id: 'main.menus.app.help.ShowLogs', defaultMessage: 'Show logs'}),
+        label: localizeMessage({id: 'main.menus.app.help.ShowLogs', defaultMessage: 'Show Logs'}),
         click() {
             shell.showItemInFolder(transports.file.getFile().path);
         },
@@ -65,7 +65,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
 
     submenu.push({
         id: 'diagnostics',
-        label: localizeMessage({id: 'main.menus.app.help.RunDiagnostics', defaultMessage: 'Run diagnostics'}),
+        label: localizeMessage({id: 'main.menus.app.help.RunDiagnostics', defaultMessage: 'Run Diagnostics'}),
         click() {
             Diagnostics.run();
         },
@@ -85,7 +85,7 @@ export default function createHelpMenu(): MenuItemConstructorOptions {
     }
     if (isHttpLink(reportProblemLink)) {
         submenu.push({
-            label: localizeMessage({id: 'main.menus.app.help.reportProblem', defaultMessage: 'Report a problem'}),
+            label: localizeMessage({id: 'main.menus.app.help.reportProblem', defaultMessage: 'Report a Problem'}),
             click() {
                 openExternalSafely(reportProblemLink!);
             },

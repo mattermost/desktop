@@ -4,11 +4,11 @@
     "description": "Right-click context menu item shown on mailto: links; copies the email address to the clipboard."
   },
   "app.menus.contextMenu.openInNewTab": {
-    "defaultMessage": "Open in new tab",
+    "defaultMessage": "Open in New Tab",
     "description": "Right-click context menu item shown on internal Mattermost links inside a server view; opens the link in a new tab."
   },
   "app.menus.contextMenu.openInNewWindow": {
-    "defaultMessage": "Open in new window",
+    "defaultMessage": "Open in New Window",
     "description": "Right-click context menu item shown on internal Mattermost links inside a server view; opens the link in a new separate window."
   },
   "app.navigationManager.invalidLinkDescription": {
@@ -312,19 +312,19 @@
     "description": "Help menu item that manually checks whether a new app version is available."
   },
   "main.menus.app.help.reportProblem": {
-    "defaultMessage": "Report a problem",
+    "defaultMessage": "Report a Problem",
     "description": "Help menu item linking to the page where users can report an issue; 'problem' is a noun."
   },
   "main.menus.app.help.RunDiagnostics": {
-    "defaultMessage": "Run diagnostics",
+    "defaultMessage": "Run Diagnostics",
     "description": "Help menu item that runs the app's built-in diagnostics checks; 'Run' is a verb."
   },
   "main.menus.app.help.ShowLogs": {
-    "defaultMessage": "Show logs",
+    "defaultMessage": "Show Logs",
     "description": "Help menu item that reveals the app's log file in the system file manager."
   },
   "main.menus.app.help.userGuide": {
-    "defaultMessage": "User guide",
+    "defaultMessage": "User Guide",
     "description": "Help menu item linking to the Mattermost user documentation website."
   },
   "main.menus.app.help.versionString.desktop": {
@@ -1384,7 +1384,7 @@
     "description": "Secondary link under the main button of the update banner on Linux (also its screen-reader label); opens the installation guide documentation."
   },
   "renderer.downloadsDropdownMenu.CancelDownload": {
-    "defaultMessage": "Cancel Download",
+    "defaultMessage": "Cancel download",
     "description": "Item in the three-dot menu of a file in the downloads dropdown; stops the download. Enabled only while the download is in progress. 'Cancel' is a verb."
   },
   "renderer.downloadsDropdownMenu.Clear": {
@@ -1400,7 +1400,7 @@
     "description": "Item in the three-dot menu of a file in the downloads dropdown that reveals the file in the OS file browser; this variant is shown on Windows ('File Explorer' is the Windows file browser; use its name in the localized Windows)."
   },
   "renderer.downloadsDropdownMenu.ShowInFileManager": {
-    "defaultMessage": "Show in File Manager",
+    "defaultMessage": "Show in file manager",
     "description": "Item in the three-dot menu of a file in the downloads dropdown that reveals the file in the OS file browser; this variant is shown on Linux, where 'File Manager' is a generic term, not a product name."
   },
   "renderer.downloadsDropdownMenu.ShowInFinder": {
@@ -1408,7 +1408,7 @@
     "description": "Item in the three-dot menu of a file in the downloads dropdown that reveals the file in the OS file browser; this variant is shown on macOS ('Finder' is the macOS file browser, a product name)."
   },
   "renderer.downloadsDropdownMenu.ShowInFolder": {
-    "defaultMessage": "Show in Folder",
+    "defaultMessage": "Show in folder",
     "description": "Item in the three-dot menu of a file in the downloads dropdown that reveals the file in its containing folder; generic fallback wording for platforms other than Windows, macOS and Linux."
   },
   "renderer.dropdown.addAServer": {

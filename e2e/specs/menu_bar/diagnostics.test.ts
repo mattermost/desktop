@@ -17,7 +17,7 @@ test(
             });
         }, {
             timeout: 30_000,
-            message: 'Diagnostics.run should start after choosing Help → Run diagnostics',
+            message: 'Diagnostics.run should start after choosing Help → Run Diagnostics',
         }).toBe(true);
 
         await expect.poll(async () => {
