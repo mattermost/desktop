@@ -35,6 +35,7 @@ export function handleGetLocalConfiguration() {
     return {
         ...Config.defaultData,
         ...Config.localData,
+        viewLimit: Config.viewLimit,
         appName: app.name,
         enableServerManagement: Config.enableServerManagement,
         canUpgrade: Config.canUpgrade,

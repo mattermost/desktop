@@ -125,6 +125,22 @@ describe('ViewManager', () => {
 
             expect(view3).toBeUndefined();
         });
+
+        it('should not limit views when viewLimit is blank', () => {
+            const viewManager = new ViewManager();
+            const Config = require('common/config');
+            const previousViewLimit = Config.viewLimit;
+            Config.viewLimit = null;
+
+            try {
+                const views = Array.from({length: 20}, () => viewManager.createView(mockServer, ViewType.TAB));
+
+                expect(views.every(Boolean)).toBe(true);
+                expect(viewManager.isViewLimitReached()).toBe(false);
+            } finally {
+                Config.viewLimit = previousViewLimit;
+            }
+        });
     });
 
     describe('updateViewTitle', () => {

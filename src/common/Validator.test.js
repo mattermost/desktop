@@ -251,6 +251,11 @@ describe('common/Validator', () => {
             expect(Validator.validateV4ConfigData(config)).toStrictEqual(config);
         });
 
+        it('should accept a blank view limit', () => {
+            const modifiedConfig = {...config, viewLimit: null};
+            expect(Validator.validateV4ConfigData(modifiedConfig)).toStrictEqual(modifiedConfig);
+        });
+
         it('should remove invalid spellchecker URLs', () => {
             const modifiedConfig = {
                 ...config,

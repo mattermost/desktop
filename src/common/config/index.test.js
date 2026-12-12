@@ -21,7 +21,7 @@ jest.mock('common/Validator', () => ({
     validateV1ConfigData: (configData) => (configData.version === 1 ? configData : null),
     validateV2ConfigData: (configData) => (configData.version === 2 ? configData : null),
     validateV3ConfigData: (configData) => (configData.version === 3 ? configData : null),
-    validateConfigData: (configData) => (configData.version === 3 ? configData : null),
+    validateConfigData: (configData) => ([3, 4].includes(configData.version) ? configData : null),
 }));
 
 const buildServer = {
@@ -160,6 +160,54 @@ describe('common/config', () => {
             expect(config.localConfigData.lastActiveServer).toBe(0);
             expect(config.regenerateCombinedConfigData).toHaveBeenCalled();
             expect(config.saveLocalConfigData).toHaveBeenCalled();
+        });
+    });
+
+    describe('viewLimit', () => {
+        const startApp = (savedConfig) => {
+            mockJsonFileManager.json = JSON.parse(JSON.stringify(savedConfig));
+            const config = new Config();
+            config.init(configPath, appName, appPath);
+            return config;
+        };
+
+        const lastSavedConfig = () => JSON.parse(JSON.stringify(mockJsonFileManager.setJson.mock.calls.at(-1)[0]));
+
+        it('should default to 15 when the user has never set it', () => {
+            const config = startApp({version: 4, servers: []});
+            expect(config.viewLimit).toBe(15);
+        });
+
+        it('should use the saved limit', () => {
+            const config = startApp({version: 4, servers: [], viewLimit: 5});
+            expect(config.viewLimit).toBe(5);
+        });
+
+        it('should apply no limit when cleared, including after a restart', () => {
+            const config = startApp({version: 4, servers: [], viewLimit: 5});
+
+            config.set('viewLimit', null);
+            expect(config.viewLimit).toBeNull();
+
+            const saved = lastSavedConfig();
+            expect(saved.viewLimit).toBeNull();
+            expect(startApp(saved).viewLimit).toBeNull();
+        });
+
+        it('should keep the default limit when servers change and the user has never set it', () => {
+            const config = startApp({version: 4, servers: []});
+
+            config.setServers([server], 0);
+            expect(config.viewLimit).toBe(15);
+            expect(startApp(lastSavedConfig()).viewLimit).toBe(15);
+        });
+
+        it('should keep no limit when servers change', () => {
+            const config = startApp({version: 4, servers: [], viewLimit: null});
+
+            config.setServers([server], 0);
+            expect(config.viewLimit).toBeNull();
+            expect(startApp(lastSavedConfig()).viewLimit).toBeNull();
         });
     });
 
