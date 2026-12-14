@@ -63,7 +63,7 @@
   },
   "zoom": {
     "target": "缩放",
-    "note": "Zoom In = 放大, Zoom Out = 缩小, Actual Size = 实际大小."
+    "note": "Zoom In = 放大, Zoom Out = 缩小, Actual Size = 实际大小. Window > Zoom resizes the window: '缩放'."
   },
   "full screen": {
     "target": "全屏"

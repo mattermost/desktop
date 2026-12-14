@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "thu phóng",
-    "note": "Zoom In = 'Phóng to', Zoom Out = 'Thu nhỏ' (both established); 'thu phóng' for the general noun. Caution: 'Thu nhỏ' also renders 'Minimize'."
+    "note": "Zoom In = 'Phóng to', Zoom Out = 'Thu nhỏ' (both established); 'thu phóng' for the general noun. Caution: 'Thu nhỏ' also renders 'Minimize'. Window > Zoom resizes the window: 'Thu phóng'."
   },
   "full screen": {
     "target": "toàn màn hình",

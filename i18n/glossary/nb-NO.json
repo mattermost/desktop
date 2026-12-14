@@ -60,7 +60,7 @@
   },
   "zoom": {
     "target": "zoom",
-    "note": "'Zoom In' = 'Zoom inn', 'Zoom Out' = 'Zoom ut'."
+    "note": "'Zoom In' = 'Zoom inn', 'Zoom Out' = 'Zoom ut'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "fullskjerm"

@@ -119,7 +119,6 @@
   "main.menus.app.window.selectNextTab": "Выбрать следующую вкладку",
   "main.menus.app.window.selectPreviousTab": "Выбрать предыдущую вкладку",
   "main.menus.app.window.showServers": "Показать серверы",
-  "main.menus.app.window.zoom": "Масштабировать",
   "main.menus.popoutMenu.closeTab": "Закрыть вкладку",
   "main.menus.popoutMenu.closeWindow": "Закрыть окно",
   "main.menus.popoutMenu.copyLink": "Копировать ссылку",

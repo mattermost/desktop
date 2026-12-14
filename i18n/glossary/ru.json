@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "масштаб",
-    "note": "Existing: 'Увеличить масштаб' (Zoom In), 'Уменьшить масштаб' (Zoom Out); Actual Size = 'Фактический размер'."
+    "note": "Existing: 'Увеличить масштаб' (Zoom In), 'Уменьшить масштаб' (Zoom Out); Actual Size = 'Фактический размер'. Window > Zoom resizes the window: 'Изменить масштаб', as macOS ('Изменить масштаб всех окон' for Zoom All)."
   },
   "full screen": {
     "target": "полноэкранный режим",

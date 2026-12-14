@@ -69,7 +69,7 @@
   },
   "zoom": {
     "target": "zoomen",
-    "note": "'Zoom In' = 'Inzoomen', 'Zoom Out' = 'Uitzoomen', 'Actual Size' = 'Werkelijke grootte'."
+    "note": "'Zoom In' = 'Inzoomen', 'Zoom Out' = 'Uitzoomen', 'Actual Size' = 'Werkelijke grootte'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "volledig scherm",

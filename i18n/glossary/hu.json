@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "nagyítás",
-    "note": "Established: Zoom = 'Nagyítás', Zoom In = 'Nagyítás', Zoom Out = 'Kicsinyítés', Actual Size = 'Eredeti méret' (repo has 'Aktuális méret', but 'Eredeti méret' is the correct convention — note the inconsistency)."
+    "note": "Established: Zoom = 'Nagyítás', Zoom In = 'Nagyítás', Zoom Out = 'Kicsinyítés', Actual Size = 'Eredeti méret' (repo has 'Aktuális méret', but 'Eredeti méret' is the correct convention — note the inconsistency). Window > Zoom resizes the window: 'Méretezés', as macOS ('Összes méretezése' for Zoom All), not 'Nagyítás', which is Zoom In."
   },
   "full screen": {
     "target": "teljes képernyő",

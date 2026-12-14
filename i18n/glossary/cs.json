@@ -65,7 +65,7 @@
   },
   "zoom": {
     "target": "přiblížení",
-    "note": "'Zoom In' = 'Přiblížit', 'Zoom Out' = 'Oddálit'."
+    "note": "'Zoom In' = 'Přiblížit', 'Zoom Out' = 'Oddálit'. Window > Zoom resizes the window: 'Přepnout velikost', as macOS ('Přepnout velikost všech' for Zoom All), not 'Zvětšit'."
   },
   "full screen": {
     "target": "celá obrazovka",

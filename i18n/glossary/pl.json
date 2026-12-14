@@ -69,7 +69,7 @@
   },
   "zoom": {
     "target": "powiększenie",
-    "note": "'Zoom In' → 'Powiększ', 'Zoom Out' → 'Pomniejsz', 'Actual Size' → 'Rzeczywisty rozmiar'. Existing menu uses noun forms ('Powiększenie'/'Pomniejszenie'); imperative verb forms are preferred for actions."
+    "note": "'Zoom In' → 'Powiększ', 'Zoom Out' → 'Pomniejsz', 'Actual Size' → 'Rzeczywisty rozmiar'. Existing menu uses noun forms ('Powiększenie'/'Pomniejszenie'); imperative verb forms are preferred for actions. Window > Zoom resizes the window: 'Zoom', as macOS ('Zoom wszystkich' for Zoom All), not 'Powiększ'."
   },
   "full screen": {
     "target": "pełny ekran",

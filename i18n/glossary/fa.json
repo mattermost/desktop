@@ -67,7 +67,7 @@
   },
   "zoom": {
     "target": "بزرگنمایی",
-    "note": "Zoom In: بزرگنمایی، Zoom Out: کوچک‌نمایی، Actual Size: اندازه واقعی (all existing)."
+    "note": "Zoom In: بزرگنمایی، Zoom Out: کوچک‌نمایی، Actual Size: اندازه واقعی (all existing). Window > Zoom is the command that resizes the window, not magnification; it toggles the window between its own size and filling the screen, so not 'بیشینه کردن' (maximize) alone. macOS isn't localized into Persian."
   },
   "full screen": {
     "target": "تمام‌صفحه",

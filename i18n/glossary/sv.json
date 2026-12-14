@@ -20,8 +20,8 @@
     "note": "Existing consistently uses 'systemfältet' (definite form)."
   },
   "notification area": {
-    "target": "meddelandefält",
-    "note": "Official Windows Swedish term is 'meddelandefältet'; existing desktop strings render both 'notification area' and 'system tray' as 'systemfältet'. Use 'meddelandefält' only when mirroring Windows settings wording, otherwise follow 'systemfältet'."
+    "target": "systemfält",
+    "note": "The desktop strings render both 'notification area' and 'system tray' as 'systemfältet', Settings included; keep to it rather than Windows' 'meddelandefältet', so the app names the place one way."
   },
   "Dock": {
     "target": "Dock",
@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "zooma",
-    "note": "Verb: 'zooma'; Zoom In = 'Zooma in', Zoom Out = 'Zooma ut', Actual Size = 'Verklig storlek'."
+    "note": "Verb: 'zooma'; Zoom In = 'Zooma in', Zoom Out = 'Zooma ut', Actual Size = 'Verklig storlek'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "helskärm",
@@ -76,7 +76,7 @@
   },
   "clear data": {
     "target": "rensa data",
-    "note": "Clear All Data = 'Rensa all data'; Clear Cache and Reload = 'Rensa cache och ladda om'."
+    "note": "Clear All Data = 'Rensa alla data'; Clear Cache and Reload = 'Rensa cache och ladda om'."
   },
   "desktop app": {
     "target": "skrivbordsapp",

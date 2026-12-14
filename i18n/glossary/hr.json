@@ -36,8 +36,8 @@
     "target": "treptati"
   },
   "check for updates": {
-    "target": "provjeri ažuriranja",
-    "note": "Existing menu item is 'Traži nove verzije'."
+    "target": "traži nove verzije",
+    "note": "Existing menu item and settings: 'Traži nove verzije', 'Automatski traži nove verzije'; the catalog says 'nova verzija' for an update throughout."
   },
   "downloads": {
     "target": "preuzimanja"
@@ -60,7 +60,7 @@
   },
   "zoom": {
     "target": "zumiranje",
-    "note": "'Zoom In' = 'Uvećaj prikaz', 'Zoom Out' = 'Umanji prikaz'; the menu title is 'Zoom'."
+    "note": "'Zoom In' = 'Uvećaj prikaz', 'Zoom Out' = 'Umanji prikaz'; the menu title is 'Zoom'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "cjeloekranski prikaz"

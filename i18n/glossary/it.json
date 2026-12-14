@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "zoom",
-    "note": "Kept in English (masculine). Existing: 'Aumenta lo zoom' (Zoom In), 'Diminuisci lo zoom' (Zoom Out)."
+    "note": "Kept in English (masculine). Existing: 'Aumenta lo zoom' (Zoom In), 'Diminuisci lo zoom' (Zoom Out). Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "schermo intero",

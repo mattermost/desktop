@@ -51,7 +51,8 @@
     "target": "title bar"
   },
   "zoom": {
-    "target": "zoom"
+    "target": "zoom",
+    "note": "Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "full screen"
