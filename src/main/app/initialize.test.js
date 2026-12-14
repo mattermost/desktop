@@ -87,7 +87,7 @@ jest.mock('main/performanceMonitor', () => ({
 }));
 jest.mock('main/i18nManager', () => ({
     localizeMessage: jest.fn(),
-    setLocale: jest.fn(),
+    useConfiguredLanguage: jest.fn(),
 }));
 jest.mock('main/secureStorage', () => ({
     setSecret: jest.fn(),

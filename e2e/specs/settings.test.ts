@@ -133,6 +133,26 @@ test.describe('Settings', () => {
             });
         });
 
+        test.describe('App language', () => {
+            test('should switch the Settings window language without a restart', {tag: ['@P2', '@all']}, async ({electronApp}, testInfo) => {
+                const settingsWindow = await openSettingsWindow(electronApp);
+                await settingsWindow.waitForSelector('#settingCategoryButton-language');
+                await settingsWindow.click('#settingCategoryButton-language');
+
+                const heading = settingsWindow.locator('.SelectSetting:has(#selectSetting_appLanguage) .SelectSetting__heading');
+                await expect(heading).toHaveText('App Language');
+
+                await settingsWindow.click('#selectSetting_appLanguage');
+                await settingsWindow.click('.SelectSetting__select__option:has-text("Français")');
+
+                await expect(heading).toHaveText('Définir la langue de l\'application (bêta)');
+
+                const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
+                const config = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));
+                expect(config.appLanguage).toBe('fr');
+            });
+        });
+
         test.describe('Enable GPU hardware acceleration', () => {
             test('MM-T4398 should save selected option', {tag: ['@P2', '@all']}, async ({electronApp}, testInfo) => {
                 const ID_INPUT_ENABLE_HARDWARE_ACCELERATION = '#CheckSetting_enableHardwareAcceleration button';

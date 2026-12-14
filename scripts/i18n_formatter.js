@@ -16,9 +16,9 @@ const path = require('path');
 
 const CATALOG = path.join(__dirname, '..', 'i18n', 'en.json');
 
-function readCatalog() {
+function readCatalog(file = CATALOG) {
     try {
-        return JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
+        return JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (e) {
         if (e.code === 'ENOENT') {
             return {};
@@ -27,9 +27,8 @@ function readCatalog() {
     }
 }
 
-module.exports.format = (msgs) => {
-    const existing = readCatalog();
-
+// msgs as en.json holds them, carrying descriptions forward from existing.
+function formatMessages(msgs, existing) {
     return Object.keys(msgs).reduce((all, k) => {
         if (typeof msgs[k].defaultMessage !== 'string') {
             throw new Error(`${k}: defaultMessage is not a string literal, so it cannot be extracted.`);
@@ -41,7 +40,11 @@ module.exports.format = (msgs) => {
         };
         return all;
     }, {});
-};
+}
+
+module.exports.readCatalog = readCatalog;
+module.exports.formatMessages = formatMessages;
+module.exports.format = (msgs) => formatMessages(msgs, readCatalog());
 
 module.exports.compile = (msgs) => msgs;
 

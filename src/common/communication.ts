@@ -110,6 +110,7 @@ export const PING_DOMAIN = 'ping-domain';
 
 export const GET_LANGUAGE_INFORMATION = 'get-language-information';
 export const GET_AVAILABLE_LANGUAGES = 'get-available-languages';
+export const LANGUAGE_CHANGED = 'language-changed';
 
 // Calls
 export const GET_DESKTOP_SOURCES = 'get-desktop-sources';
