@@ -201,7 +201,7 @@ const configDataSchemaV4 = Joi.object<ConfigV4>({
     enableMetrics: Joi.boolean().default(true),
     enableSentry: Joi.boolean().default(true),
     enableSessionAttributes: Joi.boolean().default(true),
-    viewLimit: Joi.number().integer().min(1).allow(null),
+    viewLimit: Joi.number().integer().min(0),
     themeSyncing: Joi.boolean().default(true),
     skippedVersions: Joi.array().items(Joi.string()).default([]),
     useNativeTitleBar: Joi.boolean().default(false),

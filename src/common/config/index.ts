@@ -246,8 +246,7 @@ export class Config extends EventEmitter {
     }
 
     get viewLimit() {
-        const limit = this.combinedData?.viewLimit;
-        return limit === undefined ? defaultPreferences.viewLimit : limit;
+        return this.combinedData?.viewLimit ?? defaultPreferences.viewLimit;
     }
 
     get themeSyncing() {

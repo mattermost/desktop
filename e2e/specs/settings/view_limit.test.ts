@@ -22,11 +22,11 @@ test(
         await viewLimitInput.fill('');
         await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")', {timeout: 15_000});
 
-        expect(readConfigValue<number | null>(configFilePath, 'viewLimit')).toBeNull();
+        expect(readConfigValue<number>(configFilePath, 'viewLimit')).toBe(0);
         const limitState = await electronApp.evaluate(() => {
             const refs = (global as any).__e2eTestRefs;
             return {viewLimit: refs.Config.viewLimit, isViewLimitReached: refs.ViewManager.isViewLimitReached()};
         });
-        expect(limitState).toEqual({viewLimit: null, isViewLimitReached: false});
+        expect(limitState).toEqual({viewLimit: 0, isViewLimitReached: false});
     },
 );

@@ -130,7 +130,7 @@ describe('ViewManager', () => {
             const viewManager = new ViewManager();
             const Config = require('common/config');
             const previousViewLimit = Config.viewLimit;
-            Config.viewLimit = null;
+            Config.viewLimit = 0;
 
             try {
                 const views = Array.from({length: 20}, () => viewManager.createView(mockServer, ViewType.TAB));

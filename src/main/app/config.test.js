@@ -195,11 +195,11 @@ describe('main/app/config', () => {
             expect(handleGetLocalConfiguration().viewLimit).toBe(15);
         });
 
-        it('should keep a null view limit as null', () => {
-            Config.localConfigData = {servers: [], viewLimit: null};
-            Config.combinedData = {viewLimit: null};
+        it('should keep a view limit of 0 as no limit', () => {
+            Config.localConfigData = {servers: [], viewLimit: 0};
+            Config.combinedData = {viewLimit: 0};
 
-            expect(handleGetLocalConfiguration().viewLimit).toBeNull();
+            expect(handleGetLocalConfiguration().viewLimit).toBe(0);
         });
     });
 });
