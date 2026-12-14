@@ -232,7 +232,6 @@
   "renderer.components.saveButton.saving": "Enregistrement",
   "renderer.components.serverDropdownButton.noServersConfigured": "Aucun serveur configuré",
   "renderer.components.settingsPage.advanced": "Avancé",
-  "renderer.components.settingsPage.afterRestart": "Le réglage prend effet après le redémarrage de l'application.",
   "renderer.components.settingsPage.appLanguage": "Langue de l'application",
   "renderer.components.settingsPage.appLanguage.description": "La langue que l'application de bureau utilisera pour les éléments de menu et les fenêtres contextuelles.",
   "renderer.components.settingsPage.appLanguage.placeholder": "Utiliser la valeur par défaut du système",

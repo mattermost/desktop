@@ -133,7 +133,6 @@
   "main.menus.tray.preferences": "Preferencje…",
   "main.menus.tray.settings": "Ustawienia…",
   "main.notifications.download.complete.body": "Pobieranie zakończone\n{fileName}",
-  "main.notifications.download.complete.title": "Pobieranie Zakończone",
   "main.notifications.serverModal.body": "Przełącz się na ten serwer, aby odpowiedzieć.",
   "main.notifications.serverModal.title": "{serverName} wymaga Twojej uwagi",
   "main.notifications.upgrade.newVersion.body": "Nowa wersja jest już dostępna do pobrania.",
