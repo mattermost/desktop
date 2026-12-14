@@ -223,8 +223,8 @@ class NotificationManager {
 
         const notificationKey = `serverModal-${serverId}`;
         const notification = new Notification({
-            title: localizeMessage('main.notifications.serverModal.title', '{serverName} needs your attention', {serverName: server.name}),
-            body: localizeMessage('main.notifications.serverModal.body', 'Switch to this server to respond.'),
+            title: localizeMessage({id: 'main.notifications.serverModal.title', defaultMessage: '{serverName} needs your attention'}, {serverName: server.name}),
+            body: localizeMessage({id: 'main.notifications.serverModal.body', defaultMessage: 'Switch to this server to respond.'}),
             silent: false,
         });
         this.allActiveNotifications?.set(notificationKey, notification);

@@ -129,8 +129,8 @@ export async function handleAppCertificateError(event: Event, webContents: WebCo
             certificateErrorCallbacks.set(errorID, callback);
             return;
         }
-        const extraDetail = CertificateStore.isExisting(parsedURL) ? localizeMessage('main.app.app.handleAppCertificateError.dialog.extraDetail', 'Certificate is different from previous one.\n\n') : '';
-        const detail = localizeMessage('main.app.app.handleAppCertificateError.certError.dialog.detail', '{extraDetail}origin: {origin}\nError: {error}', {extraDetail, origin: parsedURL.origin, error});
+        const extraDetail = CertificateStore.isExisting(parsedURL) ? localizeMessage({id: 'main.app.app.handleAppCertificateError.dialog.extraDetail', defaultMessage: 'Certificate is different from previous one.\n\n'}) : '';
+        const detail = localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.dialog.detail', defaultMessage: '{extraDetail}origin: {origin}\nError: {error}'}, {extraDetail, origin: parsedURL.origin, error});
 
         certificateErrorCallbacks.set(errorID, callback);
 
@@ -141,26 +141,26 @@ export async function handleAppCertificateError(event: Event, webContents: WebCo
 
         try {
             let result = await MessageModal.showMessageModal({
-                title: localizeMessage('main.app.app.handleAppCertificateError.certError.dialog.title', 'Certificate Error'),
-                message: localizeMessage('main.app.app.handleAppCertificateError.certError.dialog.message', 'There is a problem with the security certificate for this server or for embedded content in a message. Please contact your Mattermost admin or IT department to resolve this issue.'),
+                title: localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.dialog.title', defaultMessage: 'Certificate Error'}),
+                message: localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.dialog.message', defaultMessage: 'There is a problem with the security certificate for this server or for embedded content in a message. Please contact your Mattermost admin or IT department to resolve this issue.'}),
                 type: 'error',
                 detail,
                 buttons: [
-                    localizeMessage('main.app.app.handleAppCertificateError.certError.button.moreDetails', 'More Details'),
-                    localizeMessage('main.app.app.handleAppCertificateError.certError.button.cancelConnection', 'Cancel Connection'),
+                    localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.button.moreDetails', defaultMessage: 'More Details'}),
+                    localizeMessage({id: 'main.app.app.handleAppCertificateError.certError.button.cancelConnection', defaultMessage: 'Cancel Connection'}),
                 ],
                 cancelId: 1,
             }, {serverId: view?.serverId});
 
             if (result.response === 0) {
                 result = await MessageModal.showMessageModal({
-                    title: localizeMessage('main.app.app.handleAppCertificateError.certNotTrusted.dialog.title', 'Certificate Not Trusted'),
-                    message: localizeMessage('main.app.app.handleAppCertificateError.certNotTrusted.dialog.message', 'Certificate from "{issuerName}" is not trusted.', {issuerName: certificate.issuerName}),
+                    title: localizeMessage({id: 'main.app.app.handleAppCertificateError.certNotTrusted.dialog.title', defaultMessage: 'Certificate Not Trusted'}),
+                    message: localizeMessage({id: 'main.app.app.handleAppCertificateError.certNotTrusted.dialog.message', defaultMessage: 'Certificate from "{issuerName}" is not trusted.'}, {issuerName: certificate.issuerName}),
                     detail: extraDetail,
                     type: 'error',
                     buttons: [
-                        localizeMessage('main.app.app.handleAppCertificateError.certNotTrusted.button.trustInsecureCertificate', 'Trust Insecure Certificate'),
-                        localizeMessage('main.app.app.handleAppCertificateError.certNotTrusted.button.cancelConnection', 'Cancel Connection'),
+                        localizeMessage({id: 'main.app.app.handleAppCertificateError.certNotTrusted.button.trustInsecureCertificate', defaultMessage: 'Trust Insecure Certificate'}),
+                        localizeMessage({id: 'main.app.app.handleAppCertificateError.certNotTrusted.button.cancelConnection', defaultMessage: 'Cancel Connection'}),
                     ],
                     cancelId: 1,
                     checkboxChecked: false,

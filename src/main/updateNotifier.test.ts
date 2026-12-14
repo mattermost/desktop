@@ -51,7 +51,7 @@ jest.mock('main/notifications', () => ({
 }));
 
 jest.mock('main/i18nManager', () => ({
-    localizeMessage: jest.fn((key: string, defaultValue: string) => defaultValue),
+    localizeMessage: jest.fn(({defaultMessage}: {defaultMessage: string}) => defaultMessage),
 }));
 
 jest.mock('common/log', () => ({

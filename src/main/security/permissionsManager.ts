@@ -29,8 +29,8 @@ import {migratePermissions} from 'common/config/migrationPreferences';
 import JsonFileManager from 'common/JsonFileManager';
 import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
+import {defineMessages} from 'common/utils/messages';
 import {isTrustedURL, parseURL} from 'common/utils/url';
-import {t} from 'common/utils/util';
 import ViewManager from 'common/views/viewManager';
 import {permissionsJson} from 'main/constants';
 import {localizeMessage} from 'main/i18nManager';
@@ -65,6 +65,56 @@ type PermissionsByOrigin = {
 };
 
 type PermissionRequestHandlerHandlerDetails = PermissionRequest & FilesystemPermissionRequest & MediaAccessPermissionRequest & OpenExternalPermissionRequest;
+
+const permissionMessages = defineMessages({
+    media: {
+        id: 'main.permissionsManager.checkPermission.dialog.message.media',
+        defaultMessage: '{appName} ({url}) would like to access the microphone and camera.',
+    },
+    geolocation: {
+        id: 'main.permissionsManager.checkPermission.dialog.message.geolocation',
+        defaultMessage: '{appName} ({url}) would like to access your location.',
+    },
+    notifications: {
+        id: 'main.permissionsManager.checkPermission.dialog.message.notifications',
+        defaultMessage: '{appName} ({url}) would like to send you notifications.',
+    },
+    openExternal: {
+        id: 'main.permissionsManager.checkPermission.dialog.message.openExternal',
+        defaultMessage: '{appName} ({url}) would like permission to open the following URL: {externalURL}',
+    },
+    'display-capture': {
+        id: 'main.permissionsManager.checkPermission.dialog.message.display-capture',
+        defaultMessage: '{appName} ({url}) would like to be able to view your screen.',
+    },
+});
+
+const permissionDetails = defineMessages({
+    media: {
+        id: 'main.permissionsManager.checkPermission.dialog.detail.media',
+        defaultMessage: '{appName} will use the microphone and camera for calls and voice messages. You can always change this later in your computer\'s settings.',
+    },
+    geolocation: {
+        id: 'main.permissionsManager.checkPermission.dialog.detail.geolocation',
+        defaultMessage: '{appName} will use the location for setting up your timezone. You can always change this later in your computer\'s settings.',
+    },
+    notifications: {
+        id: 'main.permissionsManager.checkPermission.dialog.detail.notifications',
+        defaultMessage: '{appName} will send you notifications for messages and calls. You can configure your notification preferences in Settings.',
+    },
+    openExternal: {
+        id: 'main.permissionsManager.checkPermission.dialog.detail.openExternal',
+        defaultMessage: '{appName} will open the requested link in an external application. If you do not trust this link, or do not recognize it, click Deny. You can always change this later in your computer\'s settings.',
+    },
+    'display-capture': {
+        id: 'main.permissionsManager.checkPermission.dialog.detail.display-capture',
+        defaultMessage: '{appName} will use this permission to share your screen for calls. You can always change this later in your computer\'s settings.',
+    },
+});
+
+// Shown, untranslated, for a permission with no message of its own.
+const unknownPermissionMessage = {id: '', defaultMessage: '{appName} ({url}) is requesting the "{permission}" permission.'};
+const unknownPermissionDetail = {id: '', defaultMessage: 'Would you like to grant {appName} this permission?'};
 
 export class PermissionsManager extends JsonFileManager<PermissionsByOrigin> {
     private inflightPermissionChecks: Map<string, Promise<boolean>>;
@@ -224,14 +274,14 @@ export class PermissionsManager extends JsonFileManager<PermissionsByOrigin> {
 
                 // Show the dialog to ask the user
                 MessageModal.showMessageModal({
-                    title: localizeMessage('main.permissionsManager.checkPermission.dialog.title', 'Permission Requested'),
-                    message: localizeMessage(`main.permissionsManager.checkPermission.dialog.message.${permission}`, '{appName} ({url}) is requesting the "{permission}" permission.', {appName: app.name, url: dialogOrigin, permission, externalURL: details.externalURL}),
-                    detail: localizeMessage(`main.permissionsManager.checkPermission.dialog.detail.${permission}`, 'Would you like to grant {appName} this permission?', {appName: app.name}),
+                    title: localizeMessage({id: 'main.permissionsManager.checkPermission.dialog.title', defaultMessage: 'Permission Requested'}),
+                    message: localizeMessage(permissionMessages[permission] ?? unknownPermissionMessage, {appName: app.name, url: dialogOrigin, permission, externalURL: details.externalURL}),
+                    detail: localizeMessage(permissionDetails[permission] ?? unknownPermissionDetail, {appName: app.name}),
                     type: 'question',
                     buttons: [
-                        localizeMessage('label.deny', 'Deny'),
-                        localizeMessage('label.denyPermanently', 'Deny Permanently'),
-                        localizeMessage('label.allow', 'Allow'),
+                        localizeMessage({id: 'label.deny', defaultMessage: 'Deny'}),
+                        localizeMessage({id: 'label.denyPermanently', defaultMessage: 'Deny Permanently'}),
+                        localizeMessage({id: 'label.allow', defaultMessage: 'Allow'}),
                     ],
                     defaultId: 2,
                     cancelId: 0,
@@ -277,17 +327,6 @@ export class PermissionsManager extends JsonFileManager<PermissionsByOrigin> {
     private openWindowsMicrophonePreferences = () => openExternalSafely('ms-settings:privacy-microphone');
     private handleGetMediaAccessStatus = (event: IpcMainInvokeEvent, mediaType: 'microphone' | 'camera' | 'screen') => systemPreferences.getMediaAccessStatus(mediaType);
 }
-
-t('main.permissionsManager.checkPermission.dialog.message.media');
-t('main.permissionsManager.checkPermission.dialog.message.geolocation');
-t('main.permissionsManager.checkPermission.dialog.message.notifications');
-t('main.permissionsManager.checkPermission.dialog.message.openExternal');
-t('main.permissionsManager.checkPermission.dialog.message.display-capture');
-t('main.permissionsManager.checkPermission.dialog.detail.media');
-t('main.permissionsManager.checkPermission.dialog.detail.geolocation');
-t('main.permissionsManager.checkPermission.dialog.detail.notifications');
-t('main.permissionsManager.checkPermission.dialog.detail.openExternal');
-t('main.permissionsManager.checkPermission.dialog.detail.display-capture');
 
 let permissionsManager = new PermissionsManager(permissionsJson);
 

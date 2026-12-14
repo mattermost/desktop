@@ -196,6 +196,31 @@ SOFTWARE.
 
 ---
 
+## @formatjs/cli
+
+This product contains '@formatjs/cli'.
+
+A CLI for formatjs.
+
+* HOMEPAGE:
+  * https://github.com/formatjs/formatjs
+
+* LICENSE: MIT
+
+
+
+---
+
+## @formatjs/icu-messageformat-parser
+
+This product contains '@formatjs/icu-messageformat-parser'.
+
+* LICENSE: MIT
+
+
+
+---
+
 ## @mattermost/compass-icons
 
 This product contains '@mattermost/compass-icons' by Mattermost.
@@ -1856,19 +1881,6 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
----
-
-## mmjstool
-
-This product contains 'mmjstool' by Mattermost.
-
-Set of utilities to help in mattermost development.
-
-* HOMEPAGE:
-  * https://github.com/mattermost/mattermost-utilities
-
-* LICENSE: Apache License 2.0
 
 ---
 

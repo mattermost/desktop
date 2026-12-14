@@ -619,8 +619,8 @@ export class CallsWidgetWindow {
             // We only want to show the error message once to avoid spamming the user with dialog boxes
             if (!this.seenErrorMessage) {
                 MessageModal.showErrorModal(
-                    localizeMessage('callsWidgetWindow.cannotStartCall.title', 'Cannot Start Call'),
-                    localizeMessage('callsWidgetWindow.cannotStartCall.message', 'There is an in-progress call on another server that must be ended before joining a new call.'),
+                    localizeMessage({id: 'callsWidgetWindow.cannotStartCall.title', defaultMessage: 'Cannot Start Call'}),
+                    localizeMessage({id: 'callsWidgetWindow.cannotStartCall.message', defaultMessage: 'There is an in-progress call on another server that must be ended before joining a new call.'}),
                 );
                 this.seenErrorMessage = true;
             }

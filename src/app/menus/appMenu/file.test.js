@@ -114,7 +114,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should have first menu name as AppName', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.about') {
                     return 'About AppName';
                 }
@@ -125,7 +125,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should include About <appname> in menu on mac', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.about') {
                     return 'About AppName';
                 }
@@ -138,7 +138,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should contain hide options', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file') {
                     return '&AppName';
                 }
@@ -157,7 +157,7 @@ describe('app/menus/appMenu/file', () => {
                 value: 'win32',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 switch (id) {
                 case 'main.menus.app.file':
                     return '&File';
@@ -177,7 +177,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should not show `Sign in to Another Server` if `enableServerManagement` is false', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 switch (id) {
                 case 'main.menus.app.file':
                     return '&File';
@@ -195,7 +195,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should not show `Sign in to Another Server` if no servers are configured', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 switch (id) {
                 case 'main.menus.app.file':
                     return '&File';
@@ -216,7 +216,7 @@ describe('app/menus/appMenu/file', () => {
                 value: 'win32',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.settings') {
                     return 'Settings...';
                 }
@@ -233,7 +233,7 @@ describe('app/menus/appMenu/file', () => {
                 value: 'win32',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.settings') {
                     return 'Settings...';
                 }
@@ -250,7 +250,7 @@ describe('app/menus/appMenu/file', () => {
                 value: 'win32',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 switch (id) {
                 case 'main.menus.app.file':
                     return '&File';
@@ -272,7 +272,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should include new window option when server is available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.newWindow') {
                     return 'New Window';
                 }
@@ -285,7 +285,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should call PopoutManager.createNewWindow when new window is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.newWindow') {
                     return 'New Window';
                 }
@@ -298,7 +298,7 @@ describe('app/menus/appMenu/file', () => {
         });
 
         it('should include new tab option when server is available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.newTab') {
                     return 'New Tab';
                 }
@@ -313,7 +313,7 @@ describe('app/menus/appMenu/file', () => {
         it('should call TabManager.switchToTab when new tab is clicked', () => {
             const mockView = {id: 'view-1'};
             ViewManager.createView.mockReturnValue(mockView);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.newTab') {
                     return 'New Tab';
                 }
@@ -327,7 +327,7 @@ describe('app/menus/appMenu/file', () => {
 
         it('should disable new window/tab when view limit is reached', () => {
             ViewManager.isViewLimitReached.mockReturnValue(true);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.newWindow') {
                     return 'New Window';
                 }
@@ -348,7 +348,7 @@ describe('app/menus/appMenu/file', () => {
             MainWindow.get.mockReturnValue(mockMainWindow);
             BrowserWindow.getFocusedWindow.mockReturnValue(mockMainWindow);
             TabManager.getOrderedTabsForServer.mockReturnValue([{id: 'tab-1'}]);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.closeWindow') {
                     return 'Close Window';
                 }
@@ -367,7 +367,7 @@ describe('app/menus/appMenu/file', () => {
             MainWindow.get.mockReturnValue(mockMainWindow);
             BrowserWindow.getFocusedWindow.mockReturnValue(mockMainWindow);
             TabManager.getOrderedTabsForServer.mockReturnValue([{id: 'tab-1'}, {id: 'tab-2'}]);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.closeTab') {
                     return 'Close Tab';
                 }
@@ -391,7 +391,7 @@ describe('app/menus/appMenu/file', () => {
             MainWindow.get.mockReturnValue(mockMainWindow);
             BrowserWindow.getFocusedWindow.mockReturnValue(mockMainWindow);
             TabManager.getOrderedTabsForServer.mockReturnValue([{id: 'tab-1'}, {id: 'tab-2'}]);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.closeTab') {
                     return 'Close Tab';
                 }
@@ -415,7 +415,7 @@ describe('app/menus/appMenu/file', () => {
             MainWindow.get.mockReturnValue(mockMainWindow);
             BrowserWindow.getFocusedWindow.mockReturnValue(otherWindow);
             TabManager.getOrderedTabsForServer.mockReturnValue([{id: 'tab-1'}, {id: 'tab-2'}]);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.closeTab') {
                     return 'Close Tab';
                 }

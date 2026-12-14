@@ -79,7 +79,7 @@ describe('app/menus/appMenu/window', () => {
 
     describe('createWindowMenu', () => {
         it('should show the first 9 servers (using order) in the Window menu', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window') {
                     return '&Window';
                 }
@@ -113,7 +113,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should show the first 9 views (using order) in the Window menu', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window') {
                     return '&Window';
                 }
@@ -151,7 +151,7 @@ describe('app/menus/appMenu/window', () => {
                 value: 'darwin',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window') {
                     return '&Window';
                 }
@@ -169,7 +169,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should show minimize option', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.minimize') {
                     return 'Minimize';
                 }
@@ -181,7 +181,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should show servers dropdown option when servers are available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.showServers') {
                     return 'Show Servers';
                 }
@@ -194,7 +194,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should call ipcMain.emit when show servers is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.showServers') {
                     return 'Show Servers';
                 }
@@ -208,7 +208,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should call ServerManager.updateCurrentServer when server is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window') {
                     return '&Window';
                 }
@@ -223,7 +223,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should call TabManager.switchToTab when view is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window') {
                     return '&Window';
                 }
@@ -238,7 +238,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should show tab navigation options when server is available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.selectNextTab') {
                     return 'Select Next Tab';
                 }
@@ -256,7 +256,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should call TabManager.switchToNextTab when next tab is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.selectNextTab') {
                     return 'Select Next Tab';
                 }
@@ -270,7 +270,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should call TabManager.switchToPreviousTab when previous tab is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.selectPreviousTab') {
                     return 'Select Previous Tab';
                 }
@@ -289,7 +289,7 @@ describe('app/menus/appMenu/window', () => {
                 value: 'darwin',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.bringAllToFront') {
                     return 'Bring All to Front';
                 }
@@ -305,7 +305,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should set correct accelerators for different platforms', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.showServers') {
                     return 'Show Servers';
                 }
@@ -336,7 +336,7 @@ describe('app/menus/appMenu/window', () => {
         });
 
         it('should not show servers option when no servers are available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.showServers') {
                     return 'Show Servers';
                 }
@@ -350,7 +350,7 @@ describe('app/menus/appMenu/window', () => {
 
         it('should not show tab navigation when no server is current', () => {
             ServerManager.getCurrentServerId.mockReturnValue(null);
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.window.selectNextTab') {
                     return 'Select Next Tab';
                 }

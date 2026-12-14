@@ -93,15 +93,15 @@ export class AllowProtocolDialog {
             this.inflightPrompts.add(promptKey);
 
             const {response} = await MessageModal.showMessageModal({
-                title: localizeMessage('main.allowProtocolDialog.title', 'Open external app?'),
-                message: localizeMessage('main.allowProtocolDialog.message', '{protocol} link requires an external application.', {protocol}),
-                detail: localizeMessage('main.allowProtocolDialog.detail', 'The requested link is {URL}. Do you want to continue?', {URL: url}),
+                title: localizeMessage({id: 'main.allowProtocolDialog.title', defaultMessage: 'Open external app?'}),
+                message: localizeMessage({id: 'main.allowProtocolDialog.message', defaultMessage: '{protocol} link requires an external application.'}, {protocol}),
+                detail: localizeMessage({id: 'main.allowProtocolDialog.detail', defaultMessage: 'The requested link is {URL}. Do you want to continue?'}, {URL: url}),
                 defaultId: 2,
                 type: 'warning',
                 buttons: [
-                    localizeMessage('label.yes', 'Yes'),
-                    localizeMessage('main.allowProtocolDialog.button.saveProtocolAsAllowed', 'Yes, always allow {protocol}', {protocol}),
-                    localizeMessage('label.no', 'No'),
+                    localizeMessage({id: 'label.yes', defaultMessage: 'Yes'}),
+                    localizeMessage({id: 'main.allowProtocolDialog.button.saveProtocolAsAllowed', defaultMessage: 'Yes, always allow {protocol}'}, {protocol}),
+                    localizeMessage({id: 'label.no', defaultMessage: 'No'}),
                 ],
                 cancelId: 2,
             }, {serverId});

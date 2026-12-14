@@ -91,7 +91,7 @@ describe('app/menus/appMenu/view', () => {
 
     describe('createViewMenu', () => {
         it('should show developer tools submenu', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view') {
                     return '&View';
                 }
@@ -118,7 +118,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should not show menu item if widget window is not open', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsCurrentCallWidget') {
                     return 'Developer Tools for Call Widget';
                 }
@@ -135,7 +135,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should show menu item if widget window is open', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsSubMenu') {
                     return 'Developer Tools';
                 }
@@ -155,7 +155,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should show additional menu item if widget popout is open', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsSubMenu') {
                     return 'Developer Tools';
                 }
@@ -179,7 +179,7 @@ describe('app/menus/appMenu/view', () => {
             const mockWebContents = {openDevTools: jest.fn()};
             MainWindow.get.mockReturnValue({webContents: mockWebContents});
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsMainWindow') {
                     return 'Developer Tools for Main Window';
                 }
@@ -196,7 +196,7 @@ describe('app/menus/appMenu/view', () => {
         it('should not call openDevTools when MainWindow.get() returns null', () => {
             MainWindow.get.mockReturnValue(null);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsMainWindow') {
                     return 'Developer Tools for Main Window';
                 }
@@ -210,7 +210,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should call TabManager.getCurrentActiveTabView().openDevTools when current tab dev tools is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsCurrentTab') {
                     return 'Developer Tools for Current Tab';
                 }
@@ -227,7 +227,7 @@ describe('app/menus/appMenu/view', () => {
         it('should call CallsWidgetWindow.openDevTools when call widget dev tools is clicked', () => {
             CallsWidgetWindow.isOpen.mockReturnValue(true);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsSubMenu') {
                     return 'Developer Tools';
                 }
@@ -248,7 +248,7 @@ describe('app/menus/appMenu/view', () => {
             CallsWidgetWindow.isOpen.mockReturnValue(true);
             CallsWidgetWindow.isPopoutOpen.mockReturnValue(true);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.devToolsSubMenu') {
                     return 'Developer Tools';
                 }
@@ -266,7 +266,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should reload view with currentURL when reload menu item is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.reload') {
                     return 'Reload';
                 }
@@ -281,7 +281,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should reload view with currentURL when clear cache and reload menu item is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearCacheAndReload') {
                     return 'Clear Cache and Reload';
                 }
@@ -299,7 +299,7 @@ describe('app/menus/appMenu/view', () => {
             WebContentsManager.getFocusedView.mockReturnValue(null);
             TabManager.getCurrentActiveTabView.mockReturnValue(null);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.reload') {
                     return 'Reload';
                 }
@@ -318,7 +318,7 @@ describe('app/menus/appMenu/view', () => {
             WebContentsManager.getFocusedView.mockReturnValue(null);
             TabManager.getCurrentActiveTabView.mockReturnValue(mockView);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.reload') {
                     return 'Reload';
                 }
@@ -335,7 +335,7 @@ describe('app/menus/appMenu/view', () => {
             WebContentsManager.getFocusedView.mockReturnValue(null);
             TabManager.getCurrentActiveTabView.mockReturnValue(mockView);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearCacheAndReload') {
                     return 'Clear Cache and Reload';
                 }
@@ -360,7 +360,7 @@ describe('app/menus/appMenu/view', () => {
                 return values[key];
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.developerModeBrowserOnly') {
                     return 'Browser Only Mode';
                 }
@@ -393,7 +393,7 @@ describe('app/menus/appMenu/view', () => {
             DeveloperMode.enabled.mockReturnValue(true);
             DeveloperMode.get.mockReturnValue(false);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.developerModeBrowserOnly') {
                     return 'Browser Only Mode';
                 }
@@ -410,7 +410,7 @@ describe('app/menus/appMenu/view', () => {
         it('should show downloads menu item when downloads are available', () => {
             downloadsManager.hasDownloads.mockReturnValue(true);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.downloads') {
                     return 'Downloads';
                 }
@@ -426,7 +426,7 @@ describe('app/menus/appMenu/view', () => {
         it('should call downloadsManager.openDownloadsDropdown when downloads is clicked', () => {
             downloadsManager.hasDownloads.mockReturnValue(true);
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.downloads') {
                     return 'Downloads';
                 }
@@ -440,7 +440,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should show clear data for server option when server is available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearDataForServer') {
                     return 'Clear Data for Current Server';
                 }
@@ -453,7 +453,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should call clearDataForServer when clear data for server is clicked', async () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearDataForServer') {
                     return 'Clear Data for Current Server';
                 }
@@ -467,7 +467,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should show clear all data option', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearAllData') {
                     return 'Clear All Data';
                 }
@@ -480,7 +480,7 @@ describe('app/menus/appMenu/view', () => {
         });
 
         it('should call clearAllData when clear all data is clicked', async () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.clearAllData') {
                     return 'Clear All Data';
                 }
@@ -499,7 +499,7 @@ describe('app/menus/appMenu/view', () => {
                 value: 'linux',
             });
 
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.view.toggleDarkMode') {
                     return 'Toggle Dark Mode';
                 }

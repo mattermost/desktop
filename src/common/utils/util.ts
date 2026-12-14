@@ -45,10 +45,6 @@ function isVersionGreaterThanOrEqualTo(currentVersion: string, compareVersion: s
     return true;
 }
 
-export function t(s: string) {
-    return s;
-}
-
 function boundsDiff(base: Rectangle, actual: Rectangle) {
     return {
         x: base.x - actual.x,

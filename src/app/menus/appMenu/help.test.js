@@ -88,7 +88,7 @@ describe('app/menus/appMenu/help', () => {
 
     describe('createHelpMenu', () => {
         it('should show the "Run diagnostics" item under help', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.RunDiagnostics') {
                     return 'Run diagnostics';
                 }
@@ -101,7 +101,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call Diagnostics.run when diagnostics is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.RunDiagnostics') {
                     return 'Run diagnostics';
                 }
@@ -114,7 +114,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show user guide when help link is available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
                     return 'User guide';
                 }
@@ -126,7 +126,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call shell.openExternal with server help link when user guide is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
                     return 'User guide';
                 }
@@ -140,7 +140,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should fall back to config help link when server help link is not available', () => {
             ServerManager.getRemoteInfo.mockReturnValue({});
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.userGuide') {
                     return 'User guide';
                 }
@@ -181,7 +181,7 @@ describe('app/menus/appMenu/help', () => {
                     ServerManager.getRemoteInfo.mockReturnValue({
                         helpLink: testCase.input,
                     });
-                    localizeMessage.mockImplementation((id) => {
+                    localizeMessage.mockImplementation(({id}) => {
                         if (id === 'main.menus.app.help.userGuide') {
                             return 'User guide';
                         }
@@ -204,7 +204,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show academy link when available', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.academy') {
                     return 'Mattermost Academy';
                 }
@@ -216,7 +216,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call shell.openExternal with academy link when academy is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.academy') {
                     return 'Mattermost Academy';
                 }
@@ -229,7 +229,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show logs option', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.ShowLogs') {
                     return 'Show logs';
                 }
@@ -241,7 +241,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call shell.showItemInFolder when logs is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.ShowLogs') {
                     return 'Show logs';
                 }
@@ -254,7 +254,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show report problem option', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
                     return 'Report a problem';
                 }
@@ -266,7 +266,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call shell.openExternal with server report problem link when report problem is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
                     return 'Report a problem';
                 }
@@ -282,7 +282,7 @@ describe('app/menus/appMenu/help', () => {
             ServerManager.getRemoteInfo.mockReturnValue({
                 licenseSku: 'enterprise',
             });
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
                     return 'Report a problem';
                 }
@@ -298,7 +298,7 @@ describe('app/menus/appMenu/help', () => {
             ServerManager.getRemoteInfo.mockReturnValue({
                 licenseSku: 'team',
             });
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.reportProblem') {
                     return 'Report a problem';
                 }
@@ -339,7 +339,7 @@ describe('app/menus/appMenu/help', () => {
                     ServerManager.getRemoteInfo.mockReturnValue({
                         reportProblemLink: testCase.input,
                     });
-                    localizeMessage.mockImplementation((id) => {
+                    localizeMessage.mockImplementation(({id}) => {
                         if (id === 'main.menus.app.help.reportProblem') {
                             return 'Report a problem';
                         }
@@ -361,7 +361,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show version information', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.desktop') {
                     return 'Desktop App Version 5.0.0';
                 }
@@ -373,7 +373,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call clipboard.writeText when version is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.desktop') {
                     return 'Desktop App Version 5.0.0';
                 }
@@ -386,7 +386,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should show server version information for each server', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.server') {
                     return 'Server Version 7.0.0';
                 }
@@ -398,7 +398,7 @@ describe('app/menus/appMenu/help', () => {
         });
 
         it('should call clipboard.writeText when server version is clicked', () => {
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.server') {
                     return 'Server Version 7.0.0';
                 }
@@ -412,7 +412,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should show check for updates option when no update is available', () => {
             Config.canUpgrade = true;
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.checkForUpdates') {
                     return 'Check for Updates';
                 }
@@ -425,7 +425,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should call UpdateManager.checkForUpdates when check for updates is clicked', () => {
             Config.canUpgrade = true;
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.checkForUpdates') {
                     return 'Check for Updates';
                 }
@@ -450,7 +450,7 @@ describe('app/menus/appMenu/help', () => {
 
         it('should show unavailable server version when server version is not available', () => {
             ServerManager.getRemoteInfo.mockReturnValue({});
-            localizeMessage.mockImplementation((id) => {
+            localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.versionString.server.unavailable') {
                     return 'Unavailable';
                 }

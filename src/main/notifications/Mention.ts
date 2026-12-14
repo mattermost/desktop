@@ -16,7 +16,7 @@ const assetsDir = path.resolve(app.getAppPath(), 'assets');
 const appIconURL = path.resolve(assetsDir, 'appicon_48.png');
 
 const defaultOptions = {
-    title: localizeMessage('main.notifications.mention.title', 'Someone mentioned you'),
+    title: localizeMessage({id: 'main.notifications.mention.title', defaultMessage: 'Someone mentioned you'}),
     silent: false,
     icon: appIconURL,
     urgency: 'normal' as Notification['urgency'],

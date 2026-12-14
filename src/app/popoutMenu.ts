@@ -25,7 +25,7 @@ function createTemplate(viewId: string) {
 
     const template: Array<MenuItemConstructorOptions | MenuItem> = [
         {
-            label: localizeMessage('main.menus.popoutMenu.copyLink', 'Copy Link'),
+            label: localizeMessage({id: 'main.menus.popoutMenu.copyLink', defaultMessage: 'Copy Link'}),
             click() {
                 const webContentsView = WebContentsManager.getView(viewId);
                 if (!webContentsView) {
@@ -44,7 +44,7 @@ function createTemplate(viewId: string) {
             type: 'separator' as const,
         },
         {
-            label: isWindow ? localizeMessage('main.menus.popoutMenu.moveToMainWindow', 'Move to main window') : localizeMessage('main.menus.popoutMenu.moveToNewWindow', 'Move to new window'),
+            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.moveToMainWindow', defaultMessage: 'Move to main window'}) : localizeMessage({id: 'main.menus.popoutMenu.moveToNewWindow', defaultMessage: 'Move to new window'}),
             click() {
                 if (isWindow) {
                     ViewManager.updateViewType(viewId, ViewType.TAB);
@@ -54,7 +54,7 @@ function createTemplate(viewId: string) {
             },
         },
         {
-            label: isWindow ? localizeMessage('main.menus.popoutMenu.closeWindow', 'Close window') : localizeMessage('main.menus.popoutMenu.closeTab', 'Close tab'),
+            label: isWindow ? localizeMessage({id: 'main.menus.popoutMenu.closeWindow', defaultMessage: 'Close window'}) : localizeMessage({id: 'main.menus.popoutMenu.closeTab', defaultMessage: 'Close tab'}),
             click() {
                 ViewManager.removeView(viewId);
             },
@@ -65,16 +65,16 @@ function createTemplate(viewId: string) {
         template.push({
             type: 'separator',
         }, {
-            label: localizeMessage('main.menus.popoutMenu.developerTools', 'Developer Tools'),
+            label: localizeMessage({id: 'main.menus.popoutMenu.developerTools', defaultMessage: 'Developer Tools'}),
             submenu: [
                 {
-                    label: localizeMessage('main.menus.popoutMenu.developerToolsApplicationWrapper', 'Developer Tools for Application Wrapper'),
+                    label: localizeMessage({id: 'main.menus.popoutMenu.developerToolsApplicationWrapper', defaultMessage: 'Developer Tools for Application Wrapper'}),
                     click() {
                         PopoutManager.getWindow(viewId)?.browserWindow.webContents.openDevTools({mode: 'detach'});
                     },
                 },
                 {
-                    label: localizeMessage('main.menus.popoutMenu.developerToolsCurrentView', 'Developer Tools for Current View'),
+                    label: localizeMessage({id: 'main.menus.popoutMenu.developerToolsCurrentView', defaultMessage: 'Developer Tools for Current View'}),
                     click() {
                         WebContentsManager.getView(viewId)?.getWebContentsView().webContents.openDevTools({mode: 'detach'});
                     },
@@ -94,7 +94,7 @@ export function createSetNativeTitleBar(window: BrowserWindow, viewId: string) {
     return (event: Event, input: Input) => {
         if (input.key === 'Alt') {
             window.setMenu(Menu.buildFromTemplate([{
-                label: localizeMessage('main.menus.popoutMenu.title', 'Popout Menu'),
+                label: localizeMessage({id: 'main.menus.popoutMenu.title', defaultMessage: 'Popout Menu'}),
                 submenu: createTemplate(viewId) as MenuItemConstructorOptions[],
             }]));
         }

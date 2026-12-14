@@ -8,15 +8,15 @@ import {getFocusedOrActiveTabView} from './menuTargetView';
 export default function createHistoryMenu() {
     return {
         id: 'history',
-        label: localizeMessage('main.menus.app.history', '&History'),
+        label: localizeMessage({id: 'main.menus.app.history', defaultMessage: '&History'}),
         submenu: [{
-            label: localizeMessage('main.menus.app.history.back', 'Back'),
+            label: localizeMessage({id: 'main.menus.app.history.back', defaultMessage: 'Back'}),
             accelerator: process.platform === 'darwin' ? 'Cmd+[' : 'Alt+Left',
             click: () => {
                 getFocusedOrActiveTabView()?.goToOffset(-1);
             },
         }, {
-            label: localizeMessage('main.menus.app.history.forward', 'Forward'),
+            label: localizeMessage({id: 'main.menus.app.history.forward', defaultMessage: 'Forward'}),
             accelerator: process.platform === 'darwin' ? 'Cmd+]' : 'Alt+Right',
             click: () => {
                 getFocusedOrActiveTabView()?.goToOffset(1);

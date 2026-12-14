@@ -49,7 +49,7 @@ export default class ContextMenu {
             const emailAddress = getEmailAddressFromMailtoLink(parameters.linkURL);
             if (emailAddress) {
                 items.push({
-                    label: localizeMessage('app.menus.contextMenu.copyEmailAddress', 'Copy Email Address'),
+                    label: localizeMessage({id: 'app.menus.contextMenu.copyEmailAddress', defaultMessage: 'Copy Email Address'}),
                     click() {
                         clipboard.writeText(emailAddress).catch((err) => {
                             log.error('Failed to copy the email address', {err});

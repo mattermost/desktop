@@ -66,12 +66,10 @@ describe('main/notifications/Upgrade', () => {
             // eslint-disable-next-line no-new
             new UpgradeNotification();
             expect(localizeMessage).toHaveBeenCalledWith(
-                'main.notifications.upgrade.readyToInstall.title',
-                expect.any(String),
+                expect.objectContaining({id: 'main.notifications.upgrade.readyToInstall.title'}),
             );
             expect(localizeMessage).toHaveBeenCalledWith(
-                'main.notifications.upgrade.readyToInstall.body',
-                expect.any(String),
+                expect.objectContaining({id: 'main.notifications.upgrade.readyToInstall.body'}),
             );
         });
 

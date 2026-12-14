@@ -336,8 +336,7 @@ describe('main/PermissionsManager', () => {
             expect(permissionsManager.json['http://anyurl.com'].media.allowed).toBe(true);
             expect(permissionsManager.json['http://meet.anyurl.com']).toBeUndefined();
             expect(localizeMessage).toHaveBeenCalledWith(
-                'main.permissionsManager.checkPermission.dialog.message.media',
-                '{appName} ({url}) is requesting the "{permission}" permission.',
+                {id: 'main.permissionsManager.checkPermission.dialog.message.media', defaultMessage: '{appName} ({url}) would like to access the microphone and camera.'},
                 {
                     appName: 'Mattermost',
                     url: 'http://anyurl.com (via http://meet.anyurl.com)',

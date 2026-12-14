@@ -67,8 +67,7 @@ describe('main/notifications/DownloadNotification', () => {
             // eslint-disable-next-line no-new
             new DownloadNotification('test-file.zip', 'My Server');
             expect(localizeMessage).toHaveBeenCalledWith(
-                'main.notifications.download.complete.title',
-                expect.any(String),
+                expect.objectContaining({id: 'main.notifications.download.complete.title'}),
             );
         });
 
@@ -97,8 +96,7 @@ describe('main/notifications/DownloadNotification', () => {
             // eslint-disable-next-line no-new
             new DownloadNotification('test-file.zip', 'My Server');
             expect(localizeMessage).toHaveBeenCalledWith(
-                'main.notifications.download.complete.body',
-                expect.any(String),
+                expect.objectContaining({id: 'main.notifications.download.complete.body'}),
                 {fileName: 'test-file.zip'},
             );
         });

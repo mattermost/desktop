@@ -58,7 +58,7 @@ function WelcomeScreen({
             title: (
                 <FormattedMessage
                     id='renderer.components.welcomeScreen.slides.collaborate.title'
-                    defaultMessage='Collaborate in real-time'
+                    defaultMessage='Collaborate in real time'
                 />
             ),
             subtitle: (

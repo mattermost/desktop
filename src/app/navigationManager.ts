@@ -51,8 +51,8 @@ export class NavigationManager {
         if (!parsedURL) {
             log.warn(`Ignoring invalid URL: ${url}`);
             MessageModal.showErrorModal(
-                localizeMessage('app.navigationManager.invalidLinkTitle', 'Invalid Link'),
-                localizeMessage('app.navigationManager.invalidLinkDescription', 'The link you clicked appears to be malformed and cannot be opened. Please check the URL for errors before trying again.'),
+                localizeMessage({id: 'app.navigationManager.invalidLinkTitle', defaultMessage: 'Invalid Link'}),
+                localizeMessage({id: 'app.navigationManager.invalidLinkDescription', defaultMessage: 'The link you clicked appears to be malformed and cannot be opened. Please check the URL for errors before trying again.'}),
             );
             return;
         }
@@ -92,8 +92,8 @@ export class NavigationManager {
             }
         } else if (!Config.enableServerManagement) {
             MessageModal.showErrorModal(
-                localizeMessage('app.navigationManager.serverManagementDisabledTitle', 'Unable to add server'),
-                localizeMessage('app.navigationManager.serverManagementDisabledDescription', 'Your organization\'s settings don\'t allow adding new servers, so this link couldn\'t be opened. Contact your system administrator for more information.'),
+                localizeMessage({id: 'app.navigationManager.serverManagementDisabledTitle', defaultMessage: 'Unable to add server'}),
+                localizeMessage({id: 'app.navigationManager.serverManagementDisabledDescription', defaultMessage: 'Your organization\'s settings don\'t allow adding new servers, so this link couldn\'t be opened. Contact your system administrator for more information.'}),
             );
         } else if (ServerManager.hasServers()) {
             ServerHub.showNewServerModal(`${parsedURL.host}${parsedURL.pathname}${parsedURL.search}`);
@@ -154,8 +154,8 @@ export class NavigationManager {
 
     private showViewLimitReachedError = () => {
         MessageModal.showErrorModal(
-            localizeMessage('app.navigationManager.viewLimitReached', 'View limit reached'),
-            localizeMessage('app.navigationManager.viewLimitReached.description', 'You have reached the maximum number of open windows and tabs for this server. Please close an existing window or tab, or adjust the view limit in the Settings modal.'),
+            localizeMessage({id: 'app.navigationManager.viewLimitReached', defaultMessage: 'View limit reached'}),
+            localizeMessage({id: 'app.navigationManager.viewLimitReached.description', defaultMessage: 'You have reached the maximum number of open windows and tabs for this server. Please close an existing window or tab, or adjust the view limit in the Settings modal.'}),
         );
     };
 

@@ -50,11 +50,11 @@ export class MessageModal {
 
     private handleMinimizeToTray = () => {
         this.showMessageModal({
-            title: localizeMessage('main.windows.mainWindow.minimizeToTray.dialog.title', 'Minimize to Tray'),
-            message: localizeMessage('main.windows.mainWindow.minimizeToTray.dialog.message', '{appName} will continue to run in the system tray. This can be disabled in Settings.', {appName: app.name}),
+            title: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.title', defaultMessage: 'Minimize to Tray'}),
+            message: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.message', defaultMessage: '{appName} will continue to run in the system tray. This can be disabled in Settings.'}, {appName: app.name}),
             type: 'info',
             checkboxChecked: true,
-            checkboxLabel: localizeMessage('main.windows.mainWindow.minimizeToTray.dialog.checkboxLabel', 'Don\'t show again'),
+            checkboxLabel: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.checkboxLabel', defaultMessage: 'Don\'t show again'}),
         }).then((result) => {
             Config.set('alwaysMinimize', result.checkboxChecked);
             const mainWindow = MainWindow.get();
@@ -73,18 +73,18 @@ export class MessageModal {
         }
 
         this.showMessageModal({
-            title: localizeMessage('main.windows.mainWindow.closeApp.dialog.title', 'Close Application'),
-            message: localizeMessage('main.windows.mainWindow.closeApp.dialog.message', 'Are you sure you want to quit?'),
-            detail: localizeMessage('main.windows.mainWindow.closeApp.dialog.detail', 'You will no longer receive notifications for messages. If you want to leave {appName} running in the system tray, you can enable this in Settings.', {appName: app.name}),
+            title: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.title', defaultMessage: 'Close Application'}),
+            message: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.message', defaultMessage: 'Are you sure you want to quit?'}),
+            detail: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.detail', defaultMessage: 'You will no longer receive notifications for messages. If you want to leave {appName} running in the system tray, you can enable this in Settings.'}, {appName: app.name}),
             type: 'question',
             buttons: [
-                localizeMessage('label.yes', 'Yes'),
-                localizeMessage('label.no', 'No'),
+                localizeMessage({id: 'label.yes', defaultMessage: 'Yes'}),
+                localizeMessage({id: 'label.no', defaultMessage: 'No'}),
             ],
             defaultId: 0,
             cancelId: 1,
             checkboxChecked: true,
-            checkboxLabel: localizeMessage('main.windows.mainWindow.closeApp.dialog.checkboxLabel', 'Don\'t ask again'),
+            checkboxLabel: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.checkboxLabel', defaultMessage: 'Don\'t ask again'}),
         }, {priority: true, key: closeConfirmKey}).then((result) => {
             Config.set('alwaysClose', result.checkboxChecked && result.response === 0);
             if (result.response === 0) {
