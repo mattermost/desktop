@@ -5,6 +5,9 @@
 inheritance: true
 
 reviews:
+  auto_approvals:
+    enabled: true
+
   labeling_instructions:
     - label: "3: Security Review"
       instructions: |
