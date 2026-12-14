@@ -77,5 +77,17 @@
   "clear data": {
     "target": "cancellare i dati",
     "note": "Existing related items: 'Svuota Cache e Ricarica' (Clear Cache and Reload). Clear All Data = 'Cancella tutti i dati'."
+  },
+  "desktop app": {
+    "target": "app desktop",
+    "note": "Feminine: 'l'app desktop', 'dell'app desktop Mattermost'. Established in the webapp; existing desktop strings leave 'Desktop App' in English — prefer 'app desktop'."
+  },
+  "call widget": {
+    "target": "widget di chiamata",
+    "note": "Masculine. Matches the webapp ('Widget di chiamata'); the desktop menu string has 'Applicazione Chiamate' — do not follow it. Departs from `main.menus.app.view.devToolsCurrentCallWidget`."
+  },
+  "Site URL": {
+    "target": "URL del sito",
+    "note": "Masculine. The System Console setting's name in the webapp ('URL del sito'); existing desktop strings leave 'Site URL' in English or drop it — prefer the setting's name. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
   }
 }

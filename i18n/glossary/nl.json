@@ -78,5 +78,17 @@
   "clear data": {
     "target": "gegevens wissen",
     "note": "'Clear All Data' = 'Alle gegevens wissen', 'Clear Cache and Reload' = 'Cache wissen en opnieuw laden' (existing); files are 'gewist' per dutch-rules.md."
+  },
+  "desktop app": {
+    "target": "desktop-app",
+    "note": "Existing strings vary ('Desktop App', 'desktop app', 'desktop-app', 'desktopapplicatie', mobile 'desktoptoepassing'); standardize on the hyphenated compound 'desktop-app' (de), lowercase, matching 'mobiele app'. With the product name: 'de {appName} desktop-app'; compounds 'desktop-app-instellingen' or 'instellingen van de desktop-app'."
+  },
+  "call widget": {
+    "target": "gesprekswidget",
+    "note": "No settled rendering: existing strings leave 'Call widget'/'Calls widget' in English. Built from the Calls glossary's 'gesprek' for an ongoing call plus 'widget' (de widget). Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "Site URL",
+    "note": "The System Console names the setting 'Site URL'; keep that spelling and capitalisation. Existing desktop strings write 'Site-URL'/'site-URL'; 'de Site URL'."
   }
 }

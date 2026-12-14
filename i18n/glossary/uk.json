@@ -78,5 +78,17 @@
   "clear data": {
     "target": "очистити дані",
     "note": "'Clear All Data' = 'Очистити всі дані' (grounded)."
+  },
+  "desktop app": {
+    "target": "настільна програма",
+    "note": "Feminine; genitive 'настільної програми'. The desktop catalog's majority rendering ('Версія настільної програми', 'тема настільної програми'); it also has 'десктопний додаток' and 'програма для настільних комп'ютерів', and the webapp mostly says 'десктопний додаток'. With the product name: 'настільна програма {appName}'."
+  },
+  "call widget": {
+    "target": "віджет дзвінка",
+    "note": "Genitive 'віджета дзвінка'. 'дзвінок' is the Calls glossary term for 'call'; the webapp's 'Віджет виклику' and the desktop catalog's 'віджет Call' predate it."
+  },
+  "Site URL": {
+    "target": "URL-адреса сайту",
+    "note": "The System Console setting name ('URL-адреса сайту:'). Feminine: 'налаштованій URL-адресі сайту'."
   }
 }

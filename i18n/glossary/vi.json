@@ -77,5 +77,17 @@
   "clear data": {
     "target": "xóa dữ liệu",
     "note": "Established ('Xoá dữ liệu', 'Xoá hết dữ liệu'); vi.json mixes 'xoá/xóa' spellings — prefer modern 'xóa'."
+  },
+  "desktop app": {
+    "target": "ứng dụng máy tính để bàn",
+    "note": "The desktop catalog's rendering ('Ứng dụng Máy tính để bàn', 'ứng dụng dành cho máy tính để bàn'); the webapp also shortens it to 'ứng dụng máy tính'. Lowercase in running text. With the product name: 'ứng dụng {appName} dành cho máy tính để bàn'."
+  },
+  "call widget": {
+    "target": "tiện ích cuộc gọi",
+    "note": "Matches the webapp shortcut header 'Tiện ích cuộc gọi'; 'cuộc gọi' is the Calls glossary term for 'call'. The desktop catalog's 'tính năng Call' is not the term. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "URL trang web",
+    "note": "The System Console setting name ('URL trang web:')."
   }
 }

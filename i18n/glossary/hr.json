@@ -67,5 +67,17 @@
   },
   "clear data": {
     "target": "izbriši podatke"
+  },
+  "desktop app": {
+    "target": "desktop aplikacija",
+    "note": "Established in the desktop and webapp catalogs; lowercase 'desktop', only 'aplikacija' declines ('desktop aplikacije', 'u desktop aplikaciji')."
+  },
+  "call widget": {
+    "target": "widget poziva",
+    "note": "Matches the webapp ('Widget poziva') and the desktop menu ('Programerski alati za widget poziva'); 'widget' is masculine and declines ('widgeta', 'widgetu')."
+  },
+  "Site URL": {
+    "target": "URL web stranice",
+    "note": "The System Console setting's name in the webapp ('URL web stranice'). URL is masculine in the catalog."
   }
 }

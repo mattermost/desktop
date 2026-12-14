@@ -73,5 +73,17 @@
   "clear data": {
     "target": "limpar dados",
     "note": "'Limpar Todos os Dados' (Clear All Data), 'Limpar Dados do Servidor Atual', 'Limpar cache e recarregar' per existing strings."
+  },
+  "desktop app": {
+    "target": "aplicativo desktop",
+    "note": "Majority rendering in webapp, desktop and mobile; masculine. Avoid the existing variants 'aplicativo de desktop', 'aplicativo para desktop', 'aplicativo para computador', 'App do Desktop' and 'app da área de trabalho'. With the product name: 'aplicativo desktop {appName}'."
+  },
+  "call widget": {
+    "target": "widget de chamada",
+    "note": "Webapp rendering ('Widget de chamada'); masculine. One desktop string uses the plural 'Widget de Chamadas'; prefer the singular."
+  },
+  "Site URL": {
+    "target": "URL do site",
+    "note": "As the System Console names the setting ('URL do site'); feminine in pt-BR: 'a URL do site configurada'."
   }
 }

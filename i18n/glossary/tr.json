@@ -73,5 +73,17 @@
   "clear data": {
     "target": "verileri temizle",
     "note": "'Clear All Data' = 'Tüm verileri temizle'; 'Clear Cache and Reload' = 'Ön belleği temizle ve yeniden yükle' ('cache' = 'ön bellek', two words)."
+  },
+  "desktop app": {
+    "target": "bilgisayar uygulaması",
+    "note": "Consistent across desktop, webapp and mobile; not 'masaüstü uygulaması'. With the product name: '{appName} bilgisayar uygulaması'."
+  },
+  "call widget": {
+    "target": "çağrı pano bileşeni",
+    "note": "Catalogs disagree: webapp shortcuts header 'Çağrı pano bileşeni', desktop menu 'Çağrı pano gereci'. The webapp form is chosen, since that is where the widget is named to users. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "site adresi",
+    "note": "The System Console label is 'Site adresi:'; URL is rendered 'adres' throughout the Turkish catalogs."
   }
 }

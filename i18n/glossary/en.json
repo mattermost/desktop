@@ -159,5 +159,20 @@
       "Clear All Data",
       "Clear Data for Current Server"
     ]
+  },
+  "desktop app": {
+    "definition": "The Mattermost desktop application itself, as opposed to the server it connects to or the web and mobile apps; used as a product name in settings, version strings and update notices.",
+    "partOfSpeech": "noun",
+    "doNotTranslate": false
+  },
+  "call widget": {
+    "definition": "The small floating window the Calls feature shows during an active call, with the call controls; it can be popped out into its own window.",
+    "partOfSpeech": "noun",
+    "doNotTranslate": false
+  },
+  "Site URL": {
+    "definition": "The System Console setting holding the server's canonical address, which the app compares with the server URL the user entered; render it as the System Console setting is named in the locale.",
+    "partOfSpeech": "noun",
+    "doNotTranslate": false
   }
 }

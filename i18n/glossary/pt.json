@@ -70,5 +70,17 @@
   },
   "clear data": {
     "target": "limpar dados"
+  },
+  "desktop app": {
+    "target": "aplicação de PC",
+    "note": "Established rendering in the webapp and desktop catalogs ('Aplicação de PC', 'Versão da Aplicação de PC'); feminine. Existing strings alternate with 'Aplicação para PC', and the mobile app says 'aplicação de computador'; standardize on 'aplicação de PC'. With the product name: 'Aplicação de PC {appName}'."
+  },
+  "call widget": {
+    "target": "widget de chamada",
+    "note": "Existing rendering in webapp and desktop; masculine ('o widget de chamada')."
+  },
+  "Site URL": {
+    "target": "URL do Site",
+    "note": "As the System Console names the setting ('URL do Site'); masculine in European Portuguese: 'o URL do Site configurado'."
   }
 }

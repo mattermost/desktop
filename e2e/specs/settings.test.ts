@@ -2,9 +2,17 @@
 // See LICENSE.txt for license information.
 
 import * as fs from 'fs';
+import * as path from 'path';
 
 import {test, expect} from '../fixtures/index';
+import {sourceRootDir} from '../helpers/config';
 import {openSettingsWindow} from '../helpers/settingsWindow';
+
+const APP_LANGUAGE_ID = 'renderer.components.settingsPage.appLanguage';
+
+function readCatalog(file: string): Record<string, string | {defaultMessage: string}> {
+    return JSON.parse(fs.readFileSync(path.join(sourceRootDir, 'i18n', file), 'utf-8'));
+}
 
 test.describe('Settings', () => {
     test.describe('Options', () => {
@@ -139,13 +147,16 @@ test.describe('Settings', () => {
                 await settingsWindow.waitForSelector('#settingCategoryButton-language');
                 await settingsWindow.click('#settingCategoryButton-language');
 
+                const english = (readCatalog('en.json')[APP_LANGUAGE_ID] as {defaultMessage: string}).defaultMessage;
+                const french = readCatalog('fr.json')[APP_LANGUAGE_ID] as string;
+
                 const heading = settingsWindow.locator('.SelectSetting:has(#selectSetting_appLanguage) .SelectSetting__heading');
-                await expect(heading).toHaveText('App Language');
+                await expect(heading).toHaveText(english);
 
                 await settingsWindow.click('#selectSetting_appLanguage');
                 await settingsWindow.click('.SelectSetting__select__option:has-text("Français")');
 
-                await expect(heading).toHaveText('Définir la langue de l\'application (bêta)');
+                await expect(heading).toHaveText(french);
 
                 const configFilePath = `${testInfo.outputDir}/userdata/config.json`;
                 const config = JSON.parse(fs.readFileSync(configFilePath, 'utf-8'));

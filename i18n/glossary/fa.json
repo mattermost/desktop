@@ -76,5 +76,17 @@
   "clear data": {
     "target": "پاک کردن داده‌ها",
     "note": "Existing: Clear Cache and Reload = پاکسازی کش و بارگذاری مجدد; use پاک کردن داده‌ها for the data-reset actions."
+  },
+  "desktop app": {
+    "target": "برنامه دسکتاپ",
+    "note": "Catalogs disagree: desktop has برنامه میزکار, webapp has برنامه دسکتاپ and اپلیکیشن دسکتاپ, mobile has برنامه‌ی دسکتاپ. The platform renders desktop as دسکتاپ throughout, so use برنامه دسکتاپ. Departs from `main.autoUpdater.noUpdate.detail`, `renderer.components.newServerModal.serverDisplayName.description`, `renderer.components.removeServerModal.body`, `renderer.components.settingsPage.appLanguage.description`."
+  },
+  "call widget": {
+    "target": "ابزارک تماس",
+    "note": "Existing webapp rendering (Calls shortcuts header); no fa rendering in the desktop catalog."
+  },
+  "Site URL": {
+    "target": "آدرس سایت",
+    "note": "The System Console setting is named آدرس سایت; the webapp announcement bar also has نشانی سایت, which is not the setting name."
   }
 }
