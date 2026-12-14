@@ -46,12 +46,23 @@ export default function SettingsModal({
         });
     }, []);
 
+    // The listeners registered on mount outlive the first render, so they read
+    // intl through a ref.
+    const intlRef = useRef(intl);
+    intlRef.current = intl;
     const getDefinition = useCallback(() => {
-        return generateDefinition(intl).then((result) => {
+        return generateDefinition(intlRef.current).then((result) => {
             setDefinition(result);
             return result;
         });
-    }, [intl, selectedCategory]);
+    }, []);
+
+    const firstIntl = useRef(intl);
+    useEffect(() => {
+        if (intl !== firstIntl.current) {
+            getDefinition();
+        }
+    }, [intl, getDefinition]);
 
     const setSavingStateToDone = useCallback(() => {
         resetDebounce.current = false;
@@ -75,7 +86,7 @@ export default function SettingsModal({
         }
         getConfig();
         getDefinition();
-    }, [getConfig, resetSaveState]);
+    }, [getConfig, getDefinition, resetSaveState]);
 
     const sendSave = useCallback(() => {
         saveDebounce.current = false;

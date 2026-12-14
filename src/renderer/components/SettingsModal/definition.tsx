@@ -340,17 +340,10 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             />
                         ),
                         subLabel: (
-                            <>
-                                <FormattedMessage
-                                    id='renderer.components.settingsPage.appLanguage.description'
-                                    defaultMessage='The language that the Desktop App will use for menu items and popups. Still in beta, some languages will be missing translation strings.'
-                                />
-                                &nbsp;
-                                <FormattedMessage
-                                    id='renderer.components.settingsPage.afterRestart'
-                                    defaultMessage='Setting takes effect after restarting the app.'
-                                />
-                            </>
+                            <FormattedMessage
+                                id='renderer.components.settingsPage.appLanguage.description'
+                                defaultMessage='The language that the Desktop App will use for menu items and popups. Still in beta, some languages will be missing translation strings.'
+                            />
                         ),
                         placeholder: (
                             <FormattedMessage

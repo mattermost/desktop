@@ -13,6 +13,7 @@ import {setLoggingLevel} from 'common/log';
 import {handleConfigUpdate} from 'main/app/config';
 import {handleMainWindowIsShown} from 'main/app/intercom';
 import AutoLauncher from 'main/AutoLauncher';
+import i18nManager from 'main/i18nManager';
 
 jest.mock('electron', () => ({
     app: {
@@ -42,6 +43,9 @@ jest.mock('main/app/intercom', () => ({
 jest.mock('main/AutoLauncher', () => ({
     enable: jest.fn(),
     disable: jest.fn(),
+}));
+jest.mock('main/i18nManager', () => ({
+    useConfiguredLanguage: jest.fn(),
 }));
 jest.mock('app/system/badge', () => ({
     setUnreadBadgeSetting: jest.fn(),
@@ -87,6 +91,17 @@ describe('main/app/config', () => {
             };
             handleConfigUpdate(newConfig);
             expect(ipcMain.emit).toBeCalledWith(EMIT_CONFIGURATION, true, newConfig);
+        });
+
+        it('should apply the language before the menus are rebuilt', () => {
+            app.isReady.mockReturnValue(true);
+            ipcMain.emit.mockImplementation(() => {
+                expect(i18nManager.useConfiguredLanguage).toHaveBeenCalledWith('fr');
+            });
+            handleConfigUpdate({appLanguage: 'fr'});
+            expect(ipcMain.emit).toHaveBeenCalledWith(EMIT_CONFIGURATION, true, {appLanguage: 'fr'});
+            ipcMain.emit.mockReset();
+            app.isReady.mockReset();
         });
 
         it('should set download path if applicable', () => {
