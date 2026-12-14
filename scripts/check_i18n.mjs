@@ -1,10 +1,13 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-// Checks every catalog in i18n/: each is a JSON object, each message parses as
-// ICU MessageFormat and is not empty, and en.json entries hold a
-// defaultMessage and a description when they are objects. Exits 1 on any
-// problem. config.json and baseline.json are pipeline files, not catalogs.
+// Checks every catalog in i18n/, or in the directory given: each is a JSON
+// object, each message parses as ICU MessageFormat and is not empty, and
+// en.json entries hold a defaultMessage and a description when they are
+// objects. Exits 1 on any problem. config.json and baseline.json are pipeline
+// files, not catalogs.
+//
+//   node scripts/check_i18n.mjs [<dir>]
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +15,7 @@ import {fileURLToPath} from 'node:url';
 
 import {parse} from '@formatjs/icu-messageformat-parser';
 
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'i18n');
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'i18n');
 const NOT_CATALOGS = new Set(['config.json', 'baseline.json']);
 
 const problems = [];
