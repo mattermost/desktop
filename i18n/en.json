@@ -632,12 +632,12 @@
     "description": "Checkbox label in the in-app quit confirmation dialog; when checked and the user answers Yes, the app stops asking and quits directly next time."
   },
   "main.windows.mainWindow.closeApp.dialog.detail": {
-    "defaultMessage": "You will no longer receive notifications for messages. If you want to leave {appName} running in the system tray, you can enable this in Settings.",
+    "defaultMessage": "You will no longer receive notifications for messages. If you want to leave {appName} running in the notification area, you can enable this in Settings.",
     "description": "Explanatory text below the question in the in-app quit confirmation dialog (Windows/Linux); {appName} is the application name (e.g. Mattermost). 'Settings' is the desktop app's settings screen."
   },
   "main.windows.mainWindow.closeApp.dialog.message": {
     "defaultMessage": "Are you sure you want to quit?",
-    "description": "Main question of the in-app confirmation dialog shown when the user closes the main window on Windows/Linux and the app is not set to stay in the system tray; answered with Yes/No buttons. Yes quits the app."
+    "description": "Main question of the in-app confirmation dialog shown when the user closes the main window on Windows/Linux and the app is not set to stay in the notification area; answered with Yes/No buttons. Yes quits the app."
   },
   "main.windows.mainWindow.closeApp.dialog.title": {
     "defaultMessage": "Close Application",
@@ -645,15 +645,15 @@
   },
   "main.windows.mainWindow.minimizeToTray.dialog.checkboxLabel": {
     "defaultMessage": "Don't show again",
-    "description": "Checkbox label in the in-app minimize-to-tray info dialog; when checked, the dialog is not shown again."
+    "description": "Checkbox label in the in-app minimize-to-notification-area info dialog; when checked, the dialog is not shown again."
   },
   "main.windows.mainWindow.minimizeToTray.dialog.message": {
-    "defaultMessage": "{appName} will continue to run in the system tray. This can be disabled in Settings.",
-    "description": "Body of the in-app info dialog shown when the main window is closed to the system tray on Windows/Linux (until the user ticks 'Don't show again'); {appName} is the application name (e.g. Mattermost). 'Settings' is the desktop app's settings screen."
+    "defaultMessage": "{appName} will continue to run in the notification area. This can be disabled in Settings.",
+    "description": "Body of the in-app info dialog shown when the main window is closed to the notification area on Windows/Linux (until the user ticks 'Don't show again'); {appName} is the application name (e.g. Mattermost). 'Settings' is the desktop app's settings screen."
   },
   "main.windows.mainWindow.minimizeToTray.dialog.title": {
-    "defaultMessage": "Minimize to Tray",
-    "description": "Title of the in-app info dialog explaining that closing the main window minimizes the app to the system tray (Windows/Linux)."
+    "defaultMessage": "Minimize to Notification Area",
+    "description": "Title of the in-app info dialog explaining that closing the main window minimizes the app to the notification area (Windows/Linux)."
   },
   "modal.cancel": {
     "defaultMessage": "Cancel",
@@ -823,7 +823,7 @@
     "defaultMessage": "Camera is disabled in Windows Settings. Click <link>here</link> to open the Camera Settings.",
     "description": "Warning under the microphone/camera permission toggle in the Edit Server modal, shown on Windows when camera access is turned off at the OS level; <link></link> wraps the word that opens the Windows camera privacy settings. 'Windows Settings' and 'Camera Settings' should use the OS's localized names."
   },
-  "renderer.components.newServerModal.permissions.microphoneAndCamera.windowsMicrophoneaPermissions": {
+  "renderer.components.newServerModal.permissions.microphoneAndCamera.windowsMicrophonePermissions": {
     "defaultMessage": "Microphone is disabled in Windows Settings. Click <link>here</link> to open the Microphone Settings.",
     "description": "Warning under the microphone/camera permission toggle in the Edit Server modal, shown on Windows when microphone access is turned off at the OS level; <link></link> wraps the word that opens the Windows microphone privacy settings. 'Windows Settings' and 'Microphone Settings' should use the OS's localized names."
   },
@@ -984,7 +984,7 @@
     "description": "Placeholder of the multi-select where the user picks one or more spell check languages."
   },
   "renderer.components.settingsPage.checkSpelling.specifyURL": {
-    "defaultMessage": "Specify the URL where dictionary definitions can be retrieved.",
+    "defaultMessage": "Specify the URL to download spell checker dictionaries from.",
     "description": "Help text above the input for an alternative spell-check dictionary URL in Settings > Language; the URL is a web address serving dictionary files."
   },
   "renderer.components.settingsPage.downloadLocation": {
@@ -1336,7 +1336,7 @@
     "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than an hour remains. {count} is the number of minutes. 'min' is an abbreviation; use your language's usual short form for minutes."
   },
   "renderer.downloadsDropdown.remaining.seconds": {
-    "defaultMessage": "{count, plural, one {# sec remaining} other {# sec remaining}}",
+    "defaultMessage": "{count, plural, one {# sec remaining} other {# secs remaining}}",
     "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than a minute remains. {count} is the number of seconds. 'sec' is an abbreviation; use your language's usual short form for seconds."
   },
   "renderer.downloadsDropdown.Update.ANewVersionIsAvailableToInstall": {

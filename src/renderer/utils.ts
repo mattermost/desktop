@@ -77,7 +77,7 @@ const isImageFile = (file: DownloadedItem): boolean => {
 
 const prettyETA = (ms = 0, intl: IntlShape) => {
     if (ms < Constants.MINUTE_MS) {
-        return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.seconds', defaultMessage: '{count, plural, one {# sec remaining} other {# sec remaining}}'}, {count: Math.round(ms / Constants.SECOND_MS)});
+        return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.seconds', defaultMessage: '{count, plural, one {# sec remaining} other {# secs remaining}}'}, {count: Math.round(ms / Constants.SECOND_MS)});
     }
     if (ms < Constants.HOUR_MS) {
         return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.minutes', defaultMessage: '{count, plural, one {# min remaining} other {# mins remaining}}'}, {count: Math.round(ms / Constants.MINUTE_MS)});
