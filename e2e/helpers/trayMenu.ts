@@ -7,7 +7,7 @@ import {waitForSettingsModal} from './settingsWindow';
 import {clickTrayMenuItem} from './tray';
 
 export function traySettingsMenuLabel(): string {
-    return process.platform === 'darwin' ? 'Preferences...' : 'Settings';
+    return process.platform === 'darwin' ? 'Preferences…' : 'Settings';
 }
 
 export async function openSettingsFromTray(app: ElectronApplication) {
@@ -21,9 +21,9 @@ export async function openSettingsFromTray(app: ElectronApplication) {
     } catch {
         let labels: string[];
         if (process.platform === 'darwin') {
-            labels = ['Preferences...', 'Preferences', 'tray:settings'];
+            labels = ['Preferences…', 'Preferences', 'tray:settings'];
         } else {
-            labels = ['Settings...', 'Settings', '&Settings', 'tray:settings'];
+            labels = ['Settings…', 'Settings', '&Settings', 'tray:settings'];
         }
         let clicked = false;
         for (const label of labels) {

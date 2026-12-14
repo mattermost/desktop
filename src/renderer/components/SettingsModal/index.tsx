@@ -134,7 +134,7 @@ export default function SettingsModal({
                 <i className='icon-spinner'/>
                 <FormattedMessage
                     id='renderer.components.settingsPage.saving'
-                    defaultMessage='Saving...'
+                    defaultMessage='Saving…'
                 />
             </div>
         );

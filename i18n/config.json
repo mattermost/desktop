@@ -1,0 +1,20 @@
+{
+  "upstream": "origin/master",
+  "surfaces": {
+    "app": {
+      "dir": "i18n",
+      "format": "icu",
+      "files": {
+        "en-AU": "en_AU",
+        "nb-NO": "nb_NO"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "catalogs",
+      "command": ["npm", "run", "i18n-check"],
+      "cwd": "."
+    }
+  ]
+}

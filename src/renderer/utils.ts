@@ -76,16 +76,13 @@ const isImageFile = (file: DownloadedItem): boolean => {
 };
 
 const prettyETA = (ms = 0, intl: IntlShape) => {
-    let eta;
-
     if (ms < Constants.MINUTE_MS) {
-        eta = `${Math.round(ms / Constants.SECOND_MS)} ${intl.formatMessage({id: 'renderer.time.sec', defaultMessage: 'sec'})}`;
-    } else if (ms < Constants.HOUR_MS) {
-        eta = `${Math.round(ms / Constants.MINUTE_MS)} ${intl.formatMessage({id: 'renderer.time.mins', defaultMessage: 'mins'})}`;
-    } else {
-        eta = `${Math.round(ms / Constants.HOUR_MS)} ${intl.formatMessage({id: 'renderer.time.hours', defaultMessage: 'hours'})}`;
+        return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.seconds', defaultMessage: '{count, plural, one {# sec remaining} other {# sec remaining}}'}, {count: Math.round(ms / Constants.SECOND_MS)});
     }
-    return `${eta} ${intl.formatMessage({id: 'renderer.downloadsDropdown.remaining', defaultMessage: 'remaining'})}`;
+    if (ms < Constants.HOUR_MS) {
+        return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.minutes', defaultMessage: '{count, plural, one {# min remaining} other {# mins remaining}}'}, {count: Math.round(ms / Constants.MINUTE_MS)});
+    }
+    return intl.formatMessage({id: 'renderer.downloadsDropdown.remaining.hours', defaultMessage: '{count, plural, one {# hour remaining} other {# hours remaining}}'}, {count: Math.round(ms / Constants.HOUR_MS)});
 };
 
 const printVersion = () => {

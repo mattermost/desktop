@@ -43,7 +43,7 @@ test(
                 });
             }
             await menuWindow.waitForLoadState();
-            await menuWindow.click('text=Cancel Download');
+            await menuWindow.click('text=Cancel download');
 
             await expect.poll(
                 () => readDownloadsState(userDataDir)[filename]?.state,

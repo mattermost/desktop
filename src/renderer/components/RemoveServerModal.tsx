@@ -28,7 +28,7 @@ function RemoveServerModal(props: Props) {
                 <>
                     <FormattedMessage
                         id='renderer.components.removeServerModal.body'
-                        defaultMessage='This will remove the server from your Desktop App but will not delete any of its data - you can add the server back at any time.'
+                        defaultMessage='This will remove the server from your Desktop App but will not delete any of its data. You can add the server back at any time.'
                     />
                     <br/><br/>
                     <FormattedMessage

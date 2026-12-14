@@ -134,7 +134,7 @@ test.describe('menu_bar/help_menu', () => {
                 const menu = electronAppInstance.applicationMenu?.getMenuItemById('help');
                 const userGuideItem = menu?.submenu?.items?.find((item) => {
                     return typeof item.label === 'string' &&
-                        item.label.includes('User guide') &&
+                        item.label.includes('User Guide') &&
                         typeof item.click === 'function';
                 });
                 return {
@@ -143,7 +143,7 @@ test.describe('menu_bar/help_menu', () => {
                 };
             });
 
-            expect(helpMenuItem.label, 'Help menu must expose a User guide item').toContain('User guide');
+            expect(helpMenuItem.label, 'Help menu must expose a User Guide item').toContain('User Guide');
             expect(helpMenuItem.helpLink, 'Config.helpLink must be set').toContain('docs.mattermost.com');
 
             await stubShellOpenExternal(electronApp);
@@ -152,7 +152,7 @@ test.describe('menu_bar/help_menu', () => {
 
                 await expect.poll(
                     () => getShellOpenExternalCalls(electronApp),
-                    {timeout: 10_000, message: 'Help > User guide must open documentation via shell.openExternal'},
+                    {timeout: 10_000, message: 'Help > User Guide must open documentation via shell.openExternal'},
                 ).toContain(helpMenuItem.helpLink);
             } finally {
                 await restoreShellOpenExternal(electronApp);

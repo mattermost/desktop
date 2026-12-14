@@ -539,14 +539,14 @@ export class MattermostWebContentsView extends EventEmitter {
                             type: 'separator' as const,
                         },
                         {
-                            label: localizeMessage({id: 'app.menus.contextMenu.openInNewTab', defaultMessage: 'Open in new tab'}),
+                            label: localizeMessage({id: 'app.menus.contextMenu.openInNewTab', defaultMessage: 'Open in New Tab'}),
                             enabled: !ViewManager.isViewLimitReached(),
                             click() {
                                 NavigationManager.openLinkInNewTab(parsedURL.toString());
                             },
                         },
                         {
-                            label: localizeMessage({id: 'app.menus.contextMenu.openInNewWindow', defaultMessage: 'Open in new window'}),
+                            label: localizeMessage({id: 'app.menus.contextMenu.openInNewWindow', defaultMessage: 'Open in New Window'}),
                             enabled: !ViewManager.isViewLimitReached(),
                             click() {
                                 NavigationManager.openLinkInNewWindow(parsedURL.toString());

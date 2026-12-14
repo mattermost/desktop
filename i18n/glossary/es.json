@@ -1,0 +1,78 @@
+{
+  "tab": {
+    "target": "pestaña",
+    "note": "New Tab: 'Nueva Pestaña'; Close Tab: 'Cerrar Pestaña' per existing menus."
+  },
+  "view": {
+    "target": "vista",
+    "note": "Existing 'View limit reached' → 'ver límite alcanzado' is a mistranslation; should be 'Límite de vistas alcanzado'."
+  },
+  "main window": {
+    "target": "ventana principal"
+  },
+  "popout window": {
+    "target": "ventana emergente",
+    "note": "Existing rendering (e.g. 'Ventana Emergente de Widget'); refers to a separated window, not a browser popup."
+  },
+  "system tray": {
+    "target": "bandeja del sistema",
+    "note": "Existing: 'Minimizar a la bandeja'."
+  },
+  "notification area": {
+    "target": "área de notificación",
+    "note": "Matches Windows es terminology."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS in Spanish keeps 'Dock' untranslated; masculine ('el Dock')."
+  },
+  "taskbar": {
+    "target": "barra de tareas",
+    "note": "Matches Windows es terminology."
+  },
+  "badge": {
+    "target": "insignia",
+    "note": "Existing: 'Insignia de No Leído' (unread badge)."
+  },
+  "flash": {
+    "target": "iluminar",
+    "note": "Existing rendering ('Iluminar el ícono de la barra de tareas'); 'parpadear' is the more literal alternative."
+  },
+  "check for updates": {
+    "target": "comprobar si hay actualizaciones",
+    "note": "Existing menu item rendering."
+  },
+  "downloads": {
+    "target": "descargas",
+    "note": "Download Location: 'Ubicación de descarga'."
+  },
+  "developer tools": {
+    "target": "herramientas de desarrollador",
+    "note": "Existing rendering; capitalize as 'Herramientas de Desarrollador' in menu items."
+  },
+  "spell checker": {
+    "target": "corrector ortográfico"
+  },
+  "certificate": {
+    "target": "certificado"
+  },
+  "authentication secret": {
+    "target": "secreto de autenticación",
+    "note": "Existing rendering."
+  },
+  "title bar": {
+    "target": "barra de título"
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "Existing menu verbs: Zoom In → 'Acercar', Zoom Out → 'Alejar'; Actual Size → 'Tamaño real'."
+  },
+  "full screen": {
+    "target": "pantalla completa",
+    "note": "Toggle Full Screen: 'Cambiar a pantalla completa' per existing menu."
+  },
+  "clear data": {
+    "target": "limpiar datos",
+    "note": "Existing: 'Limpiar todos los datos', 'Limpiar caché y recargar'; 'borrar' is the alternative but 'limpiar' is established."
+  }
+}

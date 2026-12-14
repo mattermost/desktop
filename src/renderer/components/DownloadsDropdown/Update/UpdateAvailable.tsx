@@ -58,7 +58,7 @@ const UpdateAvailable = ({item, appName, activeItem}: OwnProps) => {
             return (
                 <FormattedMessage
                     id='renderer.downloadsDropdown.Update.OpenWindowsStore'
-                    defaultMessage='Open Windows Store'
+                    defaultMessage='Open Microsoft Store'
                 />
             );
         }

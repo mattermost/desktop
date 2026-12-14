@@ -164,7 +164,7 @@ describe('app/menus/appMenu/file', () => {
                 case 'main.menus.app.file.signInToAnotherServer':
                     return 'Sign in to Another Server';
                 case 'main.menus.app.file.settings':
-                    return 'Settings...';
+                    return 'Settings…';
                 default:
                     return id;
                 }
@@ -218,12 +218,12 @@ describe('app/menus/appMenu/file', () => {
 
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.settings') {
-                    return 'Settings...';
+                    return 'Settings…';
                 }
                 return id;
             });
             const menu = createFileMenu();
-            const settingsOption = menu.submenu.find((item) => item.label === 'Settings...');
+            const settingsOption = menu.submenu.find((item) => item.label === 'Settings…');
             expect(settingsOption).not.toBe(undefined);
             expect(settingsOption.accelerator).toBe('CmdOrCtrl+,');
         });
@@ -235,12 +235,12 @@ describe('app/menus/appMenu/file', () => {
 
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.file.settings') {
-                    return 'Settings...';
+                    return 'Settings…';
                 }
                 return id;
             });
             const menu = createFileMenu();
-            const settingsOption = menu.submenu.find((item) => item.label === 'Settings...');
+            const settingsOption = menu.submenu.find((item) => item.label === 'Settings…');
             settingsOption.click();
             expect(handleShowSettingsModal).toHaveBeenCalled();
         });
@@ -257,7 +257,7 @@ describe('app/menus/appMenu/file', () => {
                 case 'main.menus.app.file.signInToAnotherServer':
                     return 'Sign in to Another Server';
                 case 'main.menus.app.file.settings':
-                    return 'Settings...';
+                    return 'Settings…';
                 default:
                     return id;
                 }

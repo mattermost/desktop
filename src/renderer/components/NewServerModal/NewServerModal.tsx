@@ -40,6 +40,7 @@ type State = {
     permissions: Permissions;
     cameraDisabled: boolean;
     microphoneDisabled: boolean;
+    appName: string;
 }
 
 class NewServerModal extends React.PureComponent<Props, State> {
@@ -62,6 +63,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
             permissions: {},
             cameraDisabled: false,
             microphoneDisabled: false,
+            appName: '',
         };
     }
 
@@ -83,6 +85,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
     initializeOnShow = async () => {
         const cameraDisabled = window.process.platform === 'win32' && await window.desktop.getMediaAccessStatus('camera') !== 'granted';
         const microphoneDisabled = window.process.platform === 'win32' && await window.desktop.getMediaAccessStatus('microphone') !== 'granted';
+        const {name: appName} = await window.desktop.getVersion();
 
         this.setState({
             serverName: this.props.server ? this.props.server.name : '',
@@ -94,6 +97,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
             permissions: this.props.permissions ?? {},
             cameraDisabled,
             microphoneDisabled,
+            appName,
         });
 
         if (this.props.editMode && this.props.server) {
@@ -161,7 +165,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 type: STATUS.INFO,
                 value: this.props.intl.formatMessage({
                     id: 'renderer.components.newServerModal.validating',
-                    defaultMessage: 'Validating...',
+                    defaultMessage: 'Validating…',
                 }),
             };
         }
@@ -192,7 +196,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 type: STATUS.WARNING,
                 value: this.props.intl.formatMessage({
                     id: 'renderer.components.newServerModal.error.serverUrlExists',
-                    defaultMessage: 'A server with the same URL already exists.',
+                    defaultMessage: 'A server named "{serverName}" with the same URL already exists.',
                 }, {
                     serverName: this.state.validationResult.existingServerName,
                 }),
@@ -368,6 +372,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
         this.wasShown = this.props.show;
 
         const notificationValues = {
+            appName: this.state.appName,
             link: (msg: React.ReactNode) => (
                 <a
                     href='#'
@@ -504,20 +509,20 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                         id='renderer.components.newServerModal.permissions.notifications'
                                         defaultMessage='Notifications'
                                     />
-                                    {window.process.platform === 'darwin' &&
+                                    {window.process.platform === 'darwin' && this.state.appName &&
                                         <small className='NewServerModal__toggle__description'>
                                             <FormattedMessage
                                                 id='renderer.components.newServerModal.permissions.notifications.mac'
-                                                defaultMessage='You may also need to enable notifications in macOS for Mattermost. Click <link>here</link> to open the System Preferences.'
+                                                defaultMessage='You may also need to enable notifications for {appName} in macOS. <link>Open notification settings</link>.'
                                                 values={notificationValues}
                                             />
                                         </small>
                                     }
-                                    {window.process.platform === 'win32' &&
+                                    {window.process.platform === 'win32' && this.state.appName &&
                                         <small className='NewServerModal__toggle__description'>
                                             <FormattedMessage
                                                 id='renderer.components.newServerModal.permissions.notifications.windows'
-                                                defaultMessage='You may also need to enable notifications in Windows for Mattermost. Click <link>here</link> to open the Notification Settings.'
+                                                defaultMessage='You may also need to enable notifications for {appName} in Windows. <link>Open notification settings</link>.'
                                                 values={notificationValues}
                                             />
                                         </small>

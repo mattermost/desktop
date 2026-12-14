@@ -1,0 +1,74 @@
+{
+  "tab": {
+    "target": "separador",
+    "note": "European Portuguese; existing rendering. Not 'aba' (pt-BR)."
+  },
+  "view": {
+    "target": "vista",
+    "note": "'View limit reached' is rendered 'Atingido limite de visualização'; use 'vista' for an open server page."
+  },
+  "main window": {
+    "target": "janela principal"
+  },
+  "popout window": {
+    "target": "janela destacada",
+    "note": "Existing strings drop the term ('Menu Extra', 'Janela de Widget de Chamada'); use 'janela destacada'."
+  },
+  "system tray": {
+    "target": "área de notificação",
+    "note": "Existing strings say 'barra de tarefas', which is the taskbar; avoid it for the tray."
+  },
+  "notification area": {
+    "target": "área de notificação",
+    "note": "Windows term; existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name; 'o ícone da Dock'. One existing string mistranslates 'Bounce' as 'Reiniciar'."
+  },
+  "taskbar": {
+    "target": "barra de tarefas"
+  },
+  "badge": {
+    "target": "emblema",
+    "note": "Existing: 'um emblema vermelho'."
+  },
+  "flash": {
+    "target": "piscar"
+  },
+  "check for updates": {
+    "target": "procurar atualizações",
+    "note": "Existing strings say 'Procurar por Atualizações'; drop 'por'."
+  },
+  "downloads": {
+    "target": "transferências",
+    "note": "European Portuguese; existing rendering. Not 'downloads' (pt-BR)."
+  },
+  "developer tools": {
+    "target": "ferramentas de programador",
+    "note": "Existing strings mix 'do' and 'de'; prefer 'de programador'."
+  },
+  "spell checker": {
+    "target": "corretor ortográfico"
+  },
+  "certificate": {
+    "target": "certificado"
+  },
+  "authentication secret": {
+    "target": "segredo de autenticação"
+  },
+  "title bar": {
+    "target": "barra de título"
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "Existing 'Zoom +' and 'Zoom -' for Zoom In and Zoom Out; prefer 'Ampliar' and 'Reduzir'."
+  },
+  "full screen": {
+    "target": "ecrã completo",
+    "note": "European Portuguese; existing rendering. Not 'tela cheia' (pt-BR)."
+  },
+  "clear data": {
+    "target": "limpar dados"
+  }
+}

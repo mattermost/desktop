@@ -1,0 +1,71 @@
+{
+  "tab": {
+    "target": "kartica",
+    "note": "Not yet translated in this catalog; the webapp uses 'kartica'."
+  },
+  "view": {
+    "target": "prikaz"
+  },
+  "main window": {
+    "target": "glavni prozor"
+  },
+  "popout window": {
+    "target": "skočni prozor",
+    "note": "Not yet translated in this catalog."
+  },
+  "system tray": {
+    "target": "područje obavijesti",
+    "note": "The catalog says 'programska traka', which is the taskbar; avoid it for the tray."
+  },
+  "notification area": {
+    "target": "područje obavijesti",
+    "note": "Windows term."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name."
+  },
+  "taskbar": {
+    "target": "programska traka",
+    "note": "Windows term."
+  },
+  "badge": {
+    "target": "značka"
+  },
+  "flash": {
+    "target": "treptati"
+  },
+  "check for updates": {
+    "target": "provjeri ažuriranja",
+    "note": "Existing menu item is 'Traži nove verzije'."
+  },
+  "downloads": {
+    "target": "preuzimanja"
+  },
+  "developer tools": {
+    "target": "programerski alati"
+  },
+  "spell checker": {
+    "target": "provjera pravopisa"
+  },
+  "certificate": {
+    "target": "certifikat"
+  },
+  "authentication secret": {
+    "target": "tajna za autentifikaciju",
+    "note": "Not yet translated in this catalog."
+  },
+  "title bar": {
+    "target": "naslovna traka"
+  },
+  "zoom": {
+    "target": "zumiranje",
+    "note": "'Zoom In' = 'Uvećaj prikaz', 'Zoom Out' = 'Umanji prikaz'; the menu title is 'Zoom'."
+  },
+  "full screen": {
+    "target": "cjeloekranski prikaz"
+  },
+  "clear data": {
+    "target": "izbriši podatke"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "tab": {
+    "target": "skirtukas"
+  },
+  "view": {
+    "target": "vaizdas",
+    "note": "'View limit reached' is rendered 'Pasiektas peržiūrų limitas'; use 'vaizdas' for an open server page."
+  },
+  "main window": {
+    "target": "pagrindinis langas"
+  },
+  "popout window": {
+    "target": "iššokantis langas",
+    "note": "Existing rendering."
+  },
+  "system tray": {
+    "target": "sistemos dėklas",
+    "note": "Existing rendering ('sistemos dėkle')."
+  },
+  "notification area": {
+    "target": "pranešimų sritis",
+    "note": "Existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name, quoted: „Dock“ piktograma."
+  },
+  "taskbar": {
+    "target": "užduočių juosta"
+  },
+  "badge": {
+    "target": "ženklelis",
+    "note": "Existing: 'raudonu ženkleliu'."
+  },
+  "flash": {
+    "target": "mirksėti",
+    "note": "One existing string leaves 'Flash' in English; avoid."
+  },
+  "check for updates": {
+    "target": "tikrinti, ar yra naujinimų",
+    "note": "Existing strings mix 'atnaujinimų' and 'naujinimų'; prefer 'naujinimų'."
+  },
+  "downloads": {
+    "target": "atsisiuntimai"
+  },
+  "developer tools": {
+    "target": "kūrėjo įrankiai",
+    "note": "Existing strings say 'Vystytojo Įrankiai' in title case, a literal rendering; prefer 'Kūrėjo įrankiai'."
+  },
+  "spell checker": {
+    "target": "rašybos tikrinimas"
+  },
+  "certificate": {
+    "target": "sertifikatas"
+  },
+  "authentication secret": {
+    "target": "autentifikavimo slaptoji reikšmė",
+    "note": "Existing rendering."
+  },
+  "title bar": {
+    "target": "antraštės juosta"
+  },
+  "zoom": {
+    "target": "mastelis",
+    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. The catalog's 'Didinimas' for the Zoom menu is narrower than the term."
+  },
+  "full screen": {
+    "target": "viso ekrano režimas"
+  },
+  "clear data": {
+    "target": "išvalyti duomenis"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "tab": {
+    "target": "tab"
+  },
+  "view": {
+    "target": "view"
+  },
+  "main window": {
+    "target": "main window"
+  },
+  "popout window": {
+    "target": "popout window"
+  },
+  "system tray": {
+    "target": "system tray"
+  },
+  "notification area": {
+    "target": "notification area"
+  },
+  "Dock": {
+    "target": "Dock"
+  },
+  "taskbar": {
+    "target": "taskbar"
+  },
+  "badge": {
+    "target": "badge"
+  },
+  "flash": {
+    "target": "flash"
+  },
+  "check for updates": {
+    "target": "check for updates"
+  },
+  "downloads": {
+    "target": "downloads"
+  },
+  "developer tools": {
+    "target": "developer tools"
+  },
+  "spell checker": {
+    "target": "spell checker"
+  },
+  "certificate": {
+    "target": "certificate"
+  },
+  "authentication secret": {
+    "target": "authentication secret"
+  },
+  "title bar": {
+    "target": "title bar"
+  },
+  "zoom": {
+    "target": "zoom"
+  },
+  "full screen": {
+    "target": "full screen"
+  },
+  "clear data": {
+    "target": "clear data"
+  }
+}

@@ -3,7 +3,7 @@
 
 import type {Certificate} from 'electron/renderer';
 import React, {Fragment} from 'react';
-import {FormattedMessage} from 'react-intl';
+import {FormattedDate, FormattedMessage} from 'react-intl';
 
 import {Modal} from 'renderer/components/Modal';
 import IntlProvider from 'renderer/intl_provider';
@@ -40,7 +40,7 @@ export default class ShowCertificateModal extends React.PureComponent<Props, Sta
             );
         };
         const certificateItem = (descriptor: React.ReactNode, value: React.ReactNode) => {
-            const val = value ? `${value}` : <span/>;
+            const val = value || <span/>;
             return (
                 <Fragment>
                     <dt className={'certificate-key'}><strong>{descriptor}</strong></dt>
@@ -57,8 +57,6 @@ export default class ShowCertificateModal extends React.PureComponent<Props, Sta
 
         const expiration = utcSeconds(this.state.certificate?.validExpiry || 0);
         const creation = utcSeconds(this.state.certificate?.validStart || 0);
-        const dateDisplayOptions = {dateStyle: 'full' as const, timeStyle: 'full' as const};
-        const dateLocale = 'en-US'; // TODO: Translate?
 
         return (
             <IntlProvider>
@@ -124,14 +122,22 @@ export default class ShowCertificateModal extends React.PureComponent<Props, Sta
                                 id='renderer.components.showCertificateModal.notValidBefore'
                                 defaultMessage='Not Valid Before'
                             />,
-                            creation.toLocaleString(dateLocale, dateDisplayOptions),
+                            <FormattedDate
+                                value={creation}
+                                dateStyle='full'
+                                timeStyle='full'
+                            />,
                         )}
                         {certificateItem(
                             <FormattedMessage
                                 id='renderer.components.showCertificateModal.notValidAfter'
                                 defaultMessage='Not Valid After'
                             />,
-                            expiration.toLocaleString(dateLocale, dateDisplayOptions),
+                            <FormattedDate
+                                value={expiration}
+                                dateStyle='full'
+                                timeStyle='full'
+                            />,
                         )}
                     </dl>
                     <dl>
