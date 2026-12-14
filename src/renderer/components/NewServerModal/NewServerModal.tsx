@@ -482,7 +482,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                     {this.state.microphoneDisabled &&
                                         <small className='NewServerModal__toggle__description'>
                                             <FormattedMessage
-                                                id='renderer.components.newServerModal.permissions.microphoneAndCamera.windowsMicrophoneaPermissions'
+                                                id='renderer.components.newServerModal.permissions.microphoneAndCamera.windowsMicrophonePermissions'
                                                 defaultMessage='Microphone is disabled in Windows Settings. Click <link>here</link> to open the Microphone Settings.'
                                                 values={{
                                                     link: (msg: React.ReactNode) => (

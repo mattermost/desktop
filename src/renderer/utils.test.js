@@ -14,12 +14,12 @@ describe('renderer/utils', () => {
 
         it.each([
             [Constants.SECOND_MS, '1 sec remaining'],
-            [30 * Constants.SECOND_MS, '30 sec remaining'],
+            [30 * Constants.SECOND_MS, '30 secs remaining'],
             [Constants.MINUTE_MS, '1 min remaining'],
             [5 * Constants.MINUTE_MS, '5 mins remaining'],
             [Constants.HOUR_MS, '1 hour remaining'],
             [3 * Constants.HOUR_MS, '3 hours remaining'],
-            [undefined, '0 sec remaining'],
+            [undefined, '0 secs remaining'],
         ])('should describe %p ms as %p', (ms, expected) => {
             expect(prettyETA(ms, intl)).toBe(expected);
         });

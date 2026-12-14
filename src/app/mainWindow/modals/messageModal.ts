@@ -50,8 +50,8 @@ export class MessageModal {
 
     private handleMinimizeToTray = () => {
         this.showMessageModal({
-            title: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.title', defaultMessage: 'Minimize to Tray'}),
-            message: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.message', defaultMessage: '{appName} will continue to run in the system tray. This can be disabled in Settings.'}, {appName: app.name}),
+            title: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.title', defaultMessage: 'Minimize to Notification Area'}),
+            message: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.message', defaultMessage: '{appName} will continue to run in the notification area. This can be disabled in Settings.'}, {appName: app.name}),
             type: 'info',
             checkboxChecked: true,
             checkboxLabel: localizeMessage({id: 'main.windows.mainWindow.minimizeToTray.dialog.checkboxLabel', defaultMessage: 'Don\'t show again'}),
@@ -75,7 +75,7 @@ export class MessageModal {
         this.showMessageModal({
             title: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.title', defaultMessage: 'Close Application'}),
             message: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.message', defaultMessage: 'Are you sure you want to quit?'}),
-            detail: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.detail', defaultMessage: 'You will no longer receive notifications for messages. If you want to leave {appName} running in the system tray, you can enable this in Settings.'}, {appName: app.name}),
+            detail: localizeMessage({id: 'main.windows.mainWindow.closeApp.dialog.detail', defaultMessage: 'You will no longer receive notifications for messages. If you want to leave {appName} running in the notification area, you can enable this in Settings.'}, {appName: app.name}),
             type: 'question',
             buttons: [
                 localizeMessage({id: 'label.yes', defaultMessage: 'Yes'}),
