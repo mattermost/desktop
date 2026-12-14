@@ -317,7 +317,6 @@
   "renderer.components.showCertificateModal.notValidBefore": "Neplatné před",
   "renderer.components.showCertificateModal.publicKeyInfo": "Informace o veřejném klíči",
   "renderer.components.showCertificateModal.serialNumber": "Sériové číslo",
-  "renderer.components.showCertificateModal.subjectName": "Jméno subjektu",
   "renderer.components.showCertificateModal.title": "Informace o certifikátu",
   "renderer.components.tabBar.newTab.tooltip": "Nový panel",
   "renderer.components.welcomeScreen.button.getStarted": "Začněte",

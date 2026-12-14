@@ -48,7 +48,6 @@
   "main.app.utils.clearDataForServer.cancel": "Odustani",
   "main.app.utils.clearDataForServer.confirm": "Izbriši podatke",
   "main.app.utils.clearDataForServer.message": "Ova će radnja izbrisati sve podatke sesije, predmemorije, kolačića i spremišta za server „{serverName}”. Stvarno želiš izbrisati podatke za ovaj server?",
-  "main.autoUpdater.noUpdate.detail": "Koristiš najnoviju verziju desktop aplikacije {appName} (verzija {version}). Primit ćeš obavijest o novoj verziji.",
   "main.autoUpdater.noUpdate.message": "Koristiš najnoviju verziju",
   "main.badge.noUnreads": "Nemaš nepročitanih poruka",
   "main.badge.sessionExpired": "Sesija je istekla: prijavi se za primanje obavijesti.",

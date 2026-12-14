@@ -186,7 +186,6 @@
   "renderer.components.developerModeIndicator.tooltip": "Utvecklarläget är aktiverat. Du bör endast ha detta aktiverat om en Mattermost-utvecklare har instruerat dig att göra det.",
   "renderer.components.errorView.cannotConnectToThisServer": "Det gick inte att ansluta till den här servern",
   "renderer.components.errorView.contactAdmin": "Kontakta din administratör om problemet kvarstår.",
-  "renderer.components.errorView.contactAdminUpgrade": "Om problemet kvarstår, kontakta din {appName} administratör eller IT-avdelning för att uppgradera {appName} server.",
   "renderer.components.errorView.havingTroubleConnecting": "Problem med att ansluta till {appName}. Fortsätter att försöka ansluta.",
   "renderer.components.errorView.incompatibleServerVersion": "Inkompatibel serverversion",
   "renderer.components.errorView.serverVersionIsIncompatible": "{appName}-servern du försöker nå är inte kompatibel med den här versionen av {appName} skrivbordsapp. Prova följande för att ansluta till servern:",

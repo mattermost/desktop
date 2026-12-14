@@ -20,7 +20,6 @@
   "label.no": "Nee",
   "label.ok": "OK",
   "label.remove": "Verwijderen",
-  "label.save": "Bewaren",
   "label.yes": "Ja",
   "main.CriticalErrorHandler.uncaughtException.button.reopen": "Heropenen",
   "main.CriticalErrorHandler.uncaughtException.button.showDetails": "Details tonen",

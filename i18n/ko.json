@@ -348,7 +348,6 @@
   "renderer.downloadsDropdownMenu.CancelDownload": "다운로드 취소",
   "renderer.downloadsDropdownMenu.Clear": "지우기",
   "renderer.downloadsDropdownMenu.Open": "열기",
-  "renderer.downloadsDropdownMenu.ShowInFileExplorer": "파일 탐색기로 보기",
   "renderer.downloadsDropdownMenu.ShowInFileManager": "파일 관리자에서 보기",
   "renderer.downloadsDropdownMenu.ShowInFinder": "Finder에서 보기",
   "renderer.downloadsDropdownMenu.ShowInFolder": "폴더에서 보기",
