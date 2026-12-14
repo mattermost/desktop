@@ -51,7 +51,7 @@ export class I18nManager {
      */
     useConfiguredLanguage = (appLanguage?: string) => {
         const wanted = appLanguage ? [appLanguage] : [app.getLocale(), app.getLocaleCountryCode()];
-        const locale = wanted.find(this.isLanguageAvailable) ?? 'en';
+        const locale = wanted.map(resolveLanguage).find((language) => language && this.isLanguageAvailable(language)) ?? 'en';
         if (this.getLanguages()[locale] === this.currentLanguage) {
             return false;
         }

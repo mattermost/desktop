@@ -135,6 +135,14 @@ describe('main/i18nManager/useConfiguredLanguage', () => {
         expect(i18n.currentLanguage.value).toBe('de');
     });
 
+    it('should match a regional system locale to its supported language', () => {
+        const i18n = new I18nManager();
+        app.getLocale.mockReturnValue('de-DE');
+
+        expect(i18n.useConfiguredLanguage(undefined)).toBe(true);
+        expect(i18n.currentLanguage.value).toBe('de');
+    });
+
     it('should fall back to English when neither is available', () => {
         const i18n = new I18nManager();
         i18n.useConfiguredLanguage('fr');
