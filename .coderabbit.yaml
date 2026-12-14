@@ -5,6 +5,8 @@
 inheritance: true
 
 reviews:
+  request_changes_workflow: true
+
   labeling_instructions:
     - label: "3: Security Review"
       instructions: |
