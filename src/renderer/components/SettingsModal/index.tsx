@@ -47,16 +47,12 @@ export default function SettingsModal({
     }, []);
 
     // The listeners registered on mount outlive the first render, so they read
-    // intl through a ref; a definition built for an earlier language is dropped.
+    // intl through a ref.
     const intlRef = useRef(intl);
     intlRef.current = intl;
-    const definitionRequest = useRef(0);
     const getDefinition = useCallback(() => {
-        const request = ++definitionRequest.current;
         return generateDefinition(intlRef.current).then((result) => {
-            if (request === definitionRequest.current) {
-                setDefinition(result);
-            }
+            setDefinition(result);
             return result;
         });
     }, []);
