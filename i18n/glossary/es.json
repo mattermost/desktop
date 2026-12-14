@@ -65,7 +65,7 @@
   },
   "zoom": {
     "target": "zoom",
-    "note": "Existing menu verbs: Zoom In → 'Acercar', Zoom Out → 'Alejar'; Actual Size → 'Tamaño real'."
+    "note": "Existing menu verbs: Zoom In → 'Acercar', Zoom Out → 'Alejar'; Actual Size → 'Tamaño real'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "pantalla completa",

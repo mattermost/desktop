@@ -134,7 +134,7 @@
     ]
   },
   "zoom": {
-    "definition": "Changing the display scale of the app content (Zoom In, Zoom Out, Actual Size).",
+    "definition": "Changing the display scale of the app content (Zoom In, Zoom Out, Actual Size). Not the macOS Window menu's Zoom command, which resizes the window between its own size and filling the screen; each locale's note gives that command's label.",
     "partOfSpeech": "noun/verb",
     "doNotTranslate": false,
     "aliases": [

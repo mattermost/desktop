@@ -67,7 +67,7 @@
   },
   "zoom": {
     "target": "мащабиране",
-    "note": "Zoom In = 'Увеличаване', Zoom Out = 'Намаляване', Actual Size = 'Действителен размер'."
+    "note": "Zoom In = 'Увеличаване', Zoom Out = 'Намаляване', Actual Size = 'Действителен размер'. Window > Zoom resizes the window: 'Оразмеряване'. macOS isn't localized into Bulgarian."
   },
   "full screen": {
     "target": "цял екран",

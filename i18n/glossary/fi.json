@@ -63,7 +63,7 @@
   },
   "zoom": {
     "target": "zoomaus",
-    "note": "'Zoom In' = 'Lähennä', 'Zoom Out' = 'Loitonna'."
+    "note": "'Zoom In' = 'Lähennä', 'Zoom Out' = 'Loitonna'. Window > Zoom resizes the window: 'Zoomaus'."
   },
   "full screen": {
     "target": "koko näyttö"

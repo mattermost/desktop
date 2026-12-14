@@ -62,7 +62,7 @@
   },
   "zoom": {
     "target": "mastelis",
-    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. The catalog's 'Didinimas' for the Zoom menu is narrower than the term."
+    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. The catalog's 'Didinimas' for the Zoom menu is narrower than the term. Window > Zoom is the command that resizes the window, not magnification; it toggles the window between its own size and filling the screen, so not 'Išdidinti' (enlarge). macOS isn't localized into Lithuanian."
   },
   "full screen": {
     "target": "viso ekrano režimas"

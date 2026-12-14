@@ -68,7 +68,7 @@
   },
   "zoom": {
     "target": "Zoom",
-    "note": "'Zoom In' = Vergrößern, 'Zoom Out' = Verkleinern, 'Actual Size' = 'Tatsächliche Größe' (existing renderings)."
+    "note": "'Zoom In' = Vergrößern, 'Zoom Out' = Verkleinern, 'Actual Size' = 'Tatsächliche Größe' (existing renderings). Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "Vollbild",

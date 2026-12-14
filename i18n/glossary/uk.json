@@ -69,7 +69,7 @@
   },
   "zoom": {
     "target": "масштаб (ім.) / масштабувати (дієсл.)",
-    "note": "'Zoom In' = 'Збільшити', 'Zoom Out' = 'Зменшити', 'Actual Size' = 'Фактичний розмір'."
+    "note": "'Zoom In' = 'Збільшити', 'Zoom Out' = 'Зменшити', 'Actual Size' = 'Фактичний розмір'. Window > Zoom resizes the window: 'Оптимізувати', as macOS ('Оптимізувати всі' for Zoom All)."
   },
   "full screen": {
     "target": "повноекранний режим",

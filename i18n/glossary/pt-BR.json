@@ -65,7 +65,7 @@
   },
   "zoom": {
     "target": "zoom",
-    "note": "'Mais zoom' (Zoom In), 'Menos zoom' (Zoom Out) per existing strings; 'Tamanho real' is preferable to the existing 'Tamanho atual' for Actual Size."
+    "note": "'Mais zoom' (Zoom In), 'Menos zoom' (Zoom Out) per existing strings; 'Tamanho real' is preferable to the existing 'Tamanho atual' for Actual Size. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "tela cheia"

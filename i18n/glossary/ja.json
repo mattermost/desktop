@@ -63,7 +63,7 @@
   },
   "zoom": {
     "target": "ズーム",
-    "note": "Zoom In: ズームイン; Zoom Out: ズームアウト."
+    "note": "Zoom In: ズームイン; Zoom Out: ズームアウト. Window > Zoom resizes the window: 'ズーム'."
   },
   "full screen": {
     "target": "フルスクリーン",

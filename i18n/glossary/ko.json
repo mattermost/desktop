@@ -64,7 +64,7 @@
   },
   "zoom": {
     "target": "확대/축소",
-    "note": "Zoom In = 확대, Zoom Out = 축소, Actual Size = 실제 크기. The macOS Window-menu Zoom is 비율 in one legacy string — avoid."
+    "note": "Zoom In = 확대, Zoom Out = 축소, Actual Size = 실제 크기. The macOS Window-menu Zoom is 비율 in one legacy string — avoid. Window > Zoom resizes the window: '확대/축소'."
   },
   "full screen": {
     "target": "전체 화면",

@@ -62,7 +62,7 @@
   },
   "zoom": {
     "target": "zoom",
-    "note": "Existing 'Zoom +' and 'Zoom -' for Zoom In and Zoom Out; prefer 'Ampliar' and 'Reduzir'."
+    "note": "Existing 'Zoom +' and 'Zoom -' for Zoom In and Zoom Out; prefer 'Ampliar' and 'Reduzir'. Window > Zoom resizes the window: 'Zoom'."
   },
   "full screen": {
     "target": "ecrã completo",
