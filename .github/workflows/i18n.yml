@@ -15,8 +15,4 @@ concurrency:
 
 jobs:
   i18n:
-    # mattermost/mattermost#40918 adds this check and the project support its
-    # scripts need: until it merges, both come from its branch.
-    uses: mattermost/mattermost/.github/workflows/i18n-project-check.yml@1e382a153dc88587f27ab051b2a5748b3ddb5746 # extend-i18n-pipeline
-    with:
-      pipeline-ref: 1e382a153dc88587f27ab051b2a5748b3ddb5746
+    uses: mattermost/mattermost/.github/workflows/i18n-project-check.yml@1087e261008b30121d8ad4acc407636fb5dd75da # master
