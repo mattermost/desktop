@@ -131,5 +131,65 @@ describe('main/server/serverInfo', () => {
             expect(info.remoteInfo.sessionAttributesEnabled).toBe(false);
             expect(info.remoteInfo.sessionAttributesManifest).toBeUndefined();
         });
+
+        it.each([
+            ['null', null],
+            ['number', 1],
+            ['string', 'test'],
+            ['boolean', true],
+            ['array', []],
+        ])('should keep only object entries when the session attributes manifest contains a %s entry', async (_, entry) => {
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            mockServer({featureFlag: 'true', sku: 'advanced', manifest: [entry, ...manifest]});
+            await info.fetchRemoteInfo();
+            expect(info.remoteInfo.sessionAttributesManifest).toEqual(manifest);
+        });
+    });
+
+    describe('fetchConfigData', () => {
+        const configURL = 'http://someurl.com/api/v4/config/client?format=old';
+        const mockConfig = (config) => {
+            getServerAPI.mockImplementation((url, auth, success) => {
+                if (url.toString() === configURL) {
+                    success(JSON.stringify(config));
+                } else {
+                    success(JSON.stringify({}));
+                }
+            });
+        };
+
+        it('should keep string values from the client config', async () => {
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            mockConfig({
+                Version: '10.0.0',
+                SiteURL: 'http://someurl.com',
+                SiteName: 'Some Site',
+                HelpLink: 'https://help.someurl.com',
+                ReportAProblemLink: 'https://report.someurl.com',
+            });
+            const remoteInfo = await info.fetchConfigData();
+            expect(remoteInfo.serverVersion).toBe('10.0.0');
+            expect(remoteInfo.siteURL).toBe('http://someurl.com');
+            expect(remoteInfo.siteName).toBe('Some Site');
+            expect(remoteInfo.helpLink).toBe('https://help.someurl.com');
+            expect(remoteInfo.reportProblemLink).toBe('https://report.someurl.com');
+        });
+
+        const fields = [
+            ['SiteURL', 'siteURL'],
+            ['HelpLink', 'helpLink'],
+            ['ReportAProblemLink', 'reportProblemLink'],
+            ['Version', 'serverVersion'],
+            ['SiteName', 'siteName'],
+        ];
+        const nonStringValues = [1, true, {}, []];
+        const rows = fields.flatMap(([configField, remoteInfoField]) => nonStringValues.map((value) => [configField, value, remoteInfoField]));
+
+        it.each(rows)('should ignore a non-string %s of %p', async (configField, value, remoteInfoField) => {
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            mockConfig({[configField]: value});
+            const remoteInfo = await info.fetchConfigData();
+            expect(remoteInfo[remoteInfoField]).toBeUndefined();
+        });
     });
 });

@@ -4,6 +4,7 @@
 import {screen} from 'electron';
 
 import MainWindow from 'app/mainWindow/mainWindow';
+import MenuManager from 'app/menus';
 import {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
 import {ServerInfo} from 'main/server/serverInfo';
@@ -298,6 +299,29 @@ describe('main/app/utils', () => {
 
             expect(MattermostServer).toHaveBeenCalledWith({name: 'temp', url: 'http://localhost:8065/'}, false);
             expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', data, true);
+        });
+
+        it.each([
+            ['number', 1],
+            ['boolean', true],
+            ['object', {}],
+            ['array', []],
+        ])('should resolve and keep updating other servers when the site URL is a non-string %s', async (_, siteURL) => {
+            const badServer = new MattermostServer({id: 'server-1', name: 'Bad Server', url: 'http://localhost:8065'});
+            const goodServer = new MattermostServer({id: 'server-2', name: 'Good Server', url: 'http://localhost:8066'});
+            const goodData = {serverVersion: '10.0.0'};
+            ServerInfo.mockImplementation((srv) => ({
+                fetchRemoteInfo: jest.fn().mockResolvedValue(srv.id === 'server-1' ? {siteURL} : goodData),
+                fetchConfigData: jest.fn(),
+            }));
+
+            await expect(updateServerInfos([badServer, goodServer])).resolves.toBeUndefined();
+
+            expect(MattermostServer).not.toHaveBeenCalledWith(expect.objectContaining({name: 'temp'}), false);
+            expect(ServerManager.updateRemoteInfo).not.toHaveBeenCalledWith('server-1', expect.anything(), true);
+            expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', expect.anything(), false);
+            expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-2', goodData, false);
+            expect(MenuManager.refreshMenu).toHaveBeenCalled();
         });
     });
 });

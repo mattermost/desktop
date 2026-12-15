@@ -320,7 +320,9 @@ async function initializeAfterAppReady() {
 
     const updateServerInfo = (serverId: string) => {
         if (serverId) {
-            updateServerInfos([ServerManager.getServer(serverId)!]);
+            updateServerInfos([ServerManager.getServer(serverId)!]).catch((error) => {
+                log.error('Failed to update server info', {serverId, error});
+            });
         }
     };
     ServerManager.on(SERVER_ADDED, updateServerInfo);

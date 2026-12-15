@@ -277,6 +277,26 @@ describe('main/views/MattermostWebContentsView', () => {
             expect(updateServerInfos).toBeCalled();
             expect(mattermostView.reload).toBeCalled();
         });
+
+        it('should handle a rejected server info update', async () => {
+            ServerManager.getServer.mockReturnValueOnce(server);
+            const error = new Error('server info update failed');
+            updateServerInfos.mockImplementationOnce(() => Promise.reject(error));
+
+            const reasons = [];
+            const listener = (reason) => reasons.push(reason);
+            process.on('unhandledRejection', listener);
+            try {
+                mattermostView.retryInBackground('http://server-1.com')();
+                await new Promise((resolve) => setImmediate(resolve));
+                await new Promise((resolve) => setImmediate(resolve));
+            } finally {
+                process.off('unhandledRejection', listener);
+            }
+
+            expect(updateServerInfos).toHaveBeenCalledWith([server]);
+            expect(reasons).not.toContain(error);
+        });
     });
 
     describe('goToOffset', () => {

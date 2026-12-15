@@ -3,6 +3,7 @@
 
 import type {Session} from 'electron';
 
+import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import {parseURL} from 'common/utils/url';
 
@@ -10,6 +11,26 @@ import type {ClientConfig, RemoteInfo} from 'types/server';
 import type {SAField} from 'types/sessionAttributes';
 
 import {getServerAPI} from './serverAPI';
+
+const log = new Logger('ServerInfo');
+
+const isObject = (data: unknown): data is Record<string, unknown> => typeof data === 'object' && data !== null && !Array.isArray(data);
+
+// Responses come from a remote server and are not trusted to match their declared types
+const getString = (data: unknown, field: string) => {
+    if (!isObject(data)) {
+        return undefined;
+    }
+    const value = data[field];
+    if (value === undefined || value === null) {
+        return undefined;
+    }
+    if (typeof value !== 'string') {
+        log.warn('Ignoring a non-string value received from the server', {field, type: Array.isArray(value) ? 'array' : typeof value});
+        return undefined;
+    }
+    return value;
+};
 
 // Session attributes require an Enterprise Advanced tier license on the server
 // (see MinimumEnterpriseAdvancedLicense in server/public/model/license.go).
@@ -96,28 +117,52 @@ export class ServerInfo {
     };
 
     private onGetConfig = (data: ClientConfig) => {
-        this.remoteInfo.serverVersion = data.Version;
-        this.remoteInfo.sessionAttributesEnabled = data.FeatureFlagSessionAttributes === 'true';
-        this.remoteInfo.siteURL = data.SiteURL;
-        this.remoteInfo.siteName = data.SiteName;
-        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || data.BuildBoards === 'true';
-        this.remoteInfo.helpLink = data.HelpLink;
-        this.remoteInfo.reportProblemLink = data.ReportAProblemLink;
+        this.remoteInfo.serverVersion = getString(data, 'Version');
+        this.remoteInfo.sessionAttributesEnabled = getString(data, 'FeatureFlagSessionAttributes') === 'true';
+        this.remoteInfo.siteURL = getString(data, 'SiteURL');
+        this.remoteInfo.siteName = getString(data, 'SiteName');
+        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || getString(data, 'BuildBoards') === 'true';
+        this.remoteInfo.helpLink = getString(data, 'HelpLink');
+        this.remoteInfo.reportProblemLink = getString(data, 'ReportAProblemLink');
     };
 
     private onGetLicense = (data: {SkuShortName: string}) => {
-        this.remoteInfo.licenseSku = data.SkuShortName;
+        const licenseSku = getString(data, 'SkuShortName');
+        this.remoteInfo.licenseSku = licenseSku;
         this.remoteInfo.sessionAttributesEnabled = Boolean(this.remoteInfo.sessionAttributesEnabled) &&
-            SESSION_ATTRIBUTES_LICENSE_SKUS.has(data.SkuShortName);
+            licenseSku !== undefined && SESSION_ATTRIBUTES_LICENSE_SKUS.has(licenseSku);
     };
 
     private onGetPlugins = (data: Array<{id: string; version: string}>) => {
-        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || data.some((plugin) => plugin.id === 'focalboard');
-        this.remoteInfo.hasPlaybooks = data.some((plugin) => plugin.id === 'playbooks');
-        this.remoteInfo.hasUserSurvey = data.some((plugin) => plugin.id === 'com.mattermost.nps');
+        let plugins: unknown[] = [];
+        if (Array.isArray(data)) {
+            plugins = data;
+        } else {
+            log.warn('Ignoring a non-array plugin list received from the server');
+        }
+        const hasPlugin = (id: string) => plugins.some((plugin) => isObject(plugin) && plugin.id === id);
+        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || hasPlugin('focalboard');
+        this.remoteInfo.hasPlaybooks = hasPlugin('playbooks');
+        this.remoteInfo.hasUserSurvey = hasPlugin('com.mattermost.nps');
     };
 
     private onGetSessionAttributesManifest = (data: SAField[]) => {
-        this.remoteInfo.sessionAttributesManifest = data;
+        if (!Array.isArray(data)) {
+            log.warn('Ignoring a non-array session attributes manifest received from the server');
+            return;
+        }
+        this.remoteInfo.sessionAttributesManifest = data.filter((field: unknown) => {
+            if (isObject(field)) {
+                return true;
+            }
+            let type: string = typeof field;
+            if (field === null) {
+                type = 'null';
+            } else if (Array.isArray(field)) {
+                type = 'array';
+            }
+            log.warn('Ignoring a non-object session attributes manifest entry received from the server', {type});
+            return false;
+        });
     };
 }

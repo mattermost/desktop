@@ -203,6 +203,48 @@ describe('app/menus/appMenu/help', () => {
             }
         });
 
+        it.each([
+            ['number', 1],
+            ['boolean', true],
+            ['object', {}],
+            ['array', []],
+        ])('should not throw and should omit the User Guide item when the server help link is a non-string %s', (_, helpLink) => {
+            ServerManager.getRemoteInfo.mockReturnValue({helpLink});
+            localizeMessage.mockImplementation(({id}) => {
+                if (id === 'main.menus.app.help.userGuide') {
+                    return 'User Guide';
+                }
+                return id;
+            });
+
+            let menu;
+            expect(() => {
+                menu = createHelpMenu();
+            }).not.toThrow();
+            expect(menu.submenu.find((item) => item.label === 'User Guide')).toBe(undefined);
+        });
+
+        it.each([
+            ['number', 1],
+            ['boolean', true],
+            ['object', {}],
+            ['array', []],
+        ])('should not throw and should omit the Report a Problem item when the server report problem link is a non-string %s', (_, reportProblemLink) => {
+            ServerManager.getRemoteInfo.mockReturnValue({reportProblemLink});
+            localizeMessage.mockImplementation(({id}) => {
+                if (id === 'main.menus.app.help.reportProblem') {
+                    return 'Report a Problem';
+                }
+                return id;
+            });
+
+            let menu;
+            expect(() => {
+                menu = createHelpMenu();
+            }).not.toThrow();
+            expect(menu.submenu.find((item) => item.label === 'Report a Problem')).toBe(undefined);
+        });
+
         it('should show academy link when available', () => {
             localizeMessage.mockImplementation(({id}) => {
                 if (id === 'main.menus.app.help.academy') {

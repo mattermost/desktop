@@ -6,12 +6,13 @@ import path from 'path';
 import {app, session} from 'electron';
 
 import NavigationManager from 'app/navigationManager';
+import {SERVER_ADDED, SERVER_PRE_AUTH_SECRET_CHANGED, SERVER_URL_CHANGED} from 'common/communication';
 import Config from 'common/config';
 import parseArgs from 'main/ParseArgs';
 import LocalNetworkAccessManager from 'main/security/localNetworkAccess';
 
 import {initialize} from './initialize';
-import {clearAppCache, getDeeplinkingURL, wasUpdated} from './utils';
+import {clearAppCache, getDeeplinkingURL, updateServerInfos, wasUpdated} from './utils';
 
 jest.mock('fs', () => ({
     accessSync: jest.fn(),
@@ -448,6 +449,48 @@ describe('main/app/initialize', () => {
 
                 expect(callback).toHaveBeenNthCalledWith(1, {cancel: true});
                 expect(callback).toHaveBeenNthCalledWith(2, {cancel: true});
+            });
+        });
+
+        describe('server info refresh listeners', () => {
+            const collectUnhandledRejections = async (fn) => {
+                const reasons = [];
+                const listener = (reason) => reasons.push(reason);
+                originalProcess.on('unhandledRejection', listener);
+                try {
+                    fn();
+                    await new Promise((resolve) => originalProcess.nextTick(resolve));
+                    await new Promise((resolve) => setImmediate(resolve));
+                    await new Promise((resolve) => setImmediate(resolve));
+                } finally {
+                    originalProcess.off('unhandledRejection', listener);
+                }
+                return reasons;
+            };
+
+            it.each([
+                ['SERVER_ADDED', SERVER_ADDED],
+                ['SERVER_URL_CHANGED', SERVER_URL_CHANGED],
+                ['SERVER_PRE_AUTH_SECRET_CHANGED', SERVER_PRE_AUTH_SECRET_CHANGED],
+            ])('should handle a rejected server info update from the %s listener', async (_, event) => {
+                const ServerManager = jest.requireMock('common/servers/serverManager');
+                ServerManager.getServer = jest.fn(() => ({id: 'server-1', url: new URL('http://server-1.com')}));
+                const error = new Error('server info update failed');
+                updateServerInfos.mockImplementation(() => Promise.reject(error));
+
+                await initialize();
+
+                const listeners = ServerManager.on.mock.calls.
+                    filter(([name, handler]) => name === event && handler !== jest.requireMock('main/security/preAuthManager').loadPreAuthSecretForServer).
+                    map(([, handler]) => handler);
+                expect(listeners.length).toBeGreaterThan(0);
+
+                const reasons = await collectUnhandledRejections(() => {
+                    listeners.forEach((handler) => handler('server-1'));
+                });
+
+                expect(updateServerInfos).toHaveBeenCalled();
+                expect(reasons).not.toContain(error);
             });
         });
     });

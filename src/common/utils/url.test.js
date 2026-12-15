@@ -5,6 +5,7 @@
 import {MAX_URL_LENGTH} from 'common/constants';
 import {
     getFormattedPathName,
+    isHttpLink,
     isUrlType,
     isValidURL,
     isValidURI,
@@ -76,6 +77,36 @@ describe('common/utils/url', () => {
             const maxLengthURL = `${prefix}${padding}`;
             expect(maxLengthURL.length).toBe(MAX_URL_LENGTH);
             expect(parseURL(maxLengthURL)).toBeDefined();
+        });
+
+        it.each([
+            ['number', 1],
+            ['boolean', true],
+            ['object', {}],
+            ['array', []],
+            ['null', null],
+            ['undefined', undefined],
+        ])('should return undefined without throwing for a non-string %s input', (_, input) => {
+            let result;
+            expect(() => {
+                result = parseURL(input);
+            }).not.toThrow();
+            expect(result).toBeUndefined();
+        });
+    });
+
+    describe('isHttpLink', () => {
+        it.each([
+            ['number', 1],
+            ['boolean', true],
+            ['object', {}],
+            ['array', []],
+        ])('should return false without throwing for a non-string %s input', (_, input) => {
+            let result;
+            expect(() => {
+                result = isHttpLink(input);
+            }).not.toThrow();
+            expect(result).toBe(false);
         });
     });
 

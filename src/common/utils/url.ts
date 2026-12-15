@@ -12,6 +12,9 @@ export const parseURL = (inputURL: string | URL) => {
     if (inputURL instanceof URL) {
         return inputURL;
     }
+    if (typeof inputURL !== 'string') {
+        return undefined;
+    }
     const inputURLBytes = new TextEncoder().encode(inputURL).length;
     if (inputURLBytes > MAX_URL_LENGTH) {
         return undefined;
@@ -53,7 +56,7 @@ export const isValidURL = (testURL: string) => {
 export const isValidURI = (testURL: string) => Boolean(isUri(testURL));
 
 export function isHttpLink(link: string | undefined): link is string {
-    if (!link) {
+    if (!link || typeof link !== 'string') {
         return false;
     }
 
