@@ -102,30 +102,28 @@ export class ThemeManager {
     };
 
     private updateMainViews = () => {
+        if (!Config.themeSyncing) {
+            return;
+        }
         const serverId = ServerManager.getCurrentServerId();
-        if (!serverId) {
+        const theme = serverId ? ServerManager.getServer(serverId)?.theme : undefined;
+        if (!theme) {
             this.resetThemeSource();
             this.mainWindowViews.forEach((view) => {
                 view.send(RESET_THEME);
             });
             return;
         }
-        const server = ServerManager.getServer(serverId);
-        if (!server || !server.theme) {
+        if (theme.isUsingSystemTheme) {
             this.resetThemeSource();
-            this.mainWindowViews.forEach((view) => {
-                view.send(RESET_THEME);
-            });
-            return;
-        }
-        if (!server.theme.isUsingSystemTheme) {
-            const themeSource = isLightColor(server.theme.centerChannelBg || '#fff') ? 'light' : 'dark';
+        } else {
+            const themeSource = isLightColor(theme.centerChannelBg || '#fff') ? 'light' : 'dark';
             if (nativeTheme.themeSource !== themeSource) {
                 nativeTheme.themeSource = themeSource;
             }
         }
         this.mainWindowViews.forEach((view) => {
-            view.send(UPDATE_THEME, server.theme);
+            view.send(UPDATE_THEME, theme);
         });
     };
 
