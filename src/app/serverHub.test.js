@@ -147,6 +147,42 @@ describe('app/serverViewState', () => {
                 url: 'http://new-server.com',
             }));
         });
+
+        it.each([
+            {prefillURL: 'example.com'},
+            {prefillURL: 'example.com?x=1'},
+        ])('keeps the initial load URL on the server origin for prefill $prefillURL', async ({prefillURL}) => {
+            ServerManager.addServer.mockClear();
+            const data = {name: 'example', url: 'https://example.com'};
+            const promise = Promise.resolve(data);
+            ModalManager.addModal.mockReturnValue(promise);
+
+            serverViewState.showNewServerModal(prefillURL);
+            await promise;
+
+            expect(ServerManager.addServer).toHaveBeenCalledTimes(1);
+            const initialLoadURL = ServerManager.addServer.mock.calls[0][1];
+            expect([undefined, 'https://example.com']).toContain(initialLoadURL?.origin);
+        });
+
+        it.each([
+            {prefillURL: 'example.com/', serverURL: 'https://example.com', expected: 'https://example.com/'},
+            {prefillURL: 'community.mattermost.com/core/channels/release-desktop-apps', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/channels/release-desktop-apps'},
+            {prefillURL: 'community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka'},
+            {prefillURL: 'example.com/team/channels/town-square?x=1', serverURL: 'https://example.com', expected: 'https://example.com/team/channels/town-square?x=1'},
+            {prefillURL: 'example.com/mattermost/team/channels/x', serverURL: 'https://example.com/mattermost', expected: 'https://example.com/mattermost/team/channels/x'},
+        ])('should set the initial load URL to $expected for prefill $prefillURL', async ({prefillURL, serverURL, expected}) => {
+            ServerManager.addServer.mockClear();
+            const data = {name: 'server', url: serverURL};
+            const promise = Promise.resolve(data);
+            ModalManager.addModal.mockReturnValue(promise);
+
+            serverViewState.showNewServerModal(prefillURL);
+            await promise;
+
+            expect(ServerManager.addServer).toHaveBeenCalledTimes(1);
+            expect(ServerManager.addServer.mock.calls[0][1]?.toString()).toBe(expected);
+        });
     });
 
     describe('handleEditServerModal', () => {
