@@ -1,6 +1,8 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {match} from '@formatjs/intl-localematcher';
+
 export type LanguageInfo = {
     value: string;
     name: string;
@@ -51,29 +53,18 @@ export function toIntlLocale(value: string): string {
     return intlLocales[value] ?? value;
 }
 
-const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)\b/;
+const supportedIntlLocales = new Map(Object.keys(languageInfo).map((value) => [toIntlLocale(value), value]));
 
 // Maps an OS or browser locale such as "de-DE", "pt_PT", "nb" or "zh-Hant-HK" to
-// the closest supported language, or undefined if there is none.
+// the closest supported language by CLDR's language matching, or undefined if
+// there is none.
 export function resolveLanguage(locale: string): string | undefined {
     if (!locale) {
         return undefined;
     }
-    const wanted = locale.replace(/_/g, '-').toLowerCase();
-    const values = Object.keys(languageInfo);
-
-    const exact = values.find((value) => value.toLowerCase() === wanted);
-    if (exact) {
-        return exact;
+    try {
+        return supportedIntlLocales.get(match([locale.replace(/_/g, '-')], [...supportedIntlLocales.keys()], ''));
+    } catch {
+        return undefined;
     }
-
-    const base = wanted.split('-')[0];
-    if (base === 'zh') {
-        return TRADITIONAL_CHINESE.test(wanted) ? 'zh-TW' : 'zh-CN';
-    }
-    if (base === 'no' || base === 'nn') {
-        return 'nb-NO';
-    }
-    return values.find((value) => value.toLowerCase() === base) ??
-        values.find((value) => value.toLowerCase().split('-')[0] === base);
 }

@@ -65,7 +65,8 @@ describe('i18n/languages', () => {
         ['de', 'de'],
         ['de-DE', 'de'],
         ['en-US', 'en'],
-        ['en-GB', 'en'],
+        ['en-GB', 'en-AU'],
+        ['EN-us', 'en'],
         ['en_AU', 'en-AU'],
         ['es-419', 'es'],
         ['nb', 'nb-NO'],
@@ -74,6 +75,11 @@ describe('i18n/languages', () => {
         ['pt-BR', 'pt-BR'],
         ['pt-PT', 'pt-PT'],
         ['pt_PT', 'pt-PT'],
+        ['pt', 'pt-BR'],
+        ['nn', 'nb-NO'],
+        ['zh', 'zh-CN'],
+        ['zh-HK', 'zh-TW'],
+        ['kk', 'ru'],
         ['zh-CN', 'zh-CN'],
         ['zh-TW', 'zh-TW'],
         ['zh-Hant-HK', 'zh-TW'],
@@ -82,7 +88,7 @@ describe('i18n/languages', () => {
         expect(resolveLanguage(locale)).toBe(language);
     });
 
-    it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
+    it.each(['', 'ar', 'he', 'id', 'not a locale!'])('should not resolve %p', (locale) => {
         expect(resolveLanguage(locale)).toBeUndefined();
     });
 
