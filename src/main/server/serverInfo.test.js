@@ -132,4 +132,424 @@ describe('main/server/serverInfo', () => {
             expect(info.remoteInfo.sessionAttributesManifest).toBeUndefined();
         });
     });
+
+    describe('fetchRemoteInfo', () => {
+        const mockEndpoints = ({config, rawConfig, plugins, license, manifest}) => {
+            getServerAPI.mockImplementation((url, auth, success) => {
+                if (url.toString() === 'http://someurl.com/api/v4/config/client?format=old') {
+                    success(rawConfig ?? JSON.stringify(config));
+                } else if (url.toString() === 'http://someurl.com/api/v4/plugins/webapp') {
+                    success(JSON.stringify(plugins));
+                } else if (url.toString() === 'http://someurl.com/api/v4/license/client?format=old') {
+                    success(JSON.stringify(license));
+                } else if (url.toString() === 'http://someurl.com/api/v4/users/sessions/attributes/manifest') {
+                    success(JSON.stringify(manifest));
+                } else {
+                    success(JSON.stringify({}));
+                }
+            });
+        };
+
+        it('should store valid fields from config, plugin, and license responses', async () => {
+            mockEndpoints({
+                config: {
+                    Version: '10.0.0',
+                    SiteURL: 'https://example.com',
+                    SiteName: 'Mattermost',
+                    BuildBoards: 'false',
+                    HelpLink: 'https://help.example.com',
+                    ReportAProblemLink: 'https://report.example.com',
+                    FeatureFlagSessionAttributes: 'false',
+                },
+                plugins: [
+                    {id: 'focalboard', version: '1.0.0'},
+                    {id: 'playbooks', version: '1.0.0'},
+                    {id: 'com.mattermost.nps', version: '1.0.0'},
+                ],
+                license: {SkuShortName: 'enterprise'},
+            });
+
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            const remoteInfo = await info.fetchRemoteInfo();
+
+            expect(remoteInfo).toEqual({
+                serverVersion: '10.0.0',
+                siteURL: 'https://example.com',
+                siteName: 'Mattermost',
+                hasFocalboard: true,
+                hasPlaybooks: true,
+                hasUserSurvey: true,
+                helpLink: 'https://help.example.com',
+                reportProblemLink: 'https://report.example.com',
+                licenseSku: 'enterprise',
+                sessionAttributesEnabled: false,
+            });
+        });
+
+        it.each([
+            [
+                'non-string config fields (number, boolean, object, array)',
+                {
+                    config: {
+                        Version: 1,
+                        SiteURL: 1,
+                        SiteName: true,
+                        BuildBoards: true,
+                        HelpLink: {},
+                        ReportAProblemLink: [],
+                        FeatureFlagSessionAttributes: true,
+                    },
+                    plugins: [],
+                    license: {SkuShortName: 'enterprise'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'enterprise',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'alternate non-string config fields',
+                {
+                    config: {
+                        Version: {},
+                        SiteURL: true,
+                        SiteName: [],
+                        HelpLink: 1,
+                        ReportAProblemLink: true,
+                    },
+                    plugins: [],
+                    license: {SkuShortName: 'professional'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'professional',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'null config fields',
+                {
+                    config: {
+                        Version: null,
+                        SiteURL: null,
+                        SiteName: null,
+                        HelpLink: null,
+                        ReportAProblemLink: null,
+                    },
+                    plugins: [],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'non-object config payload',
+                {
+                    config: null,
+                    plugins: [],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'non-string license SKU',
+                {
+                    config: {Version: '10.0.0'},
+                    plugins: [],
+                    license: {SkuShortName: 123},
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: undefined,
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'non-object license payload',
+                {
+                    config: {Version: '10.0.0'},
+                    plugins: [],
+                    license: null,
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: undefined,
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'non-array plugins payload',
+                {
+                    config: {Version: '10.0.0'},
+                    plugins: {id: 'playbooks'},
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'plugins array with non-object entries',
+                {
+                    config: {Version: '10.0.0'},
+                    plugins: [null, 1, 'str', [], {id: 123}, {id: ['playbooks']}, {id: 'playbooks', version: '1.0.0'}],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: true,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'array config payload',
+                {
+                    config: ['https://example.com'],
+                    plugins: [],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'primitive config payload',
+                {
+                    config: 'not-an-object',
+                    plugins: [],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'empty string config fields',
+                {
+                    config: {
+                        Version: '',
+                        SiteURL: '',
+                        SiteName: '',
+                        BuildBoards: '',
+                        HelpLink: '',
+                        ReportAProblemLink: '',
+                        FeatureFlagSessionAttributes: '',
+                    },
+                    plugins: [],
+                    license: {SkuShortName: ''},
+                },
+                {
+                    serverVersion: '',
+                    siteURL: '',
+                    siteName: '',
+                    helpLink: '',
+                    reportProblemLink: '',
+                    licenseSku: '',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'duplicated and case-varied JSON config keys',
+                {
+                    rawConfig: '{"SiteURL":"https://example.com","SiteURL":1,"siteurl":"https://other.example.com","HelpLink":1,"HelpLink":"https://help.example.com"}',
+                    plugins: [],
+                    license: {SkuShortName: 'team'},
+                },
+                {
+                    serverVersion: undefined,
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: 'https://help.example.com',
+                    reportProblemLink: undefined,
+                    licenseSku: 'team',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                },
+            ],
+            [
+                'array license payload with session attributes flag enabled',
+                {
+                    config: {Version: '10.0.0', FeatureFlagSessionAttributes: 'true', BuildBoards: 'true'},
+                    plugins: null,
+                    license: ['advanced'],
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: undefined,
+                    hasFocalboard: true,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: false,
+                    sessionAttributesManifest: undefined,
+                },
+            ],
+            [
+                'non-array session attributes manifest payload',
+                {
+                    config: {Version: '10.0.0', FeatureFlagSessionAttributes: 'true'},
+                    plugins: [],
+                    license: {SkuShortName: 'advanced'},
+                    manifest: {name: 'client_ip_address'},
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'advanced',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: true,
+                    sessionAttributesManifest: undefined,
+                },
+            ],
+            [
+                'session attributes manifest with invalid and valid entries',
+                {
+                    config: {Version: '10.0.0', FeatureFlagSessionAttributes: 'true'},
+                    plugins: [],
+                    license: {SkuShortName: 'advanced'},
+                    manifest: [
+                        null,
+                        1,
+                        'bad',
+                        [],
+                        {name: 1, type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop']},
+                        {name: 'a', type: 2, ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop']},
+                        {name: 'b', type: 'string', ttl_seconds: '30', grace_period_seconds: 60, platforms: ['desktop']},
+                        {name: 'c', type: 'string', ttl_seconds: 30, grace_period_seconds: null, platforms: ['desktop']},
+                        {name: 'd', type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: 'desktop'},
+                        {name: 'e', type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop', 1]},
+                        {name: 'client_ip_address', type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop'], options: ['extra']},
+                    ],
+                },
+                {
+                    serverVersion: '10.0.0',
+                    siteURL: undefined,
+                    siteName: undefined,
+                    helpLink: undefined,
+                    reportProblemLink: undefined,
+                    licenseSku: 'advanced',
+                    hasFocalboard: false,
+                    hasPlaybooks: false,
+                    hasUserSurvey: false,
+                    sessionAttributesEnabled: true,
+                    sessionAttributesManifest: [
+                        {name: 'client_ip_address', type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop'], options: ['extra']},
+                    ],
+                },
+            ],
+        ])('should ignore unexpected types in %s', async (_, responses, expected) => {
+            mockEndpoints(responses);
+            const info = new ServerInfo({url: 'http://someurl.com'});
+            const remoteInfo = await info.fetchRemoteInfo();
+
+            expect(remoteInfo.serverVersion).toBe(expected.serverVersion);
+            expect(remoteInfo.siteURL).toBe(expected.siteURL);
+            expect(remoteInfo.siteName).toBe(expected.siteName);
+            expect(remoteInfo.helpLink).toBe(expected.helpLink);
+            expect(remoteInfo.reportProblemLink).toBe(expected.reportProblemLink);
+            expect(remoteInfo.licenseSku).toBe(expected.licenseSku);
+            expect(Boolean(remoteInfo.hasFocalboard)).toBe(expected.hasFocalboard);
+            expect(Boolean(remoteInfo.hasPlaybooks)).toBe(expected.hasPlaybooks);
+            expect(Boolean(remoteInfo.hasUserSurvey)).toBe(expected.hasUserSurvey);
+            expect(Boolean(remoteInfo.sessionAttributesEnabled)).toBe(expected.sessionAttributesEnabled);
+            expect(remoteInfo.sessionAttributesManifest).toEqual(expected.sessionAttributesManifest);
+        });
+    });
 });

@@ -174,6 +174,31 @@ describe('app/menus/appMenu/help', () => {
                     input: 'mailto:example@example.com',
                     expectLinkExists: false,
                 },
+                {
+                    name: 'number value',
+                    input: 1,
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'boolean value',
+                    input: true,
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'object value',
+                    input: {},
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'array value',
+                    input: [],
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'empty string',
+                    input: '',
+                    expectLinkExists: false,
+                },
             ];
 
             for (const testCase of testCases) {
@@ -330,6 +355,26 @@ describe('app/menus/appMenu/help', () => {
                 {
                     name: 'another protocol',
                     input: 'mailto:example@example.com',
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'number value',
+                    input: 1,
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'boolean value',
+                    input: true,
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'object value',
+                    input: {},
+                    expectLinkExists: false,
+                },
+                {
+                    name: 'array value',
+                    input: [],
                     expectLinkExists: false,
                 },
             ];

@@ -419,7 +419,11 @@ export class MattermostWebContentsView extends EventEmitter {
                 parsedURL,
                 false,
                 async () => {
-                    await updateServerInfos([server]);
+                    try {
+                        await updateServerInfos([server]);
+                    } catch (error) {
+                        this.log.error('Failed to update server info', {error});
+                    }
                     this.reload(loadURL);
                 },
                 () => {},

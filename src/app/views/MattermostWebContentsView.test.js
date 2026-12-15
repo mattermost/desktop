@@ -268,6 +268,9 @@ describe('main/views/MattermostWebContentsView', () => {
 
         beforeEach(() => {
             MainWindow.get.mockReturnValue(window);
+            ServerManager.getServer.mockReturnValue(server);
+            updateServerInfos.mockResolvedValue();
+            mattermostView.reload.mockClear();
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => Promise.resolve());
             getServerAPI.mockImplementation((url, isAuth, onSuccess) => onSuccess());
         });
@@ -276,6 +279,20 @@ describe('main/views/MattermostWebContentsView', () => {
             await mattermostView.retryInBackground('http://server-1.com')();
             expect(updateServerInfos).toBeCalled();
             expect(mattermostView.reload).toBeCalled();
+        });
+
+        it('should handle rejection when updateServerInfos fails', async () => {
+            updateServerInfos.mockRejectedValueOnce(new Error('update failed'));
+
+            let onSuccessResult;
+            getServerAPI.mockImplementation((url, isAuth, onSuccess) => {
+                onSuccessResult = onSuccess();
+            });
+
+            mattermostView.retryInBackground('http://server-1.com')();
+            await expect(Promise.resolve(onSuccessResult)).resolves.toBeUndefined();
+            expect(updateServerInfos).toHaveBeenCalledWith([server]);
+            expect(mattermostView.reload).toHaveBeenCalledWith('http://server-1.com');
         });
     });
 

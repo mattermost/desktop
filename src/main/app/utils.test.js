@@ -4,6 +4,7 @@
 import {screen} from 'electron';
 
 import MainWindow from 'app/mainWindow/mainWindow';
+import MenuManager from 'app/menus';
 import {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
 import {ServerInfo} from 'main/server/serverInfo';
@@ -269,9 +270,17 @@ describe('main/app/utils', () => {
             expect(ServerManager.updateRemoteInfo).not.toHaveBeenCalled();
         });
 
-        it('should record the server as unvalidated when the site URL cannot be parsed', async () => {
+        it.each([
+            'not-a-url',
+            '',
+            null,
+            1,
+            true,
+            {},
+            [],
+        ])('should record the server as unvalidated when the site URL %p cannot be parsed', async (siteURL) => {
             const mockServer = new MattermostServer({id: 'server-1', name: 'Test Server', url: 'http://localhost:8065'});
-            const data = {siteURL: 'not-a-url'};
+            const data = {siteURL};
             const mockServerInfoInstance = {
                 fetchRemoteInfo: jest.fn().mockResolvedValue(data),
                 fetchConfigData: jest.fn(),
@@ -280,7 +289,7 @@ describe('main/app/utils', () => {
 
             await updateServerInfos([mockServer]);
 
-            expect(MattermostServer).not.toHaveBeenCalledWith({name: 'temp', url: 'not-a-url'}, false);
+            expect(MattermostServer).not.toHaveBeenCalledWith({name: 'temp', url: expect.anything()}, false);
             expect(mockServerInfoInstance.fetchConfigData).not.toHaveBeenCalled();
             expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', data, false);
         });
@@ -298,6 +307,32 @@ describe('main/app/utils', () => {
 
             expect(MattermostServer).toHaveBeenCalledWith({name: 'temp', url: 'http://localhost:8065/'}, false);
             expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', data, true);
+        });
+
+        it('should still update a valid server when another server returns a non-string site URL', async () => {
+            const server1 = new MattermostServer({id: 'server-1', name: 'Server One', url: 'http://server1.example.com'});
+            const server2 = new MattermostServer({id: 'server-2', name: 'Server Two', url: 'https://server2.example.com'});
+            const data1 = {siteURL: 1};
+            const data2 = {siteURL: 'https://server2.example.com'};
+
+            ServerInfo.mockImplementation((srv) => {
+                if (srv === server1) {
+                    return {
+                        fetchRemoteInfo: jest.fn().mockResolvedValue(data1),
+                        fetchConfigData: jest.fn(),
+                    };
+                }
+                return {
+                    fetchRemoteInfo: jest.fn().mockResolvedValue(data2),
+                    fetchConfigData: jest.fn().mockResolvedValue(data2),
+                };
+            });
+
+            await updateServerInfos([server1, server2]);
+
+            expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', data1, false);
+            expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-2', data2, true);
+            expect(MenuManager.refreshMenu).toHaveBeenCalledTimes(1);
         });
     });
 });
