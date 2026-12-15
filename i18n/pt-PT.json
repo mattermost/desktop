@@ -344,7 +344,7 @@
   "renderer.downloadsDropdown.Update.ViewInstallGuide": "Ver guia de instalação",
   "renderer.downloadsDropdown.remaining.hours": "{count, plural, one {falta # hora} other {faltam # horas}}",
   "renderer.downloadsDropdown.remaining.minutes": "{count, plural, one {falta # min} other {faltam # min}}",
-  "renderer.downloadsDropdown.remaining.seconds": "{count, plural, =0 {faltam # s} one {falta # s} other {faltam # s}}",
+  "renderer.downloadsDropdown.remaining.seconds": "{count, plural, one {falta # s} other {faltam # s}}",
   "renderer.downloadsDropdownMenu.CancelDownload": "Cancelar transferência",
   "renderer.downloadsDropdownMenu.Clear": "Limpar",
   "renderer.downloadsDropdownMenu.Open": "Abrir",

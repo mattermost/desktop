@@ -6,7 +6,8 @@ import i18nManager, {I18nManager, localizeMessage} from 'main/i18nManager';
 import {app, webContents} from 'electron';
 import en from '../../i18n/en.json';
 import {languages, toMessages} from '../../i18n/i18n';
-import {resolveLanguage} from '../../i18n/languages';
+import {resolveLanguage, toIntlLocale} from '../../i18n/languages';
+import {IntlMessageFormat} from 'intl-messageformat';
 
 jest.mock('electron', () => ({
     app: {
@@ -83,6 +84,23 @@ describe('i18n/languages', () => {
 
     it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
         expect(resolveLanguage(locale)).toBeUndefined();
+    });
+
+    it.each([
+        ['pt', 'pt-PT'],
+        ['pt-BR', 'pt-BR'],
+        ['en', 'en'],
+    ])('should give react-intl %s as %s', (language, locale) => {
+        expect(toIntlLocale(language)).toBe(locale);
+    });
+
+    it.each([
+        [0, 'faltam 0 s'],
+        [1, 'falta 1 s'],
+        [2, 'faltam 2 s'],
+    ])('should pluralize European Portuguese %i with its own rules', (count, expected) => {
+        const message = new IntlMessageFormat(languages.pt.url['renderer.downloadsDropdown.remaining.seconds'], toIntlLocale('pt'));
+        expect(message.format({count})).toBe(expected);
     });
 
     it('should flatten catalog entries to their message', () => {

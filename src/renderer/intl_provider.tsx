@@ -5,6 +5,7 @@ import React from 'react';
 import {IntlProvider as BaseIntlProvider} from 'react-intl';
 
 import type {Language} from '../../i18n/i18n';
+import {toIntlLocale} from '../../i18n/languages';
 
 type State = {
     language?: Language;
@@ -39,7 +40,7 @@ export default class IntlProvider extends React.PureComponent<any, State> {
 
         return (
             <BaseIntlProvider
-                locale={this.state.language.value}
+                locale={toIntlLocale(this.state.language.value)}
                 messages={this.state.language.url}
                 textComponent='span'
                 wrapRichTextChunksInFragment={false}
