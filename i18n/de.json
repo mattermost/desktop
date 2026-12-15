@@ -68,7 +68,6 @@
   "main.menus.app.file.about": "Über {appName}",
   "main.menus.app.file.exit": "Verlassen",
   "main.menus.app.file.hide": "{appName} ausblenden",
-  "main.menus.app.file.hideOthers": "Verstecke andere",
   "main.menus.app.file.preferences": "Einstellungen…",
   "main.menus.app.file.quit": "{appName} beenden",
   "main.menus.app.file.settings": "Einstellungen…",
