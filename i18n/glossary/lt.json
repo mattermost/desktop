@@ -4,7 +4,7 @@
   },
   "view": {
     "target": "vaizdas",
-    "note": "'View limit reached' is rendered 'Pasiektas peržiūrų limitas'; use 'vaizdas' for an open server page."
+    "note": "Use 'vaizdas' for an open server page, not 'peržiūra': 'View limit reached' is 'Pasiektas vaizdų limitas', not 'Pasiektas peržiūrų limitas'."
   },
   "main window": {
     "target": "pagrindinis langas"
@@ -62,7 +62,7 @@
   },
   "zoom": {
     "target": "mastelis",
-    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. The catalog's 'Didinimas' for the Zoom menu is narrower than the term. Window > Zoom is the command that resizes the window, not magnification; it toggles the window between its own size and filling the screen, so not 'Išdidinti' (enlarge). macOS isn't localized into Lithuanian."
+    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. Window > Zoom is the command that resizes the window, not magnification; it toggles the window between its own size and filling the screen, so not 'Išdidinti' (enlarge). macOS isn't localized into Lithuanian; label it 'Perjungti lango dydį' (toggle the window size), as the catalog does."
   },
   "full screen": {
     "target": "viso ekrano režimas"
