@@ -111,23 +111,8 @@ describe('main/app/intercom', () => {
         });
 
         it.each([
-            {prefillURL: 'example.com'},
-            {prefillURL: 'example.com?x=1'},
-        ])('keeps the initial load URL on the server origin for prefill $prefillURL', async ({prefillURL}) => {
-            ServerManager.addServer.mockClear();
-            const data = {name: 'example', url: 'https://example.com'};
-            const promise = Promise.resolve(data);
-            ModalManager.addModal.mockReturnValue(promise);
-
-            handleWelcomeScreenModal(prefillURL);
-            await promise;
-
-            expect(ServerManager.addServer).toHaveBeenCalledTimes(1);
-            const initialLoadURL = ServerManager.addServer.mock.calls[0][1];
-            expect([undefined, 'https://example.com']).toContain(initialLoadURL?.origin);
-        });
-
-        it.each([
+            {prefillURL: 'example.com', serverURL: 'https://example.com', expected: 'https://example.com/'},
+            {prefillURL: 'example.com?x=1', serverURL: 'https://example.com', expected: 'https://example.com/?x=1'},
             {prefillURL: 'example.com/', serverURL: 'https://example.com', expected: 'https://example.com/'},
             {prefillURL: 'community.mattermost.com/core/channels/release-desktop-apps', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/channels/release-desktop-apps'},
             {prefillURL: 'community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka'},
