@@ -42,19 +42,6 @@ export const languageInfo: Record<string, LanguageInfo> = {
     fi: {value: 'fi', name: 'Suomi (Experimental)', order: 28},
 };
 
-// CLDR's `pt` is Brazilian Portuguese, so European Portuguese needs `pt-PT`
-// for its plural rules and date and number formats.
-const intlLocales: Record<string, string> = {
-    pt: 'pt-PT',
-};
-
-// The tag that selects a language's locale data in react-intl and Intl.
-export function toIntlLocale(value: string): string {
-    return intlLocales[value] ?? value;
-}
-
-const supportedIntlLocales = new Map(Object.keys(languageInfo).map((value) => [toIntlLocale(value), value]));
-
 // Maps an OS or browser locale such as "de-DE", "pt_PT", "nb" or "zh-Hant-HK" to
 // the closest supported language by CLDR's language matching, or undefined if
 // there is none.
@@ -63,7 +50,7 @@ export function resolveLanguage(locale: string): string | undefined {
         return undefined;
     }
     try {
-        return supportedIntlLocales.get(match([locale.replace(/_/g, '-')], [...supportedIntlLocales.keys()], ''));
+        return match([locale.replace(/_/g, '-')], Object.keys(languageInfo), '') || undefined;
     } catch {
         return undefined;
     }
