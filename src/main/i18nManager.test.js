@@ -46,9 +46,9 @@ describe('main/i18nManager', () => {
         const i18n = new I18nManager();
 
         expect(i18n.setLocale('pt-PT')).toBe(true);
-        expect(i18n.currentLanguage.value).toBe('pt');
+        expect(i18n.currentLanguage.value).toBe('pt-PT');
         expect(i18n.setLocale('ar')).toBe(false);
-        expect(i18n.currentLanguage.value).toBe('pt');
+        expect(i18n.currentLanguage.value).toBe('pt-PT');
     });
 });
 
@@ -56,7 +56,7 @@ describe('i18n/languages', () => {
     it('should offer exactly the monorepo locales', () => {
         expect(Object.keys(languages).sort()).toEqual([
             'bg', 'cs', 'da', 'de', 'en', 'en-AU', 'es', 'fa', 'fi', 'fr', 'hr', 'hu', 'it', 'ja', 'ko',
-            'lt', 'nb-NO', 'nl', 'pl', 'pt', 'pt-BR', 'ro', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW',
+            'lt', 'nb-NO', 'nl', 'pl', 'pt-BR', 'pt-PT', 'ro', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW',
         ]);
     });
 
@@ -71,7 +71,8 @@ describe('i18n/languages', () => {
         ['nb-NO', 'nb-NO'],
         ['no', 'nb-NO'],
         ['pt-BR', 'pt-BR'],
-        ['pt-PT', 'pt'],
+        ['pt-PT', 'pt-PT'],
+        ['pt_PT', 'pt-PT'],
         ['zh-CN', 'zh-CN'],
         ['zh-TW', 'zh-TW'],
         ['zh-Hant-HK', 'zh-TW'],
