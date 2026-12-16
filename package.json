@@ -72,6 +72,7 @@
       "ts",
       "tsx",
       "js",
+      "mjs",
       "jsx",
       "json"
     ],
@@ -82,6 +83,12 @@
     "testMatch": [
       "**/src/**/*.test.js",
       "**/src/**/*.test.ts"
+    ],
+    "transform": {
+      "\\.m?[jt]sx?$": "babel-jest"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(yargs|yargs-parser|cliui|string-width|strip-ansi|ansi-regex|wrap-ansi|ansi-styles|emoji-regex|get-east-asian-width|escalade|y18n)/)"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
@@ -189,7 +196,7 @@
     "uuid": "9.0.1",
     "valid-url": "1.0.9",
     "windows-focus-assist": "1.4.0",
-    "yargs": "17.7.3"
+    "yargs": "18.2.1"
   },
   "overrides": {
     "yauzl": "3.3.1"
