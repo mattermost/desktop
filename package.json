@@ -161,7 +161,7 @@
     "typescript": "5.9.3",
     "webpack": "5.113.0",
     "webpack-cli": "4.10.0",
-    "webpack-merge": "5.10.0"
+    "webpack-merge": "6.0.1"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
