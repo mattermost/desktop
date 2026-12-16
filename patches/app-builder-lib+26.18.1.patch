@@ -1,23 +1,23 @@
 diff --git a/node_modules/app-builder-lib/out/targets/MsiTarget.js b/node_modules/app-builder-lib/out/targets/MsiTarget.js
-index 6fe63f1..85e3925 100644
+index 5e6ca42..8620d9e 100644
 --- a/node_modules/app-builder-lib/out/targets/MsiTarget.js
 +++ b/node_modules/app-builder-lib/out/targets/MsiTarget.js
-@@ -215,7 +215,7 @@ class MsiTarget extends core_1.Target {
+@@ -219,7 +219,7 @@ class MsiTarget extends core_1.Target {
                  result += `>\n`;
                  const shortcutName = commonOptions.shortcutName;
                  if (isCreateDesktopShortcut) {
--                    result += `${fileSpace}  <Shortcut Id="desktopShortcut" Directory="DesktopFolder" Name="${xmlAttr(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes" Icon="${this.iconId}"/>\n`;
-+                    result += `${fileSpace}  <Shortcut Id="desktopShortcut" Directory="DesktopFolder" Name="${xmlAttr(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes"/>\n`;
+-                    result += `${fileSpace}  <Shortcut Id="desktopShortcut" Directory="DesktopFolder" Name="${(0, builder_util_1.escapeForXml)(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes" Icon="${this.iconId}"/>\n`;
++                    result += `${fileSpace}  <Shortcut Id="desktopShortcut" Directory="DesktopFolder" Name="${(0, builder_util_1.escapeForXml)(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes"/>\n`;
                  }
                  const hasMenuCategory = commonOptions.menuCategory != null;
                  const startMenuShortcutDirectoryId = hasMenuCategory ? "AppProgramMenuDir" : "ProgramMenuFolder";
-@@ -223,7 +223,7 @@ class MsiTarget extends core_1.Target {
+@@ -227,7 +227,7 @@ class MsiTarget extends core_1.Target {
                      if (hasMenuCategory) {
-                         dirs.push(`<Directory Id="${startMenuShortcutDirectoryId}" Name="ProgramMenuFolder:\\${commonOptions.menuCategory}\\"/>`);
+                         dirs.push(`<Directory Id="${startMenuShortcutDirectoryId}" Name="ProgramMenuFolder:\\${(0, builder_util_1.escapeForXml)(commonOptions.menuCategory)}\\"/>`);
                      }
--                    result += `${fileSpace}  <Shortcut Id="startMenuShortcut" Directory="${startMenuShortcutDirectoryId}" Name="${xmlAttr(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes" Icon="${this.iconId}">\n`;
-+                    result += `${fileSpace}  <Shortcut Id="startMenuShortcut" Directory="${startMenuShortcutDirectoryId}" Name="${xmlAttr(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes">\n`;
-                     result += `${fileSpace}    <ShortcutProperty Key="System.AppUserModel.ID" Value="${xmlAttr(this.packager.appInfo.id)}"/>\n`;
+-                    result += `${fileSpace}  <Shortcut Id="startMenuShortcut" Directory="${startMenuShortcutDirectoryId}" Name="${(0, builder_util_1.escapeForXml)(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes" Icon="${this.iconId}">\n`;
++                    result += `${fileSpace}  <Shortcut Id="startMenuShortcut" Directory="${startMenuShortcutDirectoryId}" Name="${(0, builder_util_1.escapeForXml)(shortcutName)}" WorkingDirectory="APPLICATIONFOLDER" Advertise="yes">\n`;
+                     result += `${fileSpace}    <ShortcutProperty Key="System.AppUserModel.ID" Value="${(0, builder_util_1.escapeForXml)(this.packager.appInfo.id)}"/>\n`;
                      result += `${fileSpace}  </Shortcut>\n`;
                  }
 diff --git a/node_modules/app-builder-lib/templates/msi/template.xml b/node_modules/app-builder-lib/templates/msi/template.xml
