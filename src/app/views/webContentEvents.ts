@@ -4,10 +4,11 @@
 import type {
     WebContents,
     Event,
+    Session,
     WebContentsWillNavigateEventParams,
     WebContentsWillRedirectEventParams,
 } from 'electron';
-import {BrowserWindow} from 'electron';
+import {BrowserWindow, session} from 'electron';
 
 import CallsWidgetWindow from 'app/callsWidgetWindow';
 import MainWindow from 'app/mainWindow/mainWindow';
@@ -33,8 +34,10 @@ import {
 } from 'common/utils/url';
 import ViewManager from 'common/views/viewManager';
 import ContextMenu from 'main/contextMenu';
+import NotificationManager from 'main/notifications';
 import allowProtocolDialog from 'main/security/allowProtocolDialog';
 import LocalNetworkAccessManager from 'main/security/localNetworkAccess';
+import {requestPluginAuthHandoff} from 'main/server/serverAPI';
 import {composeUserAgent, openExternalSafely} from 'main/utils';
 
 import {generateHandleConsoleMessage, generateWillFrameNavigate, isCustomProtocol, isMattermostProtocol, showInvalidLinkModal} from './webContentEventsCommon';
@@ -138,7 +141,70 @@ export class WebContentsEventManager {
         return {action: 'deny'};
     };
 
-    private generateNewWindowListener = (webContentsId: number, spellcheck?: boolean) => {
+    private openPopupWindow = (serverURL: URL, serializedURL: string, spellcheck: boolean | undefined, useComposedUserAgent: boolean) => {
+        let popup: BrowserWindow;
+        if (this.popupWindow) {
+            this.popupWindow.win.once('ready-to-show', () => {
+                this.popupWindow?.win.show();
+            });
+            popup = this.popupWindow.win;
+        } else {
+            this.popupWindow = {
+                win: new BrowserWindow({
+                    backgroundColor: '#fff', // prevents blurry text: https://electronjs.org/docs/faq#the-font-looks-blurry-what-is-this-and-what-can-i-do
+                    parent: MainWindow.get(),
+                    show: false,
+                    center: true,
+                    webPreferences: {
+                        spellcheck: (typeof spellcheck === 'undefined' ? true : spellcheck),
+                    },
+                }),
+                serverURL,
+            };
+
+            popup = this.popupWindow.win;
+            LocalNetworkAccessManager.registerWebContents(popup.webContents);
+            popup.webContents.on('will-redirect', (event, url) => {
+                const parsedURL = parseURL(url);
+                if (!parsedURL) {
+                    event.preventDefault();
+                    return;
+                }
+
+                if (isInternalURL(serverURL, parsedURL) && !isPluginUrl(serverURL, parsedURL) && !isManagedResource(serverURL, parsedURL)) {
+                    event.preventDefault();
+                }
+            });
+            popup.webContents.on('will-navigate', this.generateWillNavigate(popup.webContents.id));
+            popup.webContents.on('will-frame-navigate', generateWillFrameNavigate(this.log(popup.webContents.id)));
+            popup.webContents.setWindowOpenHandler(this.denyNewWindow);
+            const popupWebContentsId = popup.webContents.id;
+            popup.once('closed', () => {
+                LocalNetworkAccessManager.unregisterWebContents(popupWebContentsId);
+                if (this.popupWindow?.contextMenu) {
+                    this.popupWindow.contextMenu.dispose();
+                }
+                this.popupWindow = undefined;
+            });
+
+            this.popupWindow.contextMenu = new ContextMenu({}, popup);
+            this.popupWindow.contextMenu.reload();
+        }
+
+        popup.once('ready-to-show', () => popup.show());
+
+        if (useComposedUserAgent) {
+            // Legacy fallback for servers without plugin auth handoff so Google OAuth
+            // in the popup window continues to work.
+            popup.loadURL(serializedURL, {
+                userAgent: composeUserAgent(),
+            });
+        } else {
+            popup.loadURL(serializedURL);
+        }
+    };
+
+    private generateNewWindowListener = (webContentsId: number, spellcheck?: boolean, requestSession?: Session) => {
         return (details: Electron.HandlerDetails): {action: 'deny' | 'allow'} => {
             this.log(webContentsId).debug('new-window');
 
@@ -215,68 +281,36 @@ export class WebContentsEventManager {
             }
 
             // TODO: move popups to its own and have more than one.
-            if (isPluginUrl(serverURL, parsedURL) || isManagedResource(serverURL, parsedURL)) {
-                let popup: BrowserWindow;
-                if (this.popupWindow) {
-                    this.popupWindow.win.once('ready-to-show', () => {
-                        this.popupWindow?.win.show();
-                    });
-                    popup = this.popupWindow.win;
-                } else {
-                    this.popupWindow = {
-                        win: new BrowserWindow({
-                            backgroundColor: '#fff', // prevents blurry text: https://electronjs.org/docs/faq#the-font-looks-blurry-what-is-this-and-what-can-i-do
-                            parent: MainWindow.get(),
-                            show: false,
-                            center: true,
-                            webPreferences: {
-                                spellcheck: (typeof spellcheck === 'undefined' ? true : spellcheck),
-                            },
-                        }),
-                        serverURL,
-                    };
+            if (isPluginUrl(serverURL, parsedURL) && !isManagedResource(serverURL, parsedURL) && !isChannelExportUrl(serverURL, parsedURL)) {
+                const view = WebContentsManager.getViewByWebContentsId(webContentsId);
+                const server = view ? ServerManager.getServer(view.serverId) : undefined;
+                const remoteInfo = view ? ServerManager.getRemoteInfo(view.serverId) : undefined;
 
-                    popup = this.popupWindow.win;
-                    LocalNetworkAccessManager.registerWebContents(popup.webContents);
-                    popup.webContents.on('will-redirect', (event, url) => {
-                        const parsedURL = parseURL(url);
-                        if (!parsedURL) {
-                            event.preventDefault();
-                            return;
-                        }
-
-                        if (isInternalURL(serverURL, parsedURL) && !isPluginUrl(serverURL, parsedURL) && !isManagedResource(serverURL, parsedURL)) {
-                            event.preventDefault();
-                        }
-                    });
-                    popup.webContents.on('will-navigate', this.generateWillNavigate(popup.webContents.id));
-                    popup.webContents.on('will-frame-navigate', generateWillFrameNavigate(this.log(popup.webContents.id)));
-                    popup.webContents.setWindowOpenHandler(this.denyNewWindow);
-                    const popupWebContentsId = popup.webContents.id;
-                    popup.once('closed', () => {
-                        LocalNetworkAccessManager.unregisterWebContents(popupWebContentsId);
-                        if (this.popupWindow?.contextMenu) {
-                            this.popupWindow.contextMenu.dispose();
-                        }
-                        this.popupWindow = undefined;
-                    });
-
-                    this.popupWindow.contextMenu = new ContextMenu({}, popup);
-                    this.popupWindow.contextMenu.reload();
+                if (remoteInfo && remoteInfo.pluginAuthHandoffEnabled === false) {
+                    this.log(webContentsId).debug('Server does not advertise plugin auth handoff support, falling back to popup window');
+                    this.openPopupWindow(serverURL, serializedURL, spellcheck, true);
+                    return {action: 'deny'};
                 }
 
-                popup.once('ready-to-show', () => popup.show());
+                const isHandoffCapable = remoteInfo?.pluginAuthHandoffEnabled === true;
+                const targetPath = `${parsedURL.pathname}${parsedURL.search}`;
+                const handoffSession = requestSession ?? view?.getWebContentsView?.()?.webContents?.session ?? session.defaultSession;
 
-                if (isManagedResource(serverURL, parsedURL)) {
-                    popup.loadURL(serializedURL);
-                } else {
-                    // currently changing the userAgent for popup windows to allow plugins to go through google's oAuth
-                    // should be removed once a proper oAuth2 implementation is setup.
-                    popup.loadURL(serializedURL, {
-                        userAgent: composeUserAgent(),
+                requestPluginAuthHandoff(serverURL, targetPath, handoffSession).
+                    then((handoffURL) => {
+                        openExternalSafely(handoffURL.toString(), showInvalidLinkModal);
+                        NotificationManager.displayPluginAuthHandoff(server?.name);
+                    }).
+                    catch((err) => {
+                        this.log(webContentsId).warn('Plugin auth handoff unavailable, falling back to popup window', err);
+                        this.openPopupWindow(serverURL, serializedURL, spellcheck, !isHandoffCapable);
                     });
-                }
 
+                return {action: 'deny'};
+            }
+
+            if (isManagedResource(serverURL, parsedURL) || isChannelExportUrl(serverURL, parsedURL)) {
+                this.openPopupWindow(serverURL, serializedURL, spellcheck, !isManagedResource(serverURL, parsedURL));
                 return {action: 'deny'};
             }
 
@@ -325,7 +359,7 @@ export class WebContentsEventManager {
         contents.on('will-redirect', willRedirect);
 
         const spellcheck = Config.useSpellChecker;
-        const newWindow = this.generateNewWindowListener(contents.id, spellcheck);
+        const newWindow = this.generateNewWindowListener(contents.id, spellcheck, contents.session);
         contents.setWindowOpenHandler(newWindow);
 
         // Defer handling of new popup windows to PluginsPopUpsManager. These still need to be

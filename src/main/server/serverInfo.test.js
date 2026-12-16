@@ -131,5 +131,28 @@ describe('main/server/serverInfo', () => {
             expect(info.remoteInfo.sessionAttributesEnabled).toBe(false);
             expect(info.remoteInfo.sessionAttributesManifest).toBeUndefined();
         });
+
+        it('should set pluginAuthHandoffEnabled based on FeatureFlagPluginAuthHandoff', async () => {
+            const infoEnabled = new ServerInfo({url: 'http://someurl.com'});
+            getServerAPI.mockImplementation((url, auth, success) => {
+                success(JSON.stringify({FeatureFlagPluginAuthHandoff: 'true'}));
+            });
+            await infoEnabled.fetchConfigData();
+            expect(infoEnabled.remoteInfo.pluginAuthHandoffEnabled).toBe(true);
+
+            const infoDisabled = new ServerInfo({url: 'http://someurl.com'});
+            getServerAPI.mockImplementation((url, auth, success) => {
+                success(JSON.stringify({FeatureFlagPluginAuthHandoff: 'false'}));
+            });
+            await infoDisabled.fetchConfigData();
+            expect(infoDisabled.remoteInfo.pluginAuthHandoffEnabled).toBe(false);
+
+            const infoAbsent = new ServerInfo({url: 'http://someurl.com'});
+            getServerAPI.mockImplementation((url, auth, success) => {
+                success(JSON.stringify({Version: '10.0.0'}));
+            });
+            await infoAbsent.fetchConfigData();
+            expect(infoAbsent.remoteInfo.pluginAuthHandoffEnabled).toBe(false);
+        });
     });
 });

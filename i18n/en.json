@@ -539,6 +539,18 @@
     "defaultMessage": "Download Complete",
     "description": "Title of the operating-system notification shown on macOS and Linux when a file download finishes; the body is just the file name. On Windows the title is the server name instead and this text is part of the body."
   },
+  "main.notifications.pluginAuthHandoff.body": {
+    "defaultMessage": "Continue authentication in your default browser.",
+    "description": "Body of the operating-system notification shown when a plugin authentication flow is handed off to the system browser and no server display name is available."
+  },
+  "main.notifications.pluginAuthHandoff.bodyWithServer": {
+    "defaultMessage": "Continue authentication in your default browser for {serverName}.",
+    "description": "Body of the operating-system notification shown when a plugin authentication flow is handed off to the system browser; {serverName} is the display name of the Mattermost server (not translated)."
+  },
+  "main.notifications.pluginAuthHandoff.title": {
+    "defaultMessage": "Opened in your browser",
+    "description": "Title of the operating-system notification shown after the desktop app hands off a plugin authentication link to the user's default web browser."
+  },
   "main.notifications.serverModal.body": {
     "defaultMessage": "Switch to this server to respond.",
     "description": "Body of the operating-system notification shown when a server that is not currently in view (or whose window is not focused) opens a dialog that needs the user's answer, e.g. a permission request or login prompt. Clicking the notification shows the app and switches to that server. 'Respond' means answer that dialog, not reply to a message."

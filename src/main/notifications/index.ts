@@ -251,6 +251,46 @@ class NotificationManager {
         notification.show();
     }
 
+    public async displayPluginAuthHandoff(serverName?: string) {
+        if (!Notification.isSupported()) {
+            log.debug('notification not supported for plugin auth handoff feedback');
+            return;
+        }
+        if (shouldSuppressForDoNotDisturb(await getDoNotDisturb())) {
+            return;
+        }
+
+        const notificationKey = `pluginAuthHandoff-${serverName ?? 'default'}`;
+        const body = serverName ?
+            localizeMessage({
+                id: 'main.notifications.pluginAuthHandoff.bodyWithServer',
+                defaultMessage: 'Continue authentication in your default browser for {serverName}.',
+            }, {serverName}) :
+            localizeMessage({
+                id: 'main.notifications.pluginAuthHandoff.body',
+                defaultMessage: 'Continue authentication in your default browser.',
+            });
+
+        const notification = new Notification({
+            title: localizeMessage({
+                id: 'main.notifications.pluginAuthHandoff.title',
+                defaultMessage: 'Opened in your browser',
+            }),
+            body,
+            silent: true,
+        });
+        this.allActiveNotifications?.set(notificationKey, notification);
+
+        notification.on('close', () => {
+            this.allActiveNotifications?.delete(notificationKey);
+        });
+
+        notification.on('failed', () => {
+            this.allActiveNotifications?.delete(notificationKey);
+        });
+        notification.show();
+    }
+
     public async displayUpgrade(version: string, handleUpgrade: () => void) {
         if (!Notification.isSupported()) {
             log.error('notification not supported');
