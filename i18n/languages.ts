@@ -36,7 +36,7 @@ export const languageInfo: Record<string, LanguageInfo> = {
     hr: {value: 'hr', name: 'Hrvatski (Experimental)', order: 24},
     lt: {value: 'lt', name: 'Lietuvių (Experimental)', order: 25},
     'nb-NO': {value: 'nb-NO', name: 'Norsk bokmål (Experimental)', order: 26},
-    pt: {value: 'pt', name: 'Português (Portugal) (Experimental)', order: 27},
+    'pt-PT': {value: 'pt-PT', name: 'Português (Portugal) (Experimental)', order: 27},
     fi: {value: 'fi', name: 'Suomi (Experimental)', order: 28},
 };
 
