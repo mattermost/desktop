@@ -30,15 +30,15 @@ Reference: the "electron-builder" and "Key scripts" sections of `AGENTS.md`.
   file, MSI properties or install scope.
 - `packaged-files`: changes which files are packed or unpacked from the asar,
   or the app ID or product name.
-- `release-script-change`: changes `release.sh`, version patching or the release
-  and nightly workflows.
 - `build-config-defaults`: changes `buildConfig.ts` defaults (default servers,
   update notifications, managed resources, allowed protocols) used for white
   labelling.
 
 ## Low
 
-- `release-notes-or-messages`: release markdown and post text.
+- `release-automation-and-notes`: release scripts (`release.sh`, version
+  patching, artifact copying), nightly or PR build workflow plumbing with no
+  signing, secret or update-source changes, and release markdown or post text.
 - `refactor-same-behavior`: a rename, move or refactor that keeps the output.
 
 ## Focus hints

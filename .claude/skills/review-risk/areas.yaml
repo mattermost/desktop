@@ -25,7 +25,6 @@ areas:
       - "src/app/preload/externalAPI.ts"
       - "src/types/externalAPI.ts"
       - "api-types/index.ts"
-      - "api-types/package.json"
 
   - id: navigation-and-links
     name: Navigation, deep links and URL trust
@@ -186,6 +185,7 @@ areas:
     paths:
       - "package.json"
       - "package-lock.json"
+      - "api-types/package.json"
       - "webpack.config.*.js"
       - "babel.config.js"
       - "tsconfig.json"
@@ -202,6 +202,7 @@ areas:
     paths:
       - ".github/**"
       - "e2e/**"
+      - "src/jest/**"
       - "src/main/e2e/**"
       - ".cursor/**"
       - ".gitlab-ci.yml"

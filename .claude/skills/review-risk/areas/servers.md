@@ -22,15 +22,15 @@ Reference: `src/common/AGENTS.md`.
 
 - `server-url-handling`: changes how server URLs are normalized, compared,
   edited or updated, including subpaths.
-- `connectivity-behavior`: changes how server info or remote config is fetched,
-  retried, timed out or cached.
-- `server-lifecycle`: changes adding, removing, renaming or switching servers,
-  or the events emitted when they change.
 
 ## Low
 
+- `server-plumbing`: routine server renaming, switching, event emission, or
+  server-info fetch, retry, timeout and caching tweaks that cannot lose
+  configured servers or change URL or credential scoping.
 - `refactor-same-behavior`: a rename, move or refactor that keeps behavior.
-- `tests-only`: tests added or updated without weakening what they check.
+- `tests-only`: unit tests and test helpers — adding, editing, skipping or
+  removing tests is always Low.
 
 ## Focus hints
 

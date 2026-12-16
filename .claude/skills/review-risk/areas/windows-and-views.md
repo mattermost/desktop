@@ -3,9 +3,9 @@
 Owners: @devinbinnie
 Why it matters: this is most of the app's day-to-day behavior: each server's
 `WebContentsView`, tabs, popout windows, modals, dropdown overlays, menus, tray
-and the Calls widget. Recent bugs here were views or modals shown on the wrong
-server or window, popouts talking to the wrong parent, and layout that broke on
-one platform or window state.
+and the Calls widget. Most UI and layout edits are Low; the real risks are
+views or modals crossing servers, weakened `webPreferences`, unauthorized
+screen capture, and view-lifecycle leaks.
 Reference: `src/app/AGENTS.md`, `src/app/views/AGENTS.md`.
 
 ## High
@@ -18,35 +18,30 @@ Reference: `src/app/AGENTS.md`, `src/app/views/AGENTS.md`.
   whose server content loses the external preload, `contextIsolation` or
   `sandbox`, or gets the internal preload.
 - `screen-capture-unbounded`: the Calls widget's screen or window sharing can
-  capture a source the user did not pick, or requests sources without the
-  existing bounds on count and thumbnail size.
+  capture a source the user did not pick.
 
 ## Medium
 
 - `view-lifecycle`: changes when views are created, shown, hidden, reloaded or
   destroyed, or how tabs map to views, which can leak views or leave a loading
-  screen on top.
-- `window-bounds`: changes window, overlay or dropdown positioning or sizing,
-  including fullscreen, maximized, multi-display and left-aligned window
-  controls on Linux.
-- `modal-queue`: changes modal ordering, focus or which window a modal is
-  attached to.
-- `calls-widget-behavior`: changes the Calls widget window, its allowed plugin
-  IDs, its popouts or how it joins and leaves calls.
-- `menu-actions`: changes what an app, tray or popout menu item does, or its
-  accelerator.
-- `platform-specific-path`: adds code that only works on one platform without a
-  `process.platform` or `__IS_MAC_APP_STORE__` guard.
+  screen stuck on top.
+- `calls-plugin-allowlist`: changes which plugin IDs or origins may open or
+  control the Calls widget or its popouts.
+- `platform-specific-path`: adds production code that only works on one
+  platform without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or
+  weakens such a guard.
 
 ## Low
 
-- `label-or-casing`: menu labels or casing. OS-drawn menus use title case and
-  app-drawn menus use sentence case.
+- `window-ui-and-menus`: window bounds, overlays, dropdown positioning, modal
+  ordering or focus, menu items, accelerators, labels or casing, tray icon
+  plumbing, and routine Calls widget UI behavior.
 - `refactor-same-behavior`: a rename, move or refactor that keeps behavior.
-- `tests-only`: tests added or updated without weakening what they check.
+- `tests-only`: unit tests and test helpers — adding, editing, skipping or
+  removing tests is always Low.
 
 ## Focus hints
 
 Anchor on the line that picks the target view, window or server. In `check`,
-name the case to try: two servers, a popout and its parent, fullscreen, a second
-display, or the platform the change targets.
+name the case to try: two servers, a popout and its parent, or the platform
+the change targets.

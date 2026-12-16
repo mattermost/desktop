@@ -11,27 +11,27 @@ tests outside an area's folders, and assets.
   input sanitization.
 - `data-loss`: can delete, overwrite or corrupt user data on disk (config,
   downloads, secure storage, app state) without a migration path.
-- `breaking-contract`: breaks a contract something outside the change relies
-  on: the `DesktopAPI` the web app calls, a config or policy key, a
-  command-line flag, or an IPC payload shared by main and renderer.
+- `breaking-contract`: breaks an external contract something outside the app
+  bundle relies on: the `DesktopAPI` the web app calls, a persisted config or
+  GPO/MDM policy key, or a command-line flag.
 
 ## Medium
 
-- `behavior-change`: changes what existing production code does for users or
-  admins.
-- `platform-specific`: adds code that only works on one platform without a
-  `process.platform` or `__IS_MAC_APP_STORE__` guard, or changes such a guard.
+- `behavior-change`: changes existing production behavior for users or admins in
+  a way that could regress core functionality.
+- `platform-specific`: adds production code that only works on one platform
+  without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or weakens such
+  a guard.
 - `concurrency`: adds or changes timers, shared mutable state, event ordering,
   caching or retries across views or windows.
-- `hot-path-cost`: adds work that runs per message, per notification, per
-  navigation, or on a timer across all views.
-- `error-handling`: changes how errors are handled, so a failure may be
-  swallowed, retried differently or shown to users differently.
 
 ## Low
 
-- `no-behavior-change`: a refactor, rename or move that keeps behavior.
+- `tests`: unit or E2E test files, test helpers, fixtures, mocks, and Jest or
+  Playwright setup — adding, editing, skipping or removing tests is always Low.
+- `no-behavior-change`: a refactor, rename, move or type-only change that keeps
+  behavior.
 - `unreachable-addition`: new code that no existing code path calls yet.
-- `non-production`: comments, log wording, developer tooling, test helpers, or
-  tests added or updated without weakening what they check.
+- `non-production`: comments, log wording, linter or editor config, and
+  developer tooling.
 - `assets`: icons, images, fonts and sounds.

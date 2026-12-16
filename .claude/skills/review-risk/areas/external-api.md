@@ -42,7 +42,7 @@ arguments" section of `AGENTS.md`, and the `externalAPI.ts` instructions in
   `ipcRenderer.on` blocks) starts sending page-controlled data to the main
   process.
 - `api-types-drift`: changes a `desktopAPI` method without the matching change
-  to `api-types/index.ts`, or bumps the `@mattermost/desktop-api` version.
+  to `api-types/index.ts`.
 - `api-behavior-change`: changes what an existing method does, its timing, or
   when it fires, in a way the web app can observe.
 

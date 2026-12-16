@@ -20,8 +20,8 @@ Reference: `src/app/views/AGENTS.md` and the navigation instructions in
   origin and popup checks, or lets a plugin popup navigate off its server.
 - `url-trust-loosened`: changes a URL comparison or parser in `url.ts`
   (`parseURL`, `isTrustedURL`, `isInternalURL`, `isUrlType` or the subpath
-  comparisons) so
-  that more URLs are treated as internal or trusted, including on a parse error.
+  comparisons) so that more URLs are treated as internal or trusted, including
+  on a parse error.
 - `external-open-unsafe`: a URL reaches `shell.openExternal` without the
   protocol allowlist in `allowProtocolDialog.ts`, or the allowlist grows by
   default.
@@ -40,11 +40,11 @@ Reference: `src/app/views/AGENTS.md` and the navigation instructions in
   other modules depend on.
 - `protocol-dialog-change`: changes the protocol allowlist prompt or how its
   decisions persist.
-- `error-path-change`: changes what happens when opening a link or navigating
-  fails.
 
 ## Low
 
+- `error-path-change`: non-security fallback or error-path tweaks when opening
+  a link or navigating fails.
 - `refactor-same-checks`: a rename, move or refactor that keeps every check
   and its order.
 - `logging-only`: log wording, without logging full URLs that carry tokens.

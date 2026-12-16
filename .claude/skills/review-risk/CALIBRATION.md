@@ -10,15 +10,26 @@ something a failing check would catch.
   fail CI.
 - CodeQL scans every PR to `master`.
 - Non-draft PRs to `master` get the `E2E/Run` label and run the Playwright E2E
-  suite on each OS, but a maintainer can waive it with `E2E/Override`, and the
-  suite does not cover signed installers, upgrades from older versions, Mac App
-  Store builds, GPO or MDM policies, or more than one real server.
+  suite on each OS, though the suite does not cover signed installers, upgrades
+  from older versions, Mac App Store builds, GPO or MDM policies, or more than
+  one real server.
 - Nothing in PR CI checks Electron fuses, entitlements, signing, or that an
   existing user's `config.json` still loads.
 
-Most PRs are app plumbing (windows, tabs, menus, settings, modals) and are Low
-or Medium. High is for the trust boundaries: `externalAPI.ts` and its handlers,
-navigation guards and URL trust, certificate, permission and secret decisions,
-Electron fuses, entitlements and signing, and changes that can break existing
-user config. Security fixes in those areas are usually cherry-picked to every
-supported release branch, so a mistake there ships widely.
+Tests and test infrastructure are always **Low**: adding, editing, skipping or
+removing unit or E2E tests, changing mocks, fixtures, Jest or Playwright setup,
+or changing CI test workflows, triggers or status gates never escalates an area
+to Medium or High.
+
+Most PRs are routine UI or app plumbing (windows, bounds, menus, modals,
+settings copy, internal IPC, developer tooling, docs, tests) and are **Low**.
+**Medium** is for changes where a mistake would noticeably hurt users or
+operations (startup order, view lifecycle, unguarded platform-specific code,
+installer or packaging changes, Electron or runtime dependency upgrades,
+download integrity, server URL handling, i18n placeholder changes). **High** is
+reserved for trust boundaries (`externalAPI.ts` and its handlers, `Validator.ts`
+IPC rules, navigation guards and URL/deep-link trust, certificate, permission
+and secret decisions), Electron fuses, entitlements, signing and auto-update
+sources, privacy or secret leaks, and changes that can corrupt existing user
+config or data. Security fixes in those areas are usually cherry-picked to
+every supported release branch, so a mistake there ships widely.

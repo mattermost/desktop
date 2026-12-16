@@ -10,9 +10,11 @@ read this file: the `review-risk` app gives its assessor the shared contract in
 its prompt and this policy through its own tools.
 
 1. **Load the policy from `master`, never your working tree.** A PR is judged
-   by the policy on the default branch, not by one it changes. Read
-   `areas.yaml`, `CALIBRATION.md`, `general.md` and every `areas/<id>.md` with
-   `git show origin/master:.claude/skills/review-risk/<file>`.
+   by the policy on the default branch, not by one it changes. First fetch
+   `master` from the canonical `mattermost/desktop` remote (`origin`, or
+   `upstream` in a fork: `git fetch <remote> master`), then read `areas.yaml`,
+   `CALIBRATION.md`, `general.md` and every `areas/<id>.md` with
+   `git show <remote>/master:.claude/skills/review-risk/<file>`.
 2. **Read the contract.** What each tier means, how the PR's tier is computed
    and how to assess an area are the same for every repository, and live in
    the app, not here: `apps/review-risk/src/workflows/assess/policy/contract.ts`
@@ -20,9 +22,9 @@ its prompt and this policy through its own tools.
 3. **Map the files.** Drop files on the `ignore` list, assign each remaining
    changed file to every area whose `paths` match it, and put files no area
    matches in the area `general`, rated against `general.md`.
-4. **Assess.** Read the diff against `origin/master` and rate each area against
-   its rubric as the contract says, then apply each area's `floor`. Do not
-   build, install or run anything.
+4. **Assess.** Read the diff against `<remote>/master` and rate each area
+   against its rubric as the contract says, then apply each area's `floor`. Do
+   not build, install or run anything.
 5. **Report in prose.** For each area give its tier and why, then the changes a
    reviewer should look at with file and line ranges, then the PR's tier and the
    reason. Submit nothing and post nothing.

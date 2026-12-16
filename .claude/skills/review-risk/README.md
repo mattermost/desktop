@@ -64,11 +64,12 @@ assessments that start after it merges to `master`.
 | `renderer-ui` | Low | The React UI for internal views |
 | `packaging-and-release` | Low | Fuses, entitlements, installers, update check and release workflows |
 | `build-and-dependencies` | Low | `package.json`, webpack, Electron upgrades and patches |
-| `ci-and-e2e` | Low | Workflows, E2E tests and the test hooks in `src/main/e2e/` |
+| `ci-and-e2e` | Low | CI workflows, Jest/E2E tests and the test hooks in `src/main/e2e/` |
 | `docs-and-translations` | Low | Markdown and the `i18n/` catalogs and pipeline |
 
 The three Medium floors list production files only, so a test-only change in
-those folders is not raised by the floor.
+those folders is not raised by the floor. Tests and test infrastructure are
+always Low.
 
 ## `areas.yaml`
 

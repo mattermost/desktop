@@ -9,31 +9,29 @@ Reference: the "Webpack", "Native Node modules" and "Patches" sections of
 
 ## High
 
-- `native-module-wiring`: adds a native Node module without declaring it as a
-  webpack external in `webpack.config.main.js` and listing it in
-  `electron-builder.ts` (`files` and `asarUnpack`).
 - `install-script-added`: adds a dependency or `postinstall` step that downloads
-  or runs code at install time on developer machines and CI.
+  or runs untrusted code at install time on developer machines and CI.
 
 ## Medium
 
 - `electron-upgrade`: upgrades Electron, which can change permission names,
   navigation events and web preferences.
+- `native-module-wiring`: adds or changes a native Node module's webpack
+  external in `webpack.config.main.js` or its `electron-builder.ts` packaging
+  (`files` and `asarUnpack`).
 - `new-dependency`: adds a runtime dependency, or upgrades one by a major
   version.
-- `patch-change`: adds or changes a `patch-package` patch, or upgrades a patched
-  dependency so the patch filename no longer matches its version.
-- `webpack-define-change`: adds or changes a `DefinePlugin` constant, which must
-  also be in the jest `globals` in `package.json`.
-- `toolchain-change`: changes the Node version, TypeScript or Babel config, or
-  webpack entry points.
+- `patch-change`: adds or changes a `patch-package` patch affecting shipped
+  runtime code.
 
 ## Low
 
-- `dev-dependency-bump`: minor or patch bumps of dev dependencies.
+- `dev-dependency-bump`: dev dependency bumps, and minor or patch bumps of
+  runtime dependencies or `@mattermost/desktop-api` package metadata.
 - `lockfile-only`: lockfile changes that follow a `package.json` change in the
   same PR.
-- `script-alias`: npm script renames or additions for local development.
+- `build-and-toolchain`: `tsconfig.json`, `babel.config.js`, `.nvmrc`,
+  `Makefile`, `DefinePlugin` constants, webpack tweaks and npm scripts.
 
 ## Focus hints
 

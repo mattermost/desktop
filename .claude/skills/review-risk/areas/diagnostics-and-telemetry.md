@@ -18,18 +18,16 @@ Reference: `src/main/diagnostics/AGENTS.md`, `src/main/diagnostics/README.md`.
 
 ## Medium
 
-- `diagnostics-step-change`: adds or changes a diagnostics step, especially one
-  that reads config, sessions or the network.
-- `log-level-or-rotation`: changes log levels, log file location, rotation or
-  which modules log at debug.
-- `performance-sampling`: changes what the performance monitor samples or how
-  often, which can cost CPU on every view.
+- `diagnostics-step-change`: adds or changes a diagnostics step that reads
+  config, sessions, the file system or the network.
 
 ## Low
 
-- `log-wording`: log message wording that adds no data.
+- `logging-and-sampling`: log wording, log levels, rotation tweaks, or
+  performance monitor sampling adjustments that add no sensitive data.
 - `refactor-same-behavior`: a rename, move or refactor that keeps behavior.
-- `tests-only`: tests added or updated without weakening what they check.
+- `tests-only`: unit tests and test helpers — adding, editing, skipping or
+  removing tests is always Low.
 
 ## Focus hints
 

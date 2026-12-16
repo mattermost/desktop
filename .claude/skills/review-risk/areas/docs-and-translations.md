@@ -1,10 +1,9 @@
 # Docs and translations
 
 Owners: @devinbinnie, @lieut-data
-Why it matters: these files do not ship as app code, so most changes need only
-an acknowledgement. The exceptions are a placeholder change that breaks every
-locale, a change to the translation pipeline's configuration, and docs that
-change steps admins follow.
+Why it matters: these files do not ship as app code, so almost every change is
+Low. The exceptions are committed secrets and ICU placeholder changes in
+`i18n/en.json` that break rendering across every translated locale.
 Reference: `i18n/README.md`, `i18n/glossary/README.md`.
 
 ## High
@@ -16,20 +15,16 @@ Reference: `i18n/README.md`, `i18n/glossary/README.md`.
 
 - `i18n-placeholder-changed`: changes or removes a placeholder such as `{name}`,
   or the plural or select structure, of an existing message in `i18n/en.json`.
-- `pipeline-config`: changes `i18n/config.json`, `i18n/baseline.json`, the
-  catalog check (`scripts/check_i18n.mjs`) or the formatter
-  (`scripts/i18n_formatter.js`).
-- `admin-procedure-docs`: changes steps admins follow for GPO, MDM, installers,
-  upgrades or security settings.
-- `agent-instructions`: changes `AGENTS.md` files that tell coding agents how
-  to handle security-sensitive code, such as IPC validation rules.
 
 ## Low
 
-- `docs-content`: documentation text, images and examples.
+- `docs-content`: documentation text, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
+  images and examples.
 - `translations`: new or edited translation strings that keep their
   placeholders, including catalog updates from the translation pipeline.
-- `glossary`: glossary terms and notes.
+- `i18n-tooling-and-glossary`: `i18n/config.json`, `i18n/baseline.json`,
+  `scripts/check_i18n.mjs`, `scripts/i18n_formatter.js`, and glossary terms or
+  notes.
 
 ## Focus hints
 

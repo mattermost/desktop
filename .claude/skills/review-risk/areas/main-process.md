@@ -12,38 +12,41 @@ sections of `AGENTS.md`, `src/main/AGENTS.md`.
 - `security-hook-change`: changes an app-wide security hook in
   `initialize.ts` or `app.ts`: the `certificate-error` or
   `select-client-certificate` handlers, the `mattermost-desktop` protocol
-  handler, pre-auth header injection in `webRequest`, or
-  `setPermissionRequestHandler`.
+  handler, pre-auth header injection in `webRequest`,
+  `setPermissionRequestHandler`, or deep-link validation in `second-instance`
+  and `open-url`.
 - `unvalidated-ipc-handler`: registers or changes an `ipcMain` handler for a
   channel sent from `externalAPI.ts` that reads caller-supplied arguments
   without `ipcValidate`.
 - `web-preferences-weakened`: disables `contextIsolation` or `sandbox`, enables
   `nodeIntegration`, or turns off `webSecurity` for any web contents.
-- `single-instance-broken`: changes the single-instance lock or the
-  `second-instance` and `open-url` handling so a second launch or a deep link
-  can start a second app instance or skip validation.
 
 ## Medium
 
 - `startup-order-change`: reorders startup in `initialize.ts` or `app.ts`
   (config load, `app.whenReady`, window creation, handler registration), or
   adds work that can block or throw before the main window shows.
-- `new-ipc-channel`: adds an IPC channel or handler used only by internal views
-  through `internalAPI.js`, or changes a payload shape both sides rely on.
-- `platform-specific-path`: adds code that only works on one platform without a
-  `process.platform` or `__IS_MAC_APP_STORE__` guard, or changes such a guard.
-- `quit-and-relaunch`: changes quit, relaunch, auto-launch (`AutoLauncher.ts`)
-  or crash handling (`CriticalErrorHandler.ts`).
+- `single-instance-broken`: changes the single-instance lock or
+  `second-instance` handling so a second launch can start a duplicate app
+  instance against the same `userData` directory.
+- `platform-specific-path`: adds production code that only works on one
+  platform without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or
+  weakens such a guard.
 - `singleton-wiring`: adds an import that creates a circular dependency between
   singletons, such as `webContentsManager.ts` importing `TabManager` or
-  `PopoutManager`, or changes when a singleton initializes.
+  `PopoutManager`, or breaks singleton initialization order.
 
 ## Low
 
+- `internal-ipc-change`: adds or updates an IPC channel or handler used only by
+  internal views through `internalAPI.js`.
+- `lifecycle-or-plumbing`: routine quit, relaunch, auto-launch
+  (`AutoLauncher.ts`), crash reporting (`CriticalErrorHandler.ts`), context
+  menu, theme, locale or user-activity plumbing.
 - `refactor-same-behavior`: a rename, move or refactor that keeps behavior and
   registration order.
-- `menu-or-theme-tweak`: context menu entries, theme or locale plumbing with no
-  change to IPC or startup.
+- `tests-only`: unit tests and test helpers — adding, editing, skipping or
+  removing tests is always Low.
 
 ## Focus hints
 
