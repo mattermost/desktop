@@ -36,6 +36,10 @@ module.exports = {
             test: /\.(js|jsx|ts|tsx)?$/,
             exclude: /node_modules/,
             loader: 'babel-loader',
+        }, {
+            test: /\.m?js$/,
+            include: /node_modules/,
+            resolve: {fullySpecified: false},
         }],
     },
     devtool: isProduction ? undefined : 'inline-source-map',

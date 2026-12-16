@@ -165,7 +165,7 @@
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
-    "@floating-ui/react": "0.26.28",
+    "@floating-ui/react": "0.27.20",
     "@formatjs/intl-localematcher": "0.5.10",
     "@mattermost/compass-icons": "0.1.67",
     "@sentry/electron": "7.20.2",
