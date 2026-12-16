@@ -19,7 +19,9 @@ something a failing check would catch.
 Tests and test infrastructure are always **Low**: adding, editing, skipping or
 removing unit or E2E tests, changing mocks, fixtures, Jest or Playwright setup,
 or changing CI test workflows, triggers or status gates never escalates an area
-to Medium or High.
+to Medium or High, except when removing or bypassing a `NODE_ENV === 'test'`
+guard lets a test hook run in a production build (see `areas/ci-and-e2e.md` and
+`areas/external-api.md`).
 
 Most PRs are routine UI or app plumbing (windows, bounds, menus, modals,
 settings copy, internal IPC, developer tooling, docs, tests) and are **Low**.

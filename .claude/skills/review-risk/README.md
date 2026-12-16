@@ -69,7 +69,7 @@ assessments that start after it merges to `master`.
 
 The three Medium floors list production files only, so a test-only change in
 those folders is not raised by the floor. Tests and test infrastructure are
-always Low.
+always Low, except an ungated test hook that runs in a production build.
 
 ## `areas.yaml`
 

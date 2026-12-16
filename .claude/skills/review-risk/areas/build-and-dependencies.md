@@ -11,6 +11,9 @@ Reference: the "Webpack", "Native Node modules" and "Patches" sections of
 
 - `install-script-added`: adds a dependency or `postinstall` step that downloads
   or runs untrusted code at install time on developer machines and CI.
+- `breaking-api-package`: breaks the published `@mattermost/desktop-api`
+  package manifest in `api-types/package.json` (`name`, `main`, `types`,
+  `files`, or narrower `peerDependencies`).
 
 ## Medium
 
@@ -26,8 +29,8 @@ Reference: the "Webpack", "Native Node modules" and "Patches" sections of
 
 ## Low
 
-- `dev-dependency-bump`: dev dependency bumps, and minor or patch bumps of
-  runtime dependencies or `@mattermost/desktop-api` package metadata.
+- `dev-dependency-bump`: dev dependency bumps, minor or patch bumps of runtime
+  dependencies, and version-only bumps in `api-types/package.json`.
 - `lockfile-only`: lockfile changes that follow a `package.json` change in the
   same PR.
 - `build-and-toolchain`: `tsconfig.json`, `babel.config.js`, `.nvmrc`,
