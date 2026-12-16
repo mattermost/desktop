@@ -120,7 +120,7 @@
     "@babel/preset-env": "7.29.20",
     "@babel/preset-react": "7.29.17",
     "@babel/preset-typescript": "7.29.17",
-    "@electron/fuses": "1.8.0",
+    "@electron/fuses": "2.1.3",
     "@formatjs/cli": "6.23.8",
     "@formatjs/icu-messageformat-parser": "2.11.4",
     "@mattermost/desktop-api": "file:api-types",
