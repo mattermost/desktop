@@ -504,10 +504,28 @@ describe('main/views/webContentsEvents', () => {
             expect(webContentsEventManager.popupWindow).toBeUndefined();
             expect(requestPluginAuthHandoff).toHaveBeenCalledWith(new URL('http://server-1.com'), '/plugins/myplugin/login?foo=bar', viewSession);
 
-            await Promise.resolve();
-            expect(openExternalSafely).toHaveBeenCalledWith(handoffURL.toString(), showInvalidLinkModal);
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(openExternalSafely).toHaveBeenCalledWith(handoffURL.toString(), expect.any(Function));
             expect(NotificationManager.displayPluginAuthHandoff).toHaveBeenCalledWith('Hub Server');
             expect(composeUserAgent).not.toHaveBeenCalled();
+        });
+
+        it('should not show browser-opened feedback when openExternalSafely reports an error', async () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getServer.mockReturnValue({id: 'server-1', name: 'Hub Server', url: new URL('http://server-1.com')});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: true});
+
+            const handoffURL = new URL('http://server-1.com/auth/plugin_handoff?token=abc');
+            requestPluginAuthHandoff.mockResolvedValueOnce(handoffURL);
+            openExternalSafely.mockImplementationOnce(async (_url, onError) => {
+                onError(new Error('Failed to launch browser'));
+            });
+
+            expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login'})).toStrictEqual({action: 'deny'});
+
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(MessageModal.showErrorModal).toHaveBeenCalled();
+            expect(NotificationManager.displayPluginAuthHandoff).not.toHaveBeenCalled();
         });
 
         it('should fall back immediately to popup with composed user agent when server capability is absent', () => {

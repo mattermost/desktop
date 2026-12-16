@@ -139,6 +139,7 @@ export async function requestPluginAuthHandoff(
         }, PLUGIN_AUTH_HANDOFF_TIMEOUT_MS);
 
         req.on('response', (response: Electron.IncomingMessage) => {
+            response.on('error', (error: Error) => finishReject(error));
             if (response.statusCode !== 200) {
                 finishReject(new Error(`Bad status code ${response.statusCode} requesting plugin auth handoff`));
                 return;
@@ -160,7 +161,6 @@ export async function requestPluginAuthHandoff(
                     finishReject(e instanceof Error ? e : new Error('Failed to parse plugin auth handoff response'));
                 }
             });
-            response.on('error', (error: Error) => finishReject(error));
         });
         req.on('abort', () => finishReject(new Error('Plugin auth handoff request aborted')));
         req.on('error', (error: Error) => finishReject(error));

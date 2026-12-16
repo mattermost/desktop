@@ -297,9 +297,15 @@ export class WebContentsEventManager {
                 const handoffSession = requestSession ?? view?.getWebContentsView?.()?.webContents?.session ?? session.defaultSession;
 
                 requestPluginAuthHandoff(serverURL, targetPath, handoffSession).
-                    then((handoffURL) => {
-                        openExternalSafely(handoffURL.toString(), showInvalidLinkModal);
-                        NotificationManager.displayPluginAuthHandoff(server?.name);
+                    then(async (handoffURL) => {
+                        let failed = false;
+                        await openExternalSafely(handoffURL.toString(), () => {
+                            failed = true;
+                            showInvalidLinkModal();
+                        });
+                        if (!failed) {
+                            NotificationManager.displayPluginAuthHandoff(server?.name);
+                        }
                     }).
                     catch((err) => {
                         this.log(webContentsId).warn('Plugin auth handoff unavailable, falling back to popup window', err);
