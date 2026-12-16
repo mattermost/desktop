@@ -292,7 +292,7 @@ Config.set.mockImplementation(() => {});
 
 ## Review-risk policy
 
-Any edit under `.claude/skills/review-risk/` rates the PR High; see that folder's `README.md`.
+Any edit under `.claude/skills/review-risk/` rates the PR High and needs a review from its maintainers in `CODEOWNERS`; see that folder's `README.md`.
 
 ## Troubleshooting
 

@@ -45,8 +45,9 @@ loads skills from `.claude/skills/`.
 | `SKILL.md` | A local-run guide for people and coding agents. The assessor does not read it |
 | `README.md` | This file, for people. The assessor does not read it |
 
-Any change in this folder rates the PR High. A change takes effect for
-assessments that start after it merges to `master`.
+Any change in this folder rates the PR High and needs a review from the
+review-risk maintainers in `CODEOWNERS`. A change takes effect for assessments
+that start after it merges to `master`.
 
 ## Areas
 
@@ -86,7 +87,9 @@ always Low, except an ungated test hook that runs in a production build.
 1. Write `areas/<id>.md` from an existing rubric. Encode rules the team already
    agrees on, and link existing docs instead of copying them.
 2. Add the area to `areas.yaml` with its owners, rubric, floor and paths.
-3. Check the change: the YAML parses, every glob matches a file
+3. Add a `CODEOWNERS` line for the rubric file if its owners differ from the
+   policy folder's default owners.
+4. Check the change: the YAML parses, every glob matches a file
    (`git ls-files ':(glob)<glob>'`), and the rubric's rules follow the format
    below.
 
