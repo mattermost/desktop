@@ -30,8 +30,8 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     hasError?: boolean;
     addon?: React.ReactElement;
     textPrefix?: string;
-    inputPrefix?: JSX.Element;
-    inputSuffix?: JSX.Element;
+    inputPrefix?: React.JSX.Element;
+    inputSuffix?: React.JSX.Element;
     label?: string;
     containerClassName?: string;
     wrapperClassName?: string;

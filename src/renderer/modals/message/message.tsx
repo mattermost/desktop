@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import IntlProvider from 'renderer/intl_provider';
 
@@ -23,14 +23,13 @@ const getInfo = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <IntlProvider>
             <MessageModal
                 onFinish={onFinish}
                 getInfo={getInfo}
             />
         </IntlProvider>,
-        document.getElementById('app'),
     );
 };
 

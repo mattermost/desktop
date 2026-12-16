@@ -84,7 +84,7 @@
       "**/src/**/*.test.ts"
     ],
     "transformIgnorePatterns": [
-      "/node_modules/(?!(uuid|@formatjs/intl-localematcher|@formatjs/fast-memoize)/)"
+      "/node_modules/(?!(uuid|react-intl|intl-messageformat|@formatjs)/)"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
@@ -131,9 +131,8 @@
     "@mattermost/eslint-plugin": "1.1.0-0",
     "@types/auto-launch": "5.0.5",
     "@types/jest": "30.0.0",
-    "@types/react": "17.0.95",
-    "@types/react-beautiful-dnd": "13.1.8",
-    "@types/react-dom": "17.0.26",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@types/valid-url": "1.0.7",
     "babel-loader": "10.1.1",
     "copy-webpack-plugin": "14.0.0",
@@ -170,6 +169,7 @@
     "@emotion/react": "11.14.0",
     "@floating-ui/react": "0.27.20",
     "@formatjs/intl-localematcher": "0.10.4",
+    "@hello-pangea/dnd": "18.0.1",
     "@mattermost/compass-icons": "0.1.67",
     "@sentry/electron": "8.5.0",
     "auto-launch": "5.0.6",
@@ -183,10 +183,9 @@
     "koffi": "3.5.0",
     "macos-notification-state": "3.0.0",
     "pretty-bytes": "7.2.0",
-    "react": "17.0.2",
-    "react-beautiful-dnd": "13.1.1",
-    "react-dom": "17.0.2",
-    "react-intl": "6.8.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "12.2.3",
     "react-select": "5.10.2",
     "registry-js": "1.16.1",
     "uuid": "14.0.3",

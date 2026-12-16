@@ -3,7 +3,7 @@
 
 import type {AuthenticationResponseDetails} from 'electron/renderer';
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import IntlProvider from 'renderer/intl_provider';
 
@@ -28,7 +28,7 @@ const getAuthInfo = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <IntlProvider>
             <LoginModal
                 onLogin={handleLogin}
@@ -36,7 +36,6 @@ const start = async () => {
                 getAuthInfo={getAuthInfo}
             />
         </IntlProvider>,
-        document.getElementById('app'),
     );
 };
 

@@ -1,12 +1,13 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import type {DraggingStyle, DropResult, NotDraggingStyle} from '@hello-pangea/dnd';
+import {DragDropContext, Draggable, Droppable} from '@hello-pangea/dnd';
 import classNames from 'classnames';
 import React from 'react';
-import type {DraggingStyle, DropResult, NotDraggingStyle} from 'react-beautiful-dnd';
-import {DragDropContext, Draggable, Droppable} from 'react-beautiful-dnd';
 import type {IntlShape} from 'react-intl';
-import {injectIntl} from 'react-intl';
+
+import withIntl from 'renderer/withIntl';
 
 import type {UniqueView} from 'types/config';
 
@@ -222,4 +223,4 @@ class TabBar extends React.PureComponent<Props, State> {
     }
 }
 
-export default injectIntl(TabBar);
+export default withIntl(TabBar);

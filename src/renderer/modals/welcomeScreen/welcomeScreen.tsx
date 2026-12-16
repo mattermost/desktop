@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useEffect, useState} from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import IntlProvider from 'renderer/intl_provider';
 import setupDarkMode from 'renderer/modals/darkMode';
@@ -68,9 +68,8 @@ const WelcomeScreenModalWrapper = () => {
 };
 
 const start = () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <WelcomeScreenModalWrapper/>,
-        document.getElementById('app'),
     );
 };
 

@@ -64,7 +64,7 @@ Each entry point wraps its root in `IntlProvider` (from `react-intl`), which fet
 ```tsx
 // src/renderer/modals/myModal/myModal.tsx
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import IntlProvider from 'renderer/intl_provider';
 
@@ -84,7 +84,7 @@ const MyModalWrapper: React.FC = () => {
     );
 };
 
-ReactDOM.render(<MyModalWrapper/>, document.getElementById('app'));
+createRoot(document.getElementById('app')!).render(<MyModalWrapper/>);
 ```
 
 Retrieve data passed from the main process with `window.desktop.modals.getModalInfo<T>()`.

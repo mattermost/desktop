@@ -3,7 +3,7 @@
 
 import classNames from 'classnames';
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 import {FormattedMessage} from 'react-intl';
 
 import type {DownloadedItem, DownloadedItems} from 'types/downloads';
@@ -131,7 +131,6 @@ class DownloadsDropdown extends React.PureComponent<Record<string, never>, State
     }
 }
 
-ReactDOM.render(
+createRoot(document.getElementById('app')!).render(
     <DownloadsDropdown/>,
-    document.getElementById('app'),
 );

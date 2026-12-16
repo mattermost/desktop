@@ -4,12 +4,11 @@
 import classNames from 'classnames';
 import type {ReactNode} from 'react';
 import React, {memo} from 'react';
-import type {MessageDescriptor} from 'react-intl';
 
 interface Props {
-    title: string | ReactNode | MessageDescriptor;
+    title: ReactNode;
     isEmojiLarge?: boolean;
-    hint?: string | ReactNode | MessageDescriptor;
+    hint?: ReactNode;
 }
 
 function TooltipContent(props: Props) {
