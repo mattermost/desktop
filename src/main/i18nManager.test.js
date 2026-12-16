@@ -7,6 +7,7 @@ import {app, webContents} from 'electron';
 import en from '../../i18n/en.json';
 import {languages, toMessages} from '../../i18n/i18n';
 import {resolveLanguage} from '../../i18n/languages';
+import {IntlMessageFormat} from 'intl-messageformat';
 
 jest.mock('electron', () => ({
     app: {
@@ -64,7 +65,8 @@ describe('i18n/languages', () => {
         ['de', 'de'],
         ['de-DE', 'de'],
         ['en-US', 'en'],
-        ['en-GB', 'en'],
+        ['en-GB', 'en-AU'],
+        ['EN-us', 'en'],
         ['en_AU', 'en-AU'],
         ['es-419', 'es'],
         ['nb', 'nb-NO'],
@@ -73,6 +75,11 @@ describe('i18n/languages', () => {
         ['pt-BR', 'pt-BR'],
         ['pt-PT', 'pt-PT'],
         ['pt_PT', 'pt-PT'],
+        ['pt', 'pt-BR'],
+        ['nn', 'nb-NO'],
+        ['zh', 'zh-CN'],
+        ['zh-HK', 'zh-TW'],
+        ['kk', 'ru'],
         ['zh-CN', 'zh-CN'],
         ['zh-TW', 'zh-TW'],
         ['zh-Hant-HK', 'zh-TW'],
@@ -81,8 +88,17 @@ describe('i18n/languages', () => {
         expect(resolveLanguage(locale)).toBe(language);
     });
 
-    it.each(['', 'ar', 'he', 'id', 'kk'])('should not resolve %p', (locale) => {
+    it.each(['', 'ar', 'he', 'id', 'not a locale!'])('should not resolve %p', (locale) => {
         expect(resolveLanguage(locale)).toBeUndefined();
+    });
+
+    it.each([
+        [0, 'faltam 0 s'],
+        [1, 'falta 1 s'],
+        [2, 'faltam 2 s'],
+    ])('should pluralize European Portuguese %i with its own rules', (count, expected) => {
+        const message = new IntlMessageFormat(languages['pt-PT'].url['renderer.downloadsDropdown.remaining.seconds'], 'pt-PT');
+        expect(message.format({count})).toBe(expected);
     });
 
     it('should flatten catalog entries to their message', () => {
