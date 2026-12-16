@@ -64,7 +64,7 @@
   },
   "zoom": {
     "target": "yakınlaştır",
-    "note": "Inconsistent today: desktop menu uses 'Büyült'/'Küçült' for Zoom In/Out while webapp uses 'Yakınlaştır'/'Uzaklaştır'. Prefer 'yakınlaştır'/'uzaklaştır' (webapp majority); noun form 'yakınlaştırma'. Window > Zoom resizes the window: 'Büyüt/Küçült', as macOS ('Tümünü Büyüt/Küçült' for Zoom All), not 'Büyüt' alone."
+    "note": "'Yakınlaştır'/'Uzaklaştır' for Zoom In/Out, as the desktop menu and webapp say; noun form 'yakınlaştırma'. Window > Zoom resizes the window: 'Büyüt/Küçült', as macOS ('Tümünü Büyüt/Küçült' for Zoom All), not 'Büyüt' alone."
   },
   "full screen": {
     "target": "tam ekran",

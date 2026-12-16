@@ -20,7 +20,7 @@
   },
   "notification area": {
     "target": "area di notifica",
-    "note": "Same term as system tray, matching Windows Italian; existing: 'Mostra l'icona nell'area notifiche'."
+    "note": "Same term as system tray, matching Windows Italian; existing: 'Mostra l'icona nell'area di notifica'."
   },
   "Dock": {
     "target": "Dock",

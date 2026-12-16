@@ -15,7 +15,7 @@
   },
   "system tray": {
     "target": "systemstatusfelt",
-    "note": "Existing rendering ('i systemstatusfeltet'); 'Minimize to Tray' = 'Minimer til statusfelt'."
+    "note": "No string uses it now: the tray strings say 'varslingsområdet', the notification area, as Windows does ('Minimer til varslingsområdet')."
   },
   "notification area": {
     "target": "varslingsområde",

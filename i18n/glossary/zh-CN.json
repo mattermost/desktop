@@ -19,7 +19,7 @@
   },
   "notification area": {
     "target": "通知区域",
-    "note": "Some settings strings render it as 系统托盘 instead; 通知区域 matches the Windows term."
+    "note": "Matches the Windows term; Settings and the close and minimize dialogs all say 通知区域."
   },
   "Dock": {
     "target": "程序坞",
