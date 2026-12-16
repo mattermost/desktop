@@ -159,8 +159,8 @@ export default function WithTooltip({
     const trigger = cloneElement(
         children,
         getReferenceProps({
-            ref: mergedRefs,
             ...(children.props as object),
+            ref: mergedRefs,
         }),
     );
 
