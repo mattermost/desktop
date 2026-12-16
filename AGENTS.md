@@ -290,6 +290,10 @@ Config.set.mockImplementation(() => {});
 | New commits, not paused, no review after 20 minutes | `@coderabbitai review` |
 | Findings fixed, but CodeRabbit still requests changes | `@coderabbitai resolve` as a reply on each fixed finding's thread, not a top-level PR comment |
 
+## Review-risk policy
+
+Any edit under `.claude/skills/review-risk/` rates the PR High; see that folder's `README.md`.
+
 ## Troubleshooting
 
 ### Debug logging
