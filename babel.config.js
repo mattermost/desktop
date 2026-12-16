@@ -12,16 +12,11 @@ module.exports = (api) => {
                     node: '20.9',
                 },
             }],
-            '@babel/preset-react',
-            ['@babel/typescript', {
-                allExtensions: true,
-                isTSX: true,
-            }],
+            '@babel/typescript',
         ],
-        plugins: [
-            '@babel/plugin-transform-object-rest-spread',
-            '@babel/plugin-transform-class-properties',
-            '@babel/plugin-transform-private-methods',
-        ],
+        overrides: [{
+            test: /\.(js|jsx|tsx)$/,
+            presets: [['@babel/preset-react', {runtime: 'classic'}]],
+        }],
     };
 };
