@@ -6,9 +6,14 @@ import type {Session} from 'electron';
 import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import {parseURL} from 'common/utils/url';
+import {
+    validateServerClientConfig,
+    validateServerLicense,
+    validateServerPlugins,
+    validateSessionAttributesManifest,
+} from 'common/Validator';
 
 import type {RemoteInfo} from 'types/server';
-import type {SAField} from 'types/sessionAttributes';
 
 import {getServerAPI} from './serverAPI';
 
@@ -18,34 +23,6 @@ const log = new Logger('ServerInfo');
 // (see MinimumEnterpriseAdvancedLicense in server/public/model/license.go).
 // The server answers 501 to the manifest request for any other license.
 const SESSION_ATTRIBUTES_LICENSE_SKUS = new Set(['advanced', 'entry']);
-
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-};
-
-const getStringField = (data: Record<string, unknown>, key: string): string | undefined => {
-    const value = data[key];
-    if (value === undefined) {
-        return undefined;
-    }
-    if (typeof value !== 'string') {
-        log.warn(`Ignoring non-string field "${key}" in server response`);
-        return undefined;
-    }
-    return value;
-};
-
-const isSessionAttributeField = (value: unknown): value is SAField => {
-    if (!isRecord(value)) {
-        return false;
-    }
-    return typeof value.name === 'string' &&
-        typeof value.type === 'string' &&
-        typeof value.ttl_seconds === 'number' &&
-        typeof value.grace_period_seconds === 'number' &&
-        Array.isArray(value.platforms) &&
-        value.platforms.every((platform) => typeof platform === 'string');
-};
 
 export class ServerInfo {
     private server: MattermostServer;
@@ -127,67 +104,56 @@ export class ServerInfo {
     };
 
     private onGetConfig = (data: unknown) => {
-        if (!isRecord(data)) {
+        const config = validateServerClientConfig(data);
+        if (!config) {
             log.warn('Received invalid client config response from server');
             return;
         }
-        this.remoteInfo.serverVersion = getStringField(data, 'Version');
-        this.remoteInfo.sessionAttributesEnabled = getStringField(data, 'FeatureFlagSessionAttributes') === 'true';
-        this.remoteInfo.siteURL = getStringField(data, 'SiteURL');
-        this.remoteInfo.siteName = getStringField(data, 'SiteName');
-        this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard) || getStringField(data, 'BuildBoards') === 'true';
-        this.remoteInfo.helpLink = getStringField(data, 'HelpLink');
-        this.remoteInfo.reportProblemLink = getStringField(data, 'ReportAProblemLink');
+        this.remoteInfo.serverVersion = config.Version;
+        this.remoteInfo.sessionAttributesEnabled = config.FeatureFlagSessionAttributes === 'true';
+        this.remoteInfo.siteURL = config.SiteURL;
+        this.remoteInfo.siteName = config.SiteName;
+        this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard) || config.BuildBoards === 'true';
+        this.remoteInfo.helpLink = config.HelpLink;
+        this.remoteInfo.reportProblemLink = config.ReportAProblemLink;
     };
 
     private onGetLicense = (data: unknown) => {
-        if (!isRecord(data)) {
+        const license = validateServerLicense(data);
+        if (!license) {
             log.warn('Received invalid license response from server');
             this.remoteInfo.licenseSku = undefined;
             this.remoteInfo.sessionAttributesEnabled = false;
             return;
         }
-        const licenseSku = getStringField(data, 'SkuShortName');
+        const licenseSku = license.SkuShortName;
         this.remoteInfo.licenseSku = licenseSku;
         this.remoteInfo.sessionAttributesEnabled = Boolean(this.remoteInfo.sessionAttributesEnabled) &&
             Boolean(licenseSku && SESSION_ATTRIBUTES_LICENSE_SKUS.has(licenseSku));
     };
 
     private onGetPlugins = (data: unknown) => {
-        if (!Array.isArray(data)) {
+        const plugins = validateServerPlugins(data);
+        if (!plugins) {
             log.warn('Received invalid plugins response from server');
             this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard);
             this.remoteInfo.hasPlaybooks = false;
             this.remoteInfo.hasUserSurvey = false;
             return;
         }
-        const pluginIds = new Set<string>();
-        for (const plugin of data) {
-            if (isRecord(plugin) && typeof plugin.id === 'string') {
-                pluginIds.add(plugin.id);
-            } else {
-                log.warn('Ignoring invalid plugin entry in server response');
-            }
-        }
+        const pluginIds = new Set(plugins.map((plugin) => plugin.id));
         this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard) || pluginIds.has('focalboard');
         this.remoteInfo.hasPlaybooks = pluginIds.has('playbooks');
         this.remoteInfo.hasUserSurvey = pluginIds.has('com.mattermost.nps');
     };
 
     private onGetSessionAttributesManifest = (data: unknown) => {
-        if (!Array.isArray(data)) {
+        const manifest = validateSessionAttributesManifest(data);
+        if (!manifest) {
             log.warn('Received invalid session attributes manifest response from server');
             this.remoteInfo.sessionAttributesManifest = undefined;
             return;
         }
-        const validFields: SAField[] = [];
-        for (const field of data) {
-            if (isSessionAttributeField(field)) {
-                validFields.push(field);
-            } else {
-                log.warn('Ignoring invalid session attribute field in server response');
-            }
-        }
-        this.remoteInfo.sessionAttributesManifest = validFields;
+        this.remoteInfo.sessionAttributesManifest = manifest;
     };
 }
