@@ -168,7 +168,7 @@
     "@floating-ui/react": "0.27.20",
     "@formatjs/intl-localematcher": "0.5.10",
     "@mattermost/compass-icons": "0.1.67",
-    "@sentry/electron": "7.20.2",
+    "@sentry/electron": "8.5.0",
     "auto-launch": "5.0.6",
     "cf-prefs": "2.0.1",
     "classnames": "2.5.1",

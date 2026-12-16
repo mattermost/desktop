@@ -12,6 +12,24 @@ import AppVersionManager from 'main/AppVersionManager';
 
 const log = new Logger('SentryHandler');
 
+const PII_HEADER_DENYLIST = ['forwarded', '-ip', 'remote-', 'via', '-user'];
+
+// Matches the Sentry v10 defaults for `sendDefaultPii: false`; v11 collects more when this is left unset.
+const SENTRY_DATA_COLLECTION = {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: {
+        request: {deny: PII_HEADER_DENYLIST},
+        response: {deny: PII_HEADER_DENYLIST},
+    },
+    httpBodies: [],
+    urlQueryParams: {deny: PII_HEADER_DENYLIST},
+    genAI: {inputs: false, outputs: false},
+    databaseQueryData: false,
+    queues: false,
+    graphQL: {document: false, variables: false},
+};
+
 export class SentryHandler {
     private sentryInitialized = false;
 
@@ -32,7 +50,7 @@ export class SentryHandler {
         const isPrerelease = this.isPrereleaseBuild();
         Sentry.init({
             dsn: sentryDsn,
-            sendDefaultPii: false,
+            dataCollection: SENTRY_DATA_COLLECTION,
             environment: isPrerelease ? 'prerelease' : 'stable',
             attachStacktrace: true,
             ...this.getInitialScope(),
