@@ -83,6 +83,9 @@
       "**/src/**/*.test.js",
       "**/src/**/*.test.ts"
     ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(uuid|@formatjs/intl-localematcher|@formatjs/fast-memoize)/)"
+    ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/e2e/",
@@ -130,7 +133,6 @@
     "@types/react": "17.0.95",
     "@types/react-beautiful-dnd": "13.1.8",
     "@types/react-dom": "17.0.26",
-    "@types/uuid": "9.0.8",
     "@types/valid-url": "1.0.7",
     "babel-loader": "10.1.1",
     "copy-webpack-plugin": "14.0.0",
@@ -186,7 +188,7 @@
     "react-intl": "6.8.9",
     "react-select": "5.10.2",
     "registry-js": "1.16.1",
-    "uuid": "9.0.1",
+    "uuid": "14.0.3",
     "valid-url": "1.0.9",
     "windows-focus-assist": "1.4.0",
     "yargs": "17.7.3"
