@@ -174,7 +174,7 @@
     "classnames": "2.5.1",
     "electron-context-menu": "5.1.0",
     "electron-devtools-installer": "4.0.0",
-    "electron-is-dev": "2.0.0",
+    "electron-is-dev": "3.0.1",
     "electron-log": "5.4.4",
     "joi": "18.3.2",
     "koffi": "3.5.0",
