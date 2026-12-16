@@ -519,15 +519,15 @@ describe('main/windows/callsWidgetWindow', () => {
         it('should focus only if not minimized', () => {
             callsWidgetWindow.popOut.isMinimized.mockReturnValue(false);
             callsWidgetWindow.handlePopOutFocus();
-            expect(callsWidgetWindow.popOut.restore).not.toBeCalled();
-            expect(callsWidgetWindow.popOut.focus).toBeCalled();
+            expect(callsWidgetWindow.popOut.restore).not.toHaveBeenCalled();
+            expect(callsWidgetWindow.popOut.focus).toHaveBeenCalled();
         });
 
         it('should focus only if not minimized', () => {
             callsWidgetWindow.popOut.isMinimized.mockReturnValue(true);
             callsWidgetWindow.handlePopOutFocus();
-            expect(callsWidgetWindow.popOut.restore).toBeCalled();
-            expect(callsWidgetWindow.popOut.focus).toBeCalled();
+            expect(callsWidgetWindow.popOut.restore).toHaveBeenCalled();
+            expect(callsWidgetWindow.popOut.focus).toHaveBeenCalled();
         });
     });
 
@@ -554,20 +554,20 @@ describe('main/windows/callsWidgetWindow', () => {
 
         it('should close the popout when sender id matches', () => {
             callsWidgetWindow.handlePopOutClose({sender: {id: 42}});
-            expect(callsWidgetWindow.popOut.close).toBeCalled();
+            expect(callsWidgetWindow.popOut.close).toHaveBeenCalled();
         });
 
         // Coexists with PopoutManager's WINDOW_CLOSE handler — a non-Calls renderer
         // sending WINDOW_CLOSE must not affect our popout.
         it('should not close when sender id does not match (e.g. another popout)', () => {
             callsWidgetWindow.handlePopOutClose({sender: {id: 7}});
-            expect(callsWidgetWindow.popOut.close).not.toBeCalled();
+            expect(callsWidgetWindow.popOut.close).not.toHaveBeenCalled();
         });
 
         it('should not close when popout is destroyed', () => {
             callsWidgetWindow.popOut.isDestroyed.mockReturnValue(true);
             callsWidgetWindow.handlePopOutClose({sender: {id: 42}});
-            expect(callsWidgetWindow.popOut.close).not.toBeCalled();
+            expect(callsWidgetWindow.popOut.close).not.toHaveBeenCalled();
         });
 
         it('should not throw when popout is undefined', () => {
@@ -1380,7 +1380,7 @@ describe('main/windows/callsWidgetWindow', () => {
             expect(TabManager.switchToTab).toHaveBeenCalledWith('main-view');
             expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
             expect(focus).toHaveBeenCalled();
-            expect(view.sendToRenderer).toBeCalledWith('some-channel', 'thecallchannelid');
+            expect(view.sendToRenderer).toHaveBeenCalledWith('some-channel', 'thecallchannelid');
         });
     });
 
@@ -1415,7 +1415,7 @@ describe('main/windows/callsWidgetWindow', () => {
             expect(TabManager.switchToTab).toHaveBeenCalledWith('main-view');
             expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
             expect(focus).toHaveBeenCalled();
-            expect(view.sendToRenderer).toBeCalledWith(BROWSER_HISTORY_PUSH, url);
+            expect(view.sendToRenderer).toHaveBeenCalledWith(BROWSER_HISTORY_PUSH, url);
         });
 
         it('should call navigationManager.openLinkInNewTab for parseable urls', () => {
@@ -1471,7 +1471,7 @@ describe('main/windows/callsWidgetWindow', () => {
             expect(TabManager.switchToTab).toHaveBeenCalledWith('main-view');
             expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
             expect(focus).toHaveBeenCalled();
-            expect(view.sendToRenderer).toBeCalledWith(CALLS_WIDGET_OPEN_THREAD, threadID);
+            expect(view.sendToRenderer).toHaveBeenCalledWith(CALLS_WIDGET_OPEN_THREAD, threadID);
         });
     });
 
@@ -1498,7 +1498,7 @@ describe('main/windows/callsWidgetWindow', () => {
             expect(TabManager.switchToTab).toHaveBeenCalledWith('main-view');
             expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
             expect(focus).toHaveBeenCalled();
-            expect(view.sendToRenderer).toBeCalledWith(CALLS_WIDGET_OPEN_STOP_RECORDING_MODAL, channelID);
+            expect(view.sendToRenderer).toHaveBeenCalledWith(CALLS_WIDGET_OPEN_STOP_RECORDING_MODAL, channelID);
         });
     });
 

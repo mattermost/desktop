@@ -58,32 +58,32 @@ describe('main/badge', () => {
         it('should show exclamation when session expired', async () => {
             Badge.showBadgeWindows(true, 0, false);
             await promise;
-            expect(window.setOverlayIcon).toBeCalledWith(expect.stringContaining('window.drawBadge(\'!\', false)'), expect.any(String));
+            expect(window.setOverlayIcon).toHaveBeenCalledWith(expect.stringContaining('window.drawBadge(\'!\', false)'), expect.any(String));
         });
 
         it('should show mention count when has mention count', async () => {
             Badge.showBadgeWindows(true, 50, false);
             await promise;
-            expect(window.setOverlayIcon).toBeCalledWith(expect.stringContaining('window.drawBadge(\'50\', false)'), expect.any(String));
+            expect(window.setOverlayIcon).toHaveBeenCalledWith(expect.stringContaining('window.drawBadge(\'50\', false)'), expect.any(String));
         });
 
         it('should show 99+ when has mention count over 99', async () => {
             Badge.showBadgeWindows(true, 200, false);
             await promise;
-            expect(window.setOverlayIcon).toBeCalledWith(expect.stringContaining('window.drawBadge(\'99+\', true)'), expect.any(String));
+            expect(window.setOverlayIcon).toHaveBeenCalledWith(expect.stringContaining('window.drawBadge(\'99+\', true)'), expect.any(String));
         });
 
         it('should not show dot when has unreads but setting is off', async () => {
             Badge.showBadgeWindows(false, 0, true);
             await promise;
-            expect(window.setOverlayIcon).toBeCalledWith(null, expect.any(String));
+            expect(window.setOverlayIcon).toHaveBeenCalledWith(null, expect.any(String));
         });
 
         it('should show dot when has unreads', async () => {
             Badge.setUnreadBadgeSetting(true);
             Badge.showBadgeWindows(false, 0, true);
             await promise;
-            expect(window.setOverlayIcon).toBeCalledWith(expect.stringContaining('window.drawBadge(\'•\', false)'), expect.any(String));
+            expect(window.setOverlayIcon).toHaveBeenCalledWith(expect.stringContaining('window.drawBadge(\'•\', false)'), expect.any(String));
         });
     });
 
@@ -98,23 +98,23 @@ describe('main/badge', () => {
 
         it('should show exclamation when session expired', () => {
             Badge.showBadgeOSX(true, 0, false);
-            expect(app.dock.setBadge).toBeCalledWith('!');
+            expect(app.dock.setBadge).toHaveBeenCalledWith('!');
         });
 
         it('should show mention count when has mention count', () => {
             Badge.showBadgeOSX(true, 50, false);
-            expect(app.dock.setBadge).toBeCalledWith('50');
+            expect(app.dock.setBadge).toHaveBeenCalledWith('50');
         });
 
         it('should not show dot when has unreads but setting is off', () => {
             Badge.showBadgeOSX(false, 0, true);
-            expect(app.dock.setBadge).not.toBeCalledWith('•');
+            expect(app.dock.setBadge).not.toHaveBeenCalledWith('•');
         });
 
         it('should show dot when has unreads', () => {
             Badge.setUnreadBadgeSetting(true);
             Badge.showBadgeOSX(false, 0, true);
-            expect(app.dock.setBadge).toBeCalledWith('•');
+            expect(app.dock.setBadge).toHaveBeenCalledWith('•');
         });
     });
 
@@ -125,12 +125,12 @@ describe('main/badge', () => {
 
         it('should set the badge count to the mention count', () => {
             Badge.showBadgeLinux(false, 7);
-            expect(app.setBadgeCount).toBeCalledWith(7);
+            expect(app.setBadgeCount).toHaveBeenCalledWith(7);
         });
 
         it('should add one to the badge count when session expired', () => {
             Badge.showBadgeLinux(true, 7);
-            expect(app.setBadgeCount).toBeCalledWith(8);
+            expect(app.setBadgeCount).toHaveBeenCalledWith(8);
         });
     });
 });

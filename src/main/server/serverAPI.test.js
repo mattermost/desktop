@@ -146,7 +146,7 @@ describe('main/server/serverAPI', () => {
             true,
             successFn,
         );
-        expect(net.request).not.toBeCalled();
+        expect(net.request).not.toHaveBeenCalled();
     });
 
     it('should do nothing when some cookies are missing for authenticated request', async () => {
@@ -162,7 +162,7 @@ describe('main/server/serverAPI', () => {
             true,
             successFn,
         );
-        expect(net.request).not.toBeCalled();
+        expect(net.request).not.toHaveBeenCalled();
     });
 
     it('should continue when all cookies are present', async () => {
@@ -186,6 +186,6 @@ describe('main/server/serverAPI', () => {
             true,
             successFn,
         );
-        expect(net.request).toBeCalled();
+        expect(net.request).toHaveBeenCalled();
     });
 });

@@ -36,19 +36,19 @@ describe('main/AutoLauncher', () => {
     it('should toggle enabled/disabled', async () => {
         isEnabled.mockReturnValue(true);
         await autoLauncher.enable();
-        expect(enable).not.toBeCalled();
+        expect(enable).not.toHaveBeenCalled();
 
         isEnabled.mockReturnValue(false);
         await autoLauncher.enable();
-        expect(enable).toBeCalled();
+        expect(enable).toHaveBeenCalled();
 
         isEnabled.mockReturnValue(false);
         await autoLauncher.disable();
-        expect(disable).not.toBeCalled();
+        expect(disable).not.toHaveBeenCalled();
 
         isEnabled.mockReturnValue(true);
         await autoLauncher.disable();
-        expect(disable).toBeCalled();
+        expect(disable).toHaveBeenCalled();
     });
 });
 

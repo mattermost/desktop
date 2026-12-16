@@ -82,28 +82,28 @@ describe('main/preAuthManager', () => {
         it('should not pop modal on no certificates', () => {
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://someurl.com/', [], callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should not pop modal on one certificate', () => {
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://someurl.com/', [{}], callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should pop modal on two certificates', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('http://someurl.com/')});
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://someurl.com/', [{}, {}], callback);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should scope the modal to the server of the requesting view', () => {
             WebContentsManager.getViewByWebContentsId.mockReturnValueOnce({serverId: 'server-1'});
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://someurl.com/', [{}, {}], jest.fn());
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'certificateModal-http://someurl.com/',
                 expect.any(String),
                 expect.any(String),
@@ -118,8 +118,8 @@ describe('main/preAuthManager', () => {
             MainWindow.get.mockImplementationOnce(() => null);
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://anormalurl.com/', [{data: 'test 1'}, {data: 'test 2'}, {data: 'test 3'}], callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return the chosen certificate when modal resolves', async () => {
@@ -129,7 +129,7 @@ describe('main/preAuthManager', () => {
             ModalManager.addModal.mockImplementationOnce(() => promise);
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://anormalurl.com/', [{data: 'test 1'}, {data: 'test 2'}, {data: 'test 3'}], callback);
             await promise;
-            expect(callback).toBeCalledWith({data: 'test 2'});
+            expect(callback).toHaveBeenCalledWith({data: 'test 2'});
         });
 
         it('should call with no cert when modal rejects', async () => {
@@ -141,28 +141,28 @@ describe('main/preAuthManager', () => {
 
             // Wait for the promise to resolve/reject
             await new Promise((resolve) => setTimeout(resolve, 0));
-            expect(callback).toBeCalledWith();
+            expect(callback).toHaveBeenCalledWith();
         });
 
         it('should handle domain:443 format URLs for certificate selection', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('https://trustedurl.com')});
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'trustedurl.com:443', [{}, {}], callback);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should handle domain:80 format URLs for certificate selection', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('http://trustedurl.com')});
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'trustedurl.com:80', [{}, {}], callback);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should handle other port numbers with https', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('https://trustedurl.com:8080')});
             const callback = jest.fn();
             preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'trustedurl.com:8080', [{}, {}], callback);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
     });
 
@@ -173,15 +173,15 @@ describe('main/preAuthManager', () => {
             ServerManager.lookupServerByURL.mockReturnValue(undefined);
             const callback = jest.fn();
             preAuthManager.handlePreAuthSecret('http://untrustedurl.com/', 'test-view', callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should pop modal on trusted URL', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('http://trustedurl.com/')});
             const callback = jest.fn();
             preAuthManager.handlePreAuthSecret('http://trustedurl.com/', 'test-view', callback);
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'preAuthModal-http://trustedurl.com/',
                 expect.any(String),
                 expect.any(String),
@@ -197,8 +197,8 @@ describe('main/preAuthManager', () => {
             MainWindow.get.mockImplementationOnce(() => null);
             const callback = jest.fn();
             preAuthManager.handlePreAuthSecret('http://trustedurl.com/', 'test-view', callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return secret when modal resolves', async () => {
@@ -208,7 +208,7 @@ describe('main/preAuthManager', () => {
             ModalManager.addModal.mockImplementationOnce(() => promise);
             preAuthManager.handlePreAuthSecret('http://trustedurl.com/', 'test-view', callback);
             await promise;
-            expect(callback).toBeCalledWith('secret123');
+            expect(callback).toHaveBeenCalledWith('secret123');
         });
 
         it('should call with no secret when modal rejects', async () => {
@@ -220,7 +220,7 @@ describe('main/preAuthManager', () => {
 
             // Wait for the promise to resolve/reject
             await new Promise((resolve) => setTimeout(resolve, 0));
-            expect(callback).toBeCalledWith();
+            expect(callback).toHaveBeenCalledWith();
         });
     });
 
@@ -235,15 +235,15 @@ describe('main/preAuthManager', () => {
             ServerManager.lookupServerByURL.mockReturnValue(undefined);
             const callback = jest.fn();
             preAuthManager.handleBasicAuth({preventDefault: jest.fn()}, {id: 0}, {url: 'http://badurl.com/'}, {isProxy: false, host: 'badurl'}, callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should popLoginModal when isTrustedURL', () => {
             ServerManager.lookupServerByURL.mockReturnValue({id: 'test-view', url: new URL('http://trustedurl.com/')});
             const callback = jest.fn();
             preAuthManager.handleBasicAuth({preventDefault: jest.fn()}, {id: 1}, {url: 'http://trustedurl.com/'}, {isProxy: false, host: 'trustedurl'}, callback);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should not pop modal when no main window exists', () => {
@@ -253,8 +253,8 @@ describe('main/preAuthManager', () => {
                 isProxy: false,
                 host: 'anormalurl',
             }, callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+            expect(ModalManager.addModal).not.toHaveBeenCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should call with prefix based on proxy setting', () => {
@@ -267,7 +267,7 @@ describe('main/preAuthManager', () => {
                     isProxy: true,
                     host: 'anormalurl',
                 }, callback);
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'proxyLoginModal-anormalurl',
                 expect.any(String),
                 expect.any(String),
@@ -285,7 +285,7 @@ describe('main/preAuthManager', () => {
                     isProxy: false,
                     host: 'anormalurl',
                 }, callback);
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'loginModal-http://trustedurl.com/',
                 expect.any(String),
                 expect.any(String),
@@ -301,7 +301,7 @@ describe('main/preAuthManager', () => {
             ServerManager.getServer.mockReturnValue({id: 'view-server', url: new URL('http://viewserver.com/')});
             WebContentsManager.getViewByWebContentsId.mockReturnValueOnce({serverId: 'view-server'});
             preAuthManager.handleBasicAuth({preventDefault: jest.fn()}, {id: 1}, {url: 'http://trustedurl.com/some/path'}, {isProxy: false, host: 'trustedurl'}, jest.fn());
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'loginModal-http://viewserver.com/',
                 expect.any(String),
                 expect.any(String),
@@ -317,7 +317,7 @@ describe('main/preAuthManager', () => {
             ServerManager.getServer.mockReturnValue({id: 'url-server', url: new URL('http://trustedurl.com/')});
             WebContentsManager.getViewByWebContentsId.mockReturnValueOnce(undefined);
             preAuthManager.handleBasicAuth({preventDefault: jest.fn()}, {id: 1}, {url: 'http://trustedurl.com/some/path'}, {isProxy: false, host: 'trustedurl'}, jest.fn());
-            expect(ModalManager.addModal).toBeCalledWith(
+            expect(ModalManager.addModal).toHaveBeenCalledWith(
                 'loginModal-http://trustedurl.com/',
                 expect.any(String),
                 expect.any(String),
@@ -344,7 +344,7 @@ describe('main/preAuthManager', () => {
                     host: 'differenthost',
                 }, callback);
             await promise;
-            expect(callback).toBeCalledWith('test', 'password');
+            expect(callback).toHaveBeenCalledWith('test', 'password');
         });
 
         it('should cancel the login event when modal rejects', async () => {
@@ -366,7 +366,7 @@ describe('main/preAuthManager', () => {
 
             // Wait for the promise to resolve/reject
             await expect(promise).rejects.toThrow(error);
-            expect(callback).toBeCalledWith();
+            expect(callback).toHaveBeenCalledWith();
         });
     });
 
@@ -420,7 +420,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(false);
-            expect(callback).not.toBeCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return false when no response headers (undefined)', () => {
@@ -430,7 +430,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(false);
-            expect(callback).not.toBeCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return false when no x-reject-reason header', () => {
@@ -446,7 +446,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(false);
-            expect(callback).not.toBeCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return false when x-reject-reason header does not contain pre-auth', () => {
@@ -461,7 +461,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(false);
-            expect(callback).not.toBeCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should return false when server is not found', () => {
@@ -477,7 +477,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(false);
-            expect(callback).not.toBeCalled();
+            expect(callback).not.toHaveBeenCalled();
         });
 
         it('should handle pre-auth header with case insensitive matching', () => {
@@ -493,7 +493,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(true);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should handle pre-auth header with mixed case', () => {
@@ -509,7 +509,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(true);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should handle pre-auth header with pre-auth as exact value', () => {
@@ -525,7 +525,7 @@ describe('main/preAuthManager', () => {
                 callback,
             );
             expect(result).toBe(true);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should call handlePreAuthSecret when server is found and header contains pre-auth', () => {
@@ -544,8 +544,8 @@ describe('main/preAuthManager', () => {
             );
 
             expect(result).toBe(true);
-            expect(ServerManager.lookupServerByURL).toBeCalledWith('http://trusted.com', false, true);
-            expect(ModalManager.addModal).toBeCalled();
+            expect(ServerManager.lookupServerByURL).toHaveBeenCalledWith('http://trusted.com', false, true);
+            expect(ModalManager.addModal).toHaveBeenCalled();
         });
 
         it('should call callback with cancel: true when secret is provided', async () => {
@@ -570,9 +570,9 @@ describe('main/preAuthManager', () => {
             await new Promise((resolve) => setTimeout(resolve, 0));
             await promise;
 
-            expect(callback).toBeCalledWith({cancel: true});
-            expect(ServerManager.updatePreAuthSecret).toBeCalledWith('test-server', 'secret123');
-            expect(secureStorage.setSecret).toBeCalledWith('http://trusted.com/', 'preauth', 'secret123');
+            expect(callback).toHaveBeenCalledWith({cancel: true});
+            expect(ServerManager.updatePreAuthSecret).toHaveBeenCalledWith('test-server', 'secret123');
+            expect(secureStorage.setSecret).toHaveBeenCalledWith('http://trusted.com/', 'preauth', 'secret123');
         });
 
         it('should call callback with responseHeaders when no secret is provided', async () => {
@@ -596,7 +596,7 @@ describe('main/preAuthManager', () => {
             );
 
             await promise;
-            expect(callback).toBeCalledWith({responseHeaders});
+            expect(callback).toHaveBeenCalledWith({responseHeaders});
         });
 
         it('should call callback with responseHeaders when modal rejects', async () => {
@@ -622,7 +622,7 @@ describe('main/preAuthManager', () => {
 
             // Wait for the promise to resolve/reject
             await new Promise((resolve) => setTimeout(resolve, 0));
-            expect(callback).toBeCalledWith({responseHeaders});
+            expect(callback).toHaveBeenCalledWith({responseHeaders});
         });
     });
 });

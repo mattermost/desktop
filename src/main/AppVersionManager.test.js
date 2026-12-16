@@ -35,7 +35,7 @@ describe('main/AppVersionManager', () => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const appVersionManager = new AppVersionManager('somefilename.txt');
 
-        expect(fs.writeFile).toBeCalledWith('somefilename.txt', '{}', expect.any(Function));
+        expect(fs.writeFile).toHaveBeenCalledWith('somefilename.txt', '{}', expect.any(Function));
     });
 
     describe('installId', () => {
@@ -50,7 +50,7 @@ describe('main/AppVersionManager', () => {
             const appVersionManager = new AppVersionManager('somefilename.txt');
 
             expect(appVersionManager.installId).toBe('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
-            expect(fs.writeFile).toBeCalledWith(
+            expect(fs.writeFile).toHaveBeenCalledWith(
                 'somefilename.txt',
                 expect.stringContaining('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'),
                 expect.any(Function),
@@ -65,7 +65,7 @@ describe('main/AppVersionManager', () => {
             fs.writeFile.mockClear();
 
             expect(appVersionManager.installId).toBe('existing-id');
-            expect(fs.writeFile).not.toBeCalled();
+            expect(fs.writeFile).not.toHaveBeenCalled();
         });
 
         it('should generate the install ID only once', () => {
@@ -75,7 +75,7 @@ describe('main/AppVersionManager', () => {
             const appVersionManager = new AppVersionManager('somefilename.txt');
 
             expect(appVersionManager.installId).toBe(appVersionManager.installId);
-            expect(uuid).toBeCalledTimes(1);
+            expect(uuid).toHaveBeenCalledTimes(1);
         });
 
         it('should keep using the generated ID when persisting it fails', async () => {

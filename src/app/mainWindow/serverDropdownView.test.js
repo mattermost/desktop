@@ -97,9 +97,9 @@ describe('main/views/serverDropdownView', () => {
         };
         serverDropdownView.bounds = {width: 400, height: 300};
         serverDropdownView.handleOpen();
-        expect(serverDropdownView.view.setBounds).toBeCalledWith(serverDropdownView.bounds);
+        expect(serverDropdownView.view.setBounds).toHaveBeenCalledWith(serverDropdownView.bounds);
         serverDropdownView.handleClose();
-        expect(serverDropdownView.view.setBounds).toBeCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
+        expect(serverDropdownView.view.setBounds).toHaveBeenCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
     });
 
     it('should send the current modal state to the dropdown when opened', () => {
@@ -114,7 +114,7 @@ describe('main/views/serverDropdownView', () => {
             },
         };
         serverDropdownView.handleOpen();
-        expect(serverDropdownView.view.webContents.send).toBeCalledWith(UPDATE_SERVERS_DROPDOWN, [], undefined, undefined, true, undefined, undefined, undefined, true, undefined);
+        expect(serverDropdownView.view.webContents.send).toHaveBeenCalledWith(UPDATE_SERVERS_DROPDOWN, [], undefined, undefined, true, undefined, undefined, undefined, true, undefined);
     });
 
     it('should position the dropdown relative to the clicked button', () => {
@@ -129,7 +129,7 @@ describe('main/views/serverDropdownView', () => {
         };
         serverDropdownView.bounds = {x: 0, y: 0, width: 400, height: 300};
         serverDropdownView.handleOpen({}, 144);
-        expect(serverDropdownView.view.setBounds).toBeCalledWith({x: 144 - MENU_SHADOW_WIDTH, y: TAB_BAR_HEIGHT - MENU_SHADOW_WIDTH, width: 400, height: 300});
+        expect(serverDropdownView.view.setBounds).toHaveBeenCalledWith({x: 144 - MENU_SHADOW_WIDTH, y: TAB_BAR_HEIGHT - MENU_SHADOW_WIDTH, width: 400, height: 300});
     });
 
     describe('handleModalOpen', () => {
@@ -145,19 +145,19 @@ describe('main/views/serverDropdownView', () => {
         it('should move the dropdown back on top when a server modal opens while it is open', () => {
             serverDropdownView.isOpen = true;
             serverDropdownView.handleModalOpen(true);
-            expect(mainWindow.contentView.addChildView).toBeCalledWith(serverDropdownView.view);
+            expect(mainWindow.contentView.addChildView).toHaveBeenCalledWith(serverDropdownView.view);
         });
 
         it('should not move the dropdown when it is closed', () => {
             serverDropdownView.isOpen = false;
             serverDropdownView.handleModalOpen(true);
-            expect(mainWindow.contentView.addChildView).not.toBeCalled();
+            expect(mainWindow.contentView.addChildView).not.toHaveBeenCalled();
         });
 
         it('should not move the dropdown for a global modal', () => {
             serverDropdownView.isOpen = true;
             serverDropdownView.handleModalOpen(false);
-            expect(mainWindow.contentView.addChildView).not.toBeCalled();
+            expect(mainWindow.contentView.addChildView).not.toHaveBeenCalled();
         });
     });
 });

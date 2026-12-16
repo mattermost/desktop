@@ -64,7 +64,7 @@ describe('main/CriticalErrorHandler', () => {
             expect(() => {
                 criticalErrorHandler.processUncaughtExceptionHandler(new Error('test'));
             }).toThrow(Error);
-            expect(dialog.showMessageBox).not.toBeCalled();
+            expect(dialog.showMessageBox).not.toHaveBeenCalled();
         });
 
         it('should open external file on Show Details', async () => {
@@ -73,7 +73,7 @@ describe('main/CriticalErrorHandler', () => {
             dialog.showMessageBox.mockImplementation(() => promise);
             criticalErrorHandler.processUncaughtExceptionHandler(new Error('test'));
             await promise;
-            expect(spawn).toBeCalledWith(expect.any(String), expect.arrayContaining(['testfile.txt']), expect.any(Object));
+            expect(spawn).toHaveBeenCalledWith(expect.any(String), expect.arrayContaining(['testfile.txt']), expect.any(Object));
         });
 
         it('should restart app on Reopen', async () => {
@@ -82,7 +82,7 @@ describe('main/CriticalErrorHandler', () => {
             dialog.showMessageBox.mockImplementation(() => promise);
             criticalErrorHandler.processUncaughtExceptionHandler(new Error('test'));
             await promise;
-            expect(app.relaunch).toBeCalled();
+            expect(app.relaunch).toHaveBeenCalled();
         });
 
         it('should call sentryHandler.flush before app.exit when an exception happens', async () => {

@@ -177,7 +177,7 @@ describe('app/serverViewState', () => {
 
         it('should do nothing when the server cannot be found', () => {
             serverViewState.showEditServerModal(null, 'bad-server');
-            expect(ModalManager.addPriorityModal).not.toBeCalled();
+            expect(ModalManager.addPriorityModal).not.toHaveBeenCalled();
         });
 
         it('should switch to the server and scope the modal to it', () => {
@@ -185,8 +185,8 @@ describe('app/serverViewState', () => {
 
             serverViewState.showEditServerModal(null, 'server-1');
 
-            expect(ServerManager.updateCurrentServer).toBeCalledWith('server-1');
-            expect(ModalManager.addPriorityModal).toBeCalledWith('editServer-server-1', expect.any(String), expect.any(String), expect.any(Object), expect.any(Object), false, 'server-1');
+            expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
+            expect(ModalManager.addPriorityModal).toHaveBeenCalledWith('editServer-server-1', expect.any(String), expect.any(String), expect.any(Object), expect.any(Object), false, 'server-1');
         });
 
         it('should edit the existing server', async () => {
@@ -264,8 +264,8 @@ describe('app/serverViewState', () => {
 
             serverViewState.showRemoveServerModal(null, 'server-1');
 
-            expect(ServerManager.updateCurrentServer).toBeCalledWith('server-1');
-            expect(ModalManager.addPriorityModal).toBeCalledWith('removeServer-server-1', expect.any(String), expect.any(String), null, expect.any(Object), false, 'server-1');
+            expect(ServerManager.updateCurrentServer).toHaveBeenCalledWith('server-1');
+            expect(ModalManager.addPriorityModal).toHaveBeenCalledWith('removeServer-server-1', expect.any(String), expect.any(String), null, expect.any(Object), false, 'server-1');
         });
 
         it('should remove the existing server', async () => {

@@ -90,7 +90,7 @@ describe('main/app/config', () => {
                 foo: 'bar',
             };
             handleConfigUpdate(newConfig);
-            expect(ipcMain.emit).toBeCalledWith(EMIT_CONFIGURATION, true, newConfig);
+            expect(ipcMain.emit).toHaveBeenCalledWith(EMIT_CONFIGURATION, true, newConfig);
         });
 
         it('should apply the language before the menus are rebuilt', () => {
@@ -188,9 +188,9 @@ describe('main/app/config', () => {
 
         it('should set logging level correctly', () => {
             handleConfigUpdate({logLevel: 'info'});
-            expect(setLoggingLevel).toBeCalledWith('info');
+            expect(setLoggingLevel).toHaveBeenCalledWith('info');
             handleConfigUpdate({logLevel: 'debug'});
-            expect(setLoggingLevel).toBeCalledWith('debug');
+            expect(setLoggingLevel).toHaveBeenCalledWith('debug');
         });
     });
 });
