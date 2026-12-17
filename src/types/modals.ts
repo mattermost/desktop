@@ -10,6 +10,7 @@ import type {
 export type CertificateModalInfo = {
     url: string;
     list: Certificate[];
+    canRemember?: boolean;
 }
 
 export type LoginModalInfo = {
