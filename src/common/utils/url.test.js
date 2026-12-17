@@ -5,6 +5,7 @@
 import {MAX_URL_LENGTH} from 'common/constants';
 import {
     getFormattedPathName,
+    isHttpLink,
     isUrlType,
     isValidURL,
     isValidURI,
@@ -76,6 +77,46 @@ describe('common/utils/url', () => {
             const maxLengthURL = `${prefix}${padding}`;
             expect(maxLengthURL.length).toBe(MAX_URL_LENGTH);
             expect(parseURL(maxLengthURL)).toBeDefined();
+        });
+
+        it.each([
+            1,
+            true,
+            {},
+            [],
+            null,
+            undefined,
+            '',
+            // eslint-disable-next-line no-new-wrappers
+            new String('https://example.com'),
+            Object.create(null),
+            {toString: () => 'https://example.com'},
+            ['https://example.com'],
+        ])('should return undefined for non-string or empty input %p', (input) => {
+            expect(parseURL(input)).toBeUndefined();
+        });
+    });
+
+    describe('isHttpLink', () => {
+        it.each([
+            ['http://example.com', true],
+            ['https://example.com', true],
+            ['mailto:user@example.com', false],
+            ['', false],
+            [1, false],
+            [true, false],
+            [{}, false],
+            [[], false],
+            [null, false],
+            [undefined, false],
+            // eslint-disable-next-line no-new-wrappers
+            [new String('https://example.com'), false],
+            [new URL('https://example.com'), false],
+            [Object.create(null), false],
+            [{toString: () => 'https://example.com'}, false],
+            [['https://example.com'], false],
+        ])('should classify %p as an http link: %s', (input, expected) => {
+            expect(isHttpLink(input)).toBe(expected);
         });
     });
 
@@ -154,7 +195,19 @@ describe('common/utils/url', () => {
             ['https://[2001:db8::1]/', true],
             ['https://good.example', true],
             ['https://example.com.', true],
-        ])('should treat %s as a server url: %s', (url, expected) => {
+            [1, false],
+            [true, false],
+            [{}, false],
+            [[], false],
+            [null, false],
+            [undefined, false],
+            // eslint-disable-next-line no-new-wrappers
+            [new String('https://example.com'), false],
+            [new URL('https://example.com'), false],
+            [Object.create(null), false],
+            [{toString: () => 'https://example.com'}, false],
+            [['https://example.com'], false],
+        ])('should treat %p as a server url: %s', (url, expected) => {
             expect(isValidURL(url)).toBe(expected);
         });
     });

@@ -6,12 +6,14 @@ import path from 'path';
 import {app, session} from 'electron';
 
 import NavigationManager from 'app/navigationManager';
+import {SERVER_ADDED, SERVER_PRE_AUTH_SECRET_CHANGED, SERVER_URL_CHANGED} from 'common/communication';
 import Config from 'common/config';
+import ServerManager from 'common/servers/serverManager';
 import parseArgs from 'main/ParseArgs';
 import LocalNetworkAccessManager from 'main/security/localNetworkAccess';
 
 import {initialize} from './initialize';
-import {clearAppCache, getDeeplinkingURL, wasUpdated} from './utils';
+import {clearAppCache, getDeeplinkingURL, updateServerInfos, wasUpdated} from './utils';
 
 jest.mock('fs', () => ({
     accessSync: jest.fn(),
@@ -231,6 +233,7 @@ jest.mock('common/servers/serverManager', () => ({
     on: jest.fn(),
     off: jest.fn(),
     getAllServers: jest.fn(() => []),
+    getServer: jest.fn(),
 }));
 
 jest.mock('common/views/viewManager', () => ({
@@ -343,6 +346,40 @@ describe('main/app/initialize', () => {
             wasUpdated.mockReturnValue(true);
             await initialize();
             expect(clearAppCache).toHaveBeenCalled();
+        });
+
+        it.each([
+            SERVER_ADDED,
+            SERVER_URL_CHANGED,
+            SERVER_PRE_AUTH_SECRET_CHANGED,
+        ])('should handle updateServerInfos rejection on %s', async (eventName) => {
+            const server = {id: 'server-1', url: new URL('http://localhost:8065')};
+            ServerManager.getServer.mockReturnValue(server);
+            updateServerInfos.mockRejectedValueOnce(new Error('update failed'));
+
+            await initialize();
+
+            const registeredCall = ServerManager.on.mock.calls.find(([event]) => event === eventName);
+            expect(registeredCall).toBeDefined();
+
+            const unhandledRejections = [];
+            const onUnhandledRejection = (reason) => {
+                unhandledRejections.push(reason);
+            };
+            originalProcess.on('unhandledRejection', onUnhandledRejection);
+
+            try {
+                registeredCall[1](server.id);
+                ServerManager.getServer.mockReturnValueOnce(undefined);
+                registeredCall[1]('missing-server');
+                await new Promise((resolve) => setImmediate(resolve));
+            } finally {
+                originalProcess.off('unhandledRejection', onUnhandledRejection);
+            }
+
+            expect(updateServerInfos).toHaveBeenCalledTimes(1);
+            expect(updateServerInfos).toHaveBeenCalledWith([server]);
+            expect(unhandledRejections).toEqual([]);
         });
 
         it('should perform deeplink on win32', async () => {

@@ -13,6 +13,8 @@ import type {ComparableCertificate} from 'types/certificate';
 import type {AnyConfig, ConfigV0, ConfigV1, ConfigV2, ConfigV3, ConfigV4, Server} from 'types/config';
 import type {DownloadedItems} from 'types/downloads';
 import type {SavedWindowState} from 'types/mainWindow';
+import type {ClientConfig} from 'types/server';
+import type {SAField} from 'types/sessionAttributes';
 
 const log = new Logger('Validator');
 const defaultOptions = {
@@ -222,6 +224,40 @@ const certificateStoreSchema = Joi.object().pattern(
 
 const allowedProtocolsSchema = Joi.array().items(Joi.string().regex(/^[a-z-]+:$/i));
 
+const strictOptionalString = Joi.alternatives().try(Joi.string().strict().allow(''), Joi.any().strip());
+
+const serverClientConfigSchema = Joi.object<Partial<ClientConfig>>({
+    Version: strictOptionalString,
+    SiteURL: strictOptionalString,
+    SiteName: strictOptionalString,
+    BuildBoards: strictOptionalString,
+    HelpLink: strictOptionalString,
+    ReportAProblemLink: strictOptionalString,
+    FeatureFlagSessionAttributes: strictOptionalString,
+}).strict().required();
+
+const serverLicenseSchema = Joi.object<{SkuShortName?: string}>({
+    SkuShortName: strictOptionalString,
+}).strict().required();
+
+const serverPluginsSchema = Joi.array().items(
+    Joi.object<{id: string}>({
+        id: Joi.string().strict().allow('').required(),
+    }),
+    Joi.any().strip(),
+).strict().required();
+
+const sessionAttributesManifestSchema = Joi.array().items(
+    Joi.object<SAField>({
+        name: Joi.string().strict().allow('').required(),
+        type: Joi.string().strict().allow('').required(),
+        ttl_seconds: Joi.number().strict().required(),
+        grace_period_seconds: Joi.number().strict().required(),
+        platforms: Joi.array().items(Joi.string().strict().allow('')).strict().required(),
+    }).unknown(true),
+    Joi.any().strip(),
+).strict().required();
+
 // validate bounds_info.json
 export function validateArgs(data: Args) {
     return validateAgainstSchema(data, argsSchema);
@@ -348,15 +384,31 @@ export function validateConfigData(data: AnyConfig): AnyConfig {
 // validate certificate.json
 export function validateCertificateStore(data: string | Record<string, ComparableCertificate>) {
     const jsonData = (typeof data === 'object' ? data : JSON.parse(data));
-    return validateAgainstSchema(jsonData, certificateStoreSchema);
+    return validateAgainstSchema<Record<string, ComparableCertificate>>(jsonData, certificateStoreSchema);
 }
 
 // validate allowedProtocols.json
 export function validateAllowedProtocols(data: string[]) {
-    return validateAgainstSchema(data, allowedProtocolsSchema);
+    return validateAgainstSchema<string[]>(data, allowedProtocolsSchema);
 }
 
-function validateAgainstSchema<T>(data: T, schema: Joi.ObjectSchema<T> | Joi.ArraySchema): T | null {
+export function validateServerClientConfig(data: unknown) {
+    return validateAgainstSchema(data, serverClientConfigSchema);
+}
+
+export function validateServerLicense(data: unknown) {
+    return validateAgainstSchema(data, serverLicenseSchema);
+}
+
+export function validateServerPlugins(data: unknown) {
+    return validateAgainstSchema<Array<{id: string}>>(data, serverPluginsSchema);
+}
+
+export function validateSessionAttributesManifest(data: unknown) {
+    return validateAgainstSchema<SAField[]>(data, sessionAttributesManifestSchema);
+}
+
+function validateAgainstSchema<T>(data: unknown, schema: Joi.ObjectSchema<T> | Joi.ArraySchema): T | null {
     if (typeof data !== 'object') {
         log.error(`Input 'data' is not an object we can validate: ${typeof data}`);
         return null;

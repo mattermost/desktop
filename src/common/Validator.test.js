@@ -547,4 +547,117 @@ describe('common/Validator', () => {
             expect(Validator.joinCallOptsSchema.validate({...opts, unknownKey: true}).error).toBeDefined();
         });
     });
+
+    describe('validateServerClientConfig', () => {
+        it('accepts valid client config fields including empty strings and strips unknown keys', () => {
+            const config = {
+                Version: '10.0.0',
+                SiteURL: 'https://example.com',
+                SiteName: '',
+                BuildBoards: 'true',
+                HelpLink: 'https://help.example.com',
+                ReportAProblemLink: '',
+                FeatureFlagSessionAttributes: 'true',
+                ExtraKey: 'ignored',
+            };
+            expect(Validator.validateServerClientConfig(config)).toStrictEqual({
+                Version: '10.0.0',
+                SiteURL: 'https://example.com',
+                SiteName: '',
+                BuildBoards: 'true',
+                HelpLink: 'https://help.example.com',
+                ReportAProblemLink: '',
+                FeatureFlagSessionAttributes: 'true',
+            });
+        });
+
+        it('strips non-string fields without failing the payload', () => {
+            expect(Validator.validateServerClientConfig({
+                Version: 10,
+                SiteURL: null,
+                SiteName: true,
+                BuildBoards: {},
+                HelpLink: [],
+                ReportAProblemLink: 'https://report.example.com',
+                FeatureFlagSessionAttributes: true,
+            })).toStrictEqual({
+                ReportAProblemLink: 'https://report.example.com',
+            });
+        });
+
+        it.each([null, undefined, 'str', 123, true, []])('returns null for non-object payload %p', (payload) => {
+            expect(Validator.validateServerClientConfig(payload)).toBeNull();
+        });
+    });
+
+    describe('validateServerLicense', () => {
+        it('accepts valid license payload and strips unknown keys', () => {
+            expect(Validator.validateServerLicense({SkuShortName: 'advanced', Extra: 'ignored'})).toStrictEqual({
+                SkuShortName: 'advanced',
+            });
+            expect(Validator.validateServerLicense({SkuShortName: ''})).toStrictEqual({
+                SkuShortName: '',
+            });
+        });
+
+        it('strips non-string SkuShortName', () => {
+            expect(Validator.validateServerLicense({SkuShortName: 123})).toStrictEqual({});
+            expect(Validator.validateServerLicense({SkuShortName: null})).toStrictEqual({});
+        });
+
+        it.each([null, undefined, 'advanced', 123, ['advanced']])('returns null for non-object payload %p', (payload) => {
+            expect(Validator.validateServerLicense(payload)).toBeNull();
+        });
+    });
+
+    describe('validateServerPlugins', () => {
+        it('accepts valid plugin objects and strips invalid entries and extra keys', () => {
+            const plugins = [
+                null,
+                1,
+                'str',
+                [],
+                {id: 123},
+                {id: ['playbooks']},
+                {id: 'playbooks', version: '1.0.0'},
+                {id: ''},
+            ];
+            expect(Validator.validateServerPlugins(plugins)).toStrictEqual([
+                {id: 'playbooks'},
+                {id: ''},
+            ]);
+        });
+
+        it.each([null, undefined, 'str', 123, {id: 'playbooks'}])('returns null for non-array payload %p', (payload) => {
+            expect(Validator.validateServerPlugins(payload)).toBeNull();
+        });
+    });
+
+    describe('validateSessionAttributesManifest', () => {
+        it('accepts valid fields, preserves extra keys, and strips invalid items including numeric strings for ttl_seconds', () => {
+            const validField = {
+                name: 'client_ip_address',
+                type: 'string',
+                ttl_seconds: 30,
+                grace_period_seconds: 60,
+                platforms: ['desktop'],
+                options: ['extra'],
+            };
+            const manifest = [
+                null,
+                1,
+                'bad',
+                [],
+                {name: 'bad_ttl', type: 'string', ttl_seconds: '30', grace_period_seconds: 60, platforms: ['desktop']},
+                {name: 'bad_grace', type: 'string', ttl_seconds: 30, grace_period_seconds: '60', platforms: ['desktop']},
+                {name: 'bad_platforms', type: 'string', ttl_seconds: 30, grace_period_seconds: 60, platforms: ['desktop', 1]},
+                validField,
+            ];
+            expect(Validator.validateSessionAttributesManifest(manifest)).toStrictEqual([validField]);
+        });
+
+        it.each([null, undefined, 'str', 123, {name: 'client_ip_address'}])('returns null for non-array payload %p', (payload) => {
+            expect(Validator.validateSessionAttributesManifest(payload)).toBeNull();
+        });
+    });
 });

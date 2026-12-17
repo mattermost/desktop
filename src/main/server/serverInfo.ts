@@ -3,13 +3,21 @@
 
 import type {Session} from 'electron';
 
+import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import {parseURL} from 'common/utils/url';
+import {
+    validateServerClientConfig,
+    validateServerLicense,
+    validateServerPlugins,
+    validateSessionAttributesManifest,
+} from 'common/Validator';
 
-import type {ClientConfig, RemoteInfo} from 'types/server';
-import type {SAField} from 'types/sessionAttributes';
+import type {RemoteInfo} from 'types/server';
 
 import {getServerAPI} from './serverAPI';
+
+const log = new Logger('ServerInfo');
 
 // Session attributes require an Enterprise Advanced tier license on the server
 // (see MinimumEnterpriseAdvancedLicense in server/public/model/license.go).
@@ -34,7 +42,7 @@ export class ServerInfo {
     };
 
     fetchConfigData = async (session?: Session) => {
-        await this.getRemoteInfo<ClientConfig>(
+        await this.getRemoteInfo<unknown>(
             this.onGetConfig,
             parseURL(`${this.server.url}/api/v4/config/client?format=old`),
             session,
@@ -45,16 +53,16 @@ export class ServerInfo {
 
     fetchRemoteInfo = async () => {
         await this.fetchConfigData();
-        await this.getRemoteInfo<Array<{id: string; version: string}>>(
+        await this.getRemoteInfo<unknown>(
             this.onGetPlugins,
             parseURL(`${this.server.url}/api/v4/plugins/webapp`),
         );
-        await this.getRemoteInfo<{SkuShortName: string}>(
+        await this.getRemoteInfo<unknown>(
             this.onGetLicense,
             parseURL(`${this.server.url}/api/v4/license/client?format=old`),
         );
         if (this.remoteInfo.sessionAttributesEnabled) {
-            await this.getRemoteInfo<SAField[]>(
+            await this.getRemoteInfo<unknown>(
                 this.onGetSessionAttributesManifest,
                 parseURL(`${this.server.url}/api/v4/users/sessions/attributes/manifest`),
             );
@@ -95,29 +103,57 @@ export class ServerInfo {
         });
     };
 
-    private onGetConfig = (data: ClientConfig) => {
-        this.remoteInfo.serverVersion = data.Version;
-        this.remoteInfo.sessionAttributesEnabled = data.FeatureFlagSessionAttributes === 'true';
-        this.remoteInfo.siteURL = data.SiteURL;
-        this.remoteInfo.siteName = data.SiteName;
-        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || data.BuildBoards === 'true';
-        this.remoteInfo.helpLink = data.HelpLink;
-        this.remoteInfo.reportProblemLink = data.ReportAProblemLink;
+    private onGetConfig = (data: unknown) => {
+        const config = validateServerClientConfig(data);
+        if (!config) {
+            log.warn('Received invalid client config response from server');
+            return;
+        }
+        this.remoteInfo.serverVersion = config.Version;
+        this.remoteInfo.sessionAttributesEnabled = config.FeatureFlagSessionAttributes === 'true';
+        this.remoteInfo.siteURL = config.SiteURL;
+        this.remoteInfo.siteName = config.SiteName;
+        this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard) || config.BuildBoards === 'true';
+        this.remoteInfo.helpLink = config.HelpLink;
+        this.remoteInfo.reportProblemLink = config.ReportAProblemLink;
     };
 
-    private onGetLicense = (data: {SkuShortName: string}) => {
-        this.remoteInfo.licenseSku = data.SkuShortName;
+    private onGetLicense = (data: unknown) => {
+        const license = validateServerLicense(data);
+        if (!license) {
+            log.warn('Received invalid license response from server');
+            this.remoteInfo.licenseSku = undefined;
+            this.remoteInfo.sessionAttributesEnabled = false;
+            return;
+        }
+        const licenseSku = license.SkuShortName;
+        this.remoteInfo.licenseSku = licenseSku;
         this.remoteInfo.sessionAttributesEnabled = Boolean(this.remoteInfo.sessionAttributesEnabled) &&
-            SESSION_ATTRIBUTES_LICENSE_SKUS.has(data.SkuShortName);
+            Boolean(licenseSku && SESSION_ATTRIBUTES_LICENSE_SKUS.has(licenseSku));
     };
 
-    private onGetPlugins = (data: Array<{id: string; version: string}>) => {
-        this.remoteInfo.hasFocalboard = this.remoteInfo.hasFocalboard || data.some((plugin) => plugin.id === 'focalboard');
-        this.remoteInfo.hasPlaybooks = data.some((plugin) => plugin.id === 'playbooks');
-        this.remoteInfo.hasUserSurvey = data.some((plugin) => plugin.id === 'com.mattermost.nps');
+    private onGetPlugins = (data: unknown) => {
+        const plugins = validateServerPlugins(data);
+        if (!plugins) {
+            log.warn('Received invalid plugins response from server');
+            this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard);
+            this.remoteInfo.hasPlaybooks = false;
+            this.remoteInfo.hasUserSurvey = false;
+            return;
+        }
+        const pluginIds = new Set(plugins.map((plugin) => plugin.id));
+        this.remoteInfo.hasFocalboard = Boolean(this.remoteInfo.hasFocalboard) || pluginIds.has('focalboard');
+        this.remoteInfo.hasPlaybooks = pluginIds.has('playbooks');
+        this.remoteInfo.hasUserSurvey = pluginIds.has('com.mattermost.nps');
     };
 
-    private onGetSessionAttributesManifest = (data: SAField[]) => {
-        this.remoteInfo.sessionAttributesManifest = data;
+    private onGetSessionAttributesManifest = (data: unknown) => {
+        const manifest = validateSessionAttributesManifest(data);
+        if (!manifest) {
+            log.warn('Received invalid session attributes manifest response from server');
+            this.remoteInfo.sessionAttributesManifest = undefined;
+            return;
+        }
+        this.remoteInfo.sessionAttributesManifest = manifest;
     };
 }
