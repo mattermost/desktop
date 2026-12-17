@@ -50,6 +50,7 @@ jest.mock('common/servers/serverManager', () => ({
     lookupServerByURL: jest.fn(),
     updatePreAuthSecret: jest.fn(),
     getServer: jest.fn(),
+    getAllServers: jest.fn(() => []),
     on: jest.fn(),
 }));
 
@@ -73,11 +74,44 @@ jest.mock('main/secureStorage', () => ({
     setSecret: jest.fn(),
     getSecret: jest.fn(),
     deleteSecret: jest.fn(),
+    getAllSecretKeys: jest.fn(() => Promise.resolve([])),
 }));
 
 describe('main/preAuthManager', () => {
     describe('handleClientCert', () => {
         const preAuthManager = new PreAuthManager();
+        const cert1 = {
+            data: 'cert-data-1',
+            issuerName: 'Test Issuer',
+            subjectName: 'Test Subject 1',
+            serialNumber: '0001',
+            fingerprint: 'sha256/cert1',
+        };
+        const cert2 = {
+            data: 'cert-data-2',
+            issuerName: 'Test Issuer',
+            subjectName: 'Test Subject 2',
+            serialNumber: '0002',
+            fingerprint: 'sha256/cert2',
+        };
+        const configuredServer = {
+            id: 'server-1',
+            url: new URL('https://configured.example.com/'),
+        };
+
+        beforeEach(() => {
+            MainWindow.get.mockImplementation(() => ({}));
+            ModalManager.addModal.mockReset();
+            ServerManager.lookupServerByURL.mockReset();
+            ServerManager.getServer.mockReset();
+            ServerManager.getAllServers.mockReset().mockReturnValue([]);
+            ServerManager.on.mockClear();
+            WebContentsManager.getViewByWebContentsId.mockReset();
+            secureStorage.setSecret.mockReset().mockResolvedValue(undefined);
+            secureStorage.getSecret.mockReset().mockResolvedValue(null);
+            secureStorage.deleteSecret.mockReset().mockResolvedValue(undefined);
+            secureStorage.getAllSecretKeys.mockReset().mockResolvedValue([]);
+        });
 
         it('should not pop modal on no certificates', () => {
             const callback = jest.fn();
@@ -86,11 +120,285 @@ describe('main/preAuthManager', () => {
             expect(callback).not.toBeCalled();
         });
 
-        it('should not pop modal on one certificate', () => {
-            const callback = jest.fn();
-            preAuthManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, 'http://someurl.com/', [{}], callback);
-            expect(ModalManager.addModal).not.toBeCalled();
-            expect(callback).not.toBeCalled();
+        it.each([
+            ['unconfigured origin', {firstUrl: 'https://external.example.com/', server: undefined, viewServerId: undefined, modalResult: {cert: cert1}, expectCanRemember: false, expectedCallbackCert: cert1, expectPersisted: false}],
+            ['unconfigured origin from a configured server view', {firstUrl: 'https://external.example.com/image.png', server: undefined, viewServerId: 'server-1', modalResult: {cert: cert1}, expectCanRemember: false, expectedCallbackCert: cert1, expectPersisted: false}],
+            ['configured server on first connection', {firstUrl: 'https://configured.example.com/', server: configuredServer, viewServerId: 'server-1', modalResult: {cert: cert1}, expectCanRemember: true, expectedCallbackCert: cert1, expectPersisted: false}],
+            ['cancelled selection', {firstUrl: 'https://external.example.com/', server: undefined, viewServerId: undefined, rejectModal: true, expectCanRemember: false, expectPersisted: false}],
+            ['no main window available', {firstUrl: 'https://external.example.com/', server: undefined, viewServerId: undefined, noMainWindow: true}],
+            ['cloned certificate from modal uses candidate entry from list', {firstUrl: 'https://configured.example.com/', server: configuredServer, viewServerId: 'server-1', modalResult: {cert: {...cert1}}, expectCanRemember: true, expectedCallbackCert: cert1, assertSameReference: true, expectPersisted: false}],
+            ['certificate not in candidate list is ignored', {firstUrl: 'https://configured.example.com/', server: configuredServer, viewServerId: 'server-1', modalResult: {cert: cert2, remember: true}, expectCanRemember: true, expectedCallbackCert: undefined, expectPersisted: false}],
+            ['null modal result is ignored', {firstUrl: 'https://configured.example.com/', server: configuredServer, viewServerId: 'server-1', modalResult: null, expectCanRemember: true, expectedCallbackCert: undefined, expectPersisted: false}],
+            ['non-object certificate from modal is ignored', {firstUrl: 'https://configured.example.com/', server: configuredServer, viewServerId: 'server-1', modalResult: {cert: 'cert-data-1', remember: true}, expectCanRemember: true, expectedCallbackCert: undefined, expectPersisted: false}],
+            ['unconfigured origin after prior selection with remember', {firstUrl: 'https://external.example.com/a', server: undefined, secondUrl: 'https://external.example.com/b', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: false}],
+            ['unconfigured origin after configured server selection', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://external.example.com/image.png', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['unconfigured origin with multiple candidates', {firstUrl: 'https://external.example.com/a', server: undefined, secondUrl: 'https://external.example.com/b', firstList: [cert1, cert2], secondList: [cert1, cert2], remember: true, expectSecondPrompt: true, expectPersisted: false}],
+            ['configured server with remember enabled', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://configured.example.com/api/v4/users', firstList: [cert1, cert2], secondList: [cert2, cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured server without remember enabled', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://configured.example.com/api/v4/users', firstList: [cert1], secondList: [cert1], remember: false, expectSecondPrompt: true, expectPersisted: false}],
+            ['configured server matched via host:443 and full URL', {firstUrl: 'configured.example.com:443', server: configuredServer, secondUrl: 'https://configured.example.com:443/api', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured server matched via uppercase host and wss scheme', {firstUrl: 'HTTPS://CONFIGURED.EXAMPLE.COM', server: configuredServer, secondUrl: 'wss://CONFIGURED.EXAMPLE.COM/api/v4/websocket', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured IPv6 server matched via [::1]:443', {firstUrl: '[::1]:443', server: {id: 'server-ipv6', url: new URL('https://[::1]/')}, secondUrl: 'https://[::1]/api', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured non-default port server matches same port', {firstUrl: 'configured.example.com:8443', server: {id: 'server-port', url: new URL('https://configured.example.com:8443/')}, secondUrl: 'https://configured.example.com:8443/api', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured non-default port server rejects default port', {firstUrl: 'configured.example.com:8443', server: {id: 'server-port', url: new URL('https://configured.example.com:8443/')}, secondUrl: 'configured.example.com:443', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured https server rejects http scheme', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'http://configured.example.com/', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured https server rejects ws scheme', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'ws://configured.example.com/', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured server rejects URL with credentials', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://user:pass@configured.example.com/', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured server rejects host suffix match', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://configured.example.com.other.example/', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured subpath server matches nested path', {firstUrl: 'https://configured.example.com/mm', server: {id: 'server-sub', url: new URL('https://configured.example.com/mm')}, secondUrl: 'https://configured.example.com/mm/api/v4/users', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: false, expectPersisted: true}],
+            ['configured subpath server rejects sibling path', {firstUrl: 'https://configured.example.com/mm', server: {id: 'server-sub', url: new URL('https://configured.example.com/mm')}, secondUrl: 'https://configured.example.com/other', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured subpath server rejects prefix-colliding path', {firstUrl: 'https://configured.example.com/mm', server: {id: 'server-sub', url: new URL('https://configured.example.com/mm')}, secondUrl: 'https://configured.example.com/mm-other', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['configured subpath server rejects bare host:port', {firstUrl: 'https://configured.example.com/mm', server: {id: 'server-sub', url: new URL('https://configured.example.com/mm')}, secondUrl: 'configured.example.com:443', firstList: [cert1], secondList: [cert1], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['remembered certificate absent from next candidate list', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://configured.example.com/', firstList: [cert1], secondList: [cert2], remember: true, expectSecondPrompt: true, expectPersisted: true}],
+            ['certificate without fingerprint or data is not remembered', {firstUrl: 'https://configured.example.com/', server: configuredServer, secondUrl: 'https://configured.example.com/', firstList: [{fingerprint: '', data: ''}], secondList: [{fingerprint: '', data: ''}], remember: true, expectSecondPrompt: true, expectPersisted: false}],
+        ])('should handle client certificate selection and remembering (%s)', async (_, {
+            firstUrl,
+            server,
+            viewServerId,
+            firstList = [cert1],
+            modalResult,
+            rejectModal,
+            noMainWindow,
+            expectCanRemember,
+            expectedCallbackCert,
+            assertSameReference,
+            remember,
+            secondUrl,
+            secondList,
+            expectSecondPrompt,
+            expectPersisted,
+        }) => {
+            const manager = new PreAuthManager();
+            if (noMainWindow) {
+                MainWindow.get.mockReturnValueOnce(null);
+            }
+            const resolvedViewServerId = secondUrl ? (server?.id ?? 'server-1') : viewServerId;
+            ServerManager.lookupServerByURL.mockImplementation(() => server);
+            WebContentsManager.getViewByWebContentsId.mockReturnValue(resolvedViewServerId ? {serverId: resolvedViewServerId} : undefined);
+
+            const firstModalResult = modalResult === undefined ? {cert: firstList[0], remember} : modalResult;
+            ModalManager.addModal.mockImplementationOnce(() => (
+                rejectModal ? Promise.reject(new Error('cancelled')) : Promise.resolve(firstModalResult)
+            ));
+
+            const firstEvent = {preventDefault: jest.fn()};
+            const firstCallback = jest.fn();
+            manager.handleClientCert(firstEvent, {id: 1}, firstUrl, firstList, firstCallback);
+
+            expect(firstEvent.preventDefault).toHaveBeenCalledTimes(1);
+            if (noMainWindow) {
+                expect(ModalManager.addModal).not.toHaveBeenCalled();
+                expect(firstCallback).not.toHaveBeenCalled();
+                return;
+            }
+
+            if (expectCanRemember !== undefined) {
+                expect(ModalManager.addModal).toHaveBeenCalledWith(
+                    `certificateModal-${firstUrl}`,
+                    expect.any(String),
+                    expect.any(String),
+                    expect.objectContaining({url: firstUrl, list: firstList, canRemember: expectCanRemember}),
+                    expect.any(Object),
+                    false,
+                    resolvedViewServerId,
+                );
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            if (expectPersisted) {
+                expect(secureStorage.setSecret).toHaveBeenCalledWith(server.url.toString(), 'client-cert', expect.any(String));
+            } else {
+                expect(secureStorage.setSecret).not.toHaveBeenCalled();
+            }
+
+            if (!secondUrl) {
+                if (rejectModal || expectedCallbackCert === undefined) {
+                    expect(firstCallback).toHaveBeenCalledTimes(1);
+                    expect(firstCallback.mock.calls[0][0]).toBeUndefined();
+                } else if (assertSameReference) {
+                    expect(firstCallback).toHaveBeenCalledTimes(1);
+                    expect(firstCallback.mock.calls[0][0]).toBe(expectedCallbackCert);
+                } else {
+                    expect(firstCallback).toHaveBeenCalledWith(expectedCallbackCert);
+                }
+                return;
+            }
+
+            const secondEvent = {preventDefault: jest.fn()};
+            const secondCallback = jest.fn();
+            ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: secondList[0]}));
+            manager.handleClientCert(secondEvent, {id: 1}, secondUrl, secondList, secondCallback);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(secondEvent.preventDefault).toHaveBeenCalledTimes(1);
+            if (expectSecondPrompt) {
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+                if (secondList[0].fingerprint || secondList[0].data) {
+                    expect(secondCallback).toHaveBeenCalledWith(secondList[0]);
+                }
+            } else {
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(1);
+                expect(secondCallback).toHaveBeenCalledWith(cert1);
+            }
+        });
+
+        it.each([
+            ['server removal'],
+            ['server removal when tracked URL differs from current server URL'],
+            ['server URL change after remembering'],
+            ['server URL change before startup load completes'],
+            ['clearClientCertForServer'],
+            ['clearAllClientCerts including unloaded persisted keys'],
+            ['startup load via loadPreAuthSecretForServer'],
+            ['clearClientCertForServer racing with loadPreAuthSecretForServer'],
+            ['server removal while certificate modal is open'],
+        ])('should manage remembered certificate persistence and invalidation (%s)', async (scenario) => {
+            const listeners = {};
+            ServerManager.on.mockImplementation((eventName, handler) => {
+                listeners[eventName] = handler;
+            });
+            const manager = new PreAuthManager();
+            const server = {
+                id: 'server-1',
+                url: new URL('https://configured.example.com/'),
+            };
+            ServerManager.lookupServerByURL.mockImplementation(() => server);
+            ServerManager.getServer.mockImplementation((id) => (id === server.id ? server : undefined));
+            ServerManager.getAllServers.mockReturnValue([server]);
+
+            const rememberCert = async () => {
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1, remember: true}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                await new Promise((resolve) => setTimeout(resolve, 0));
+            };
+
+            if (scenario === 'server removal') {
+                await rememberCert();
+                listeners['server-removed'](server);
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith(server.url.toString(), 'client-cert');
+
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+            } else if (scenario === 'server removal when tracked URL differs from current server URL') {
+                await manager.loadPreAuthSecretForServer(server.id);
+                server.url = new URL('https://mutated.example.com/');
+                listeners['server-removed'](server);
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://mutated.example.com/', 'client-cert');
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://configured.example.com/', 'client-cert');
+            } else if (scenario === 'server URL change after remembering') {
+                await rememberCert();
+                server.url = new URL('https://renamed.example.com/');
+                listeners['server-url-changed'](server.id);
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://configured.example.com/', 'client-cert');
+                expect(secureStorage.deleteSecret).not.toHaveBeenCalledWith('https://renamed.example.com/', 'client-cert');
+
+                server.url = new URL('https://third.example.com/');
+                listeners['server-url-changed'](server.id);
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://renamed.example.com/', 'client-cert');
+
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+            } else if (scenario === 'server URL change before startup load completes') {
+                let resolveClientCert;
+                secureStorage.getSecret.mockImplementation((_, key) => {
+                    if (key === 'client-cert') {
+                        return new Promise((resolve) => {
+                            resolveClientCert = resolve;
+                        });
+                    }
+                    return Promise.resolve(null);
+                });
+
+                const loadPromise = manager.loadPreAuthSecretForServer(server.id);
+                await new Promise((resolve) => setTimeout(resolve, 0));
+
+                server.url = new URL('https://renamed.example.com/');
+                listeners['server-url-changed'](server.id);
+                resolveClientCert('fp:sha256/cert1');
+                await loadPromise;
+
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://configured.example.com/', 'client-cert');
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(1);
+            } else if (scenario === 'clearClientCertForServer') {
+                await rememberCert();
+                await manager.clearClientCertForServer(server);
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith(server.url.toString(), 'client-cert');
+
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+            } else if (scenario === 'clearAllClientCerts including unloaded persisted keys') {
+                await rememberCert();
+                secureStorage.getAllSecretKeys.mockResolvedValue([
+                    'https://configured.example.com/:client-cert',
+                    'https://unloaded.example.com/:client-cert',
+                    'https://configured.example.com/:preauth',
+                ]);
+
+                await manager.clearAllClientCerts();
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://configured.example.com/', 'client-cert');
+                expect(secureStorage.deleteSecret).toHaveBeenCalledWith('https://unloaded.example.com/', 'client-cert');
+                expect(secureStorage.deleteSecret).not.toHaveBeenCalledWith('https://configured.example.com/', 'preauth');
+
+                secureStorage.deleteSecret.mockClear();
+                server.url = new URL('https://renamed.example.com/');
+                listeners['server-url-changed'](server.id);
+                expect(secureStorage.deleteSecret).not.toHaveBeenCalledWith('https://configured.example.com/', 'client-cert');
+
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+            } else if (scenario === 'startup load via loadPreAuthSecretForServer') {
+                await rememberCert();
+                const persistedCertId = secureStorage.setSecret.mock.calls[0][2];
+                const restartedManager = new PreAuthManager();
+                secureStorage.getSecret.mockImplementation((_, key) => Promise.resolve(key === 'client-cert' ? persistedCertId : null));
+
+                await restartedManager.loadPreAuthSecretForServer(server.id);
+
+                const callback = jest.fn();
+                restartedManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert2, cert1], callback);
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(1);
+                expect(callback).toHaveBeenCalledWith(cert1);
+            } else if (scenario === 'clearClientCertForServer racing with loadPreAuthSecretForServer') {
+                await rememberCert();
+                const persistedCertId = secureStorage.setSecret.mock.calls[0][2];
+                const restartedManager = new PreAuthManager();
+                let resolvePreAuth;
+                secureStorage.getSecret.mockImplementation((_, key) => {
+                    if (key === 'preauth') {
+                        return new Promise((resolve) => {
+                            resolvePreAuth = resolve;
+                        });
+                    }
+                    return Promise.resolve(persistedCertId);
+                });
+
+                const loadPromise = restartedManager.loadPreAuthSecretForServer(server.id);
+                await restartedManager.clearClientCertForServer(server);
+                resolvePreAuth(null);
+                await loadPromise;
+
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                restartedManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+            } else if (scenario === 'server removal while certificate modal is open') {
+                let resolveModal;
+                ModalManager.addModal.mockImplementationOnce(() => new Promise((resolve) => {
+                    resolveModal = resolve;
+                }));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+
+                listeners['server-removed'](server);
+                resolveModal({cert: cert1, remember: true});
+                await new Promise((resolve) => setTimeout(resolve, 0));
+
+                expect(secureStorage.setSecret).not.toHaveBeenCalled();
+            }
         });
 
         it('should pop modal on two certificates', () => {
