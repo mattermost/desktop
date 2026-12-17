@@ -10,7 +10,7 @@ import {EMIT_CONFIGURATION} from 'common/communication';
 import Config from 'common/config';
 import {getDefaultDownloadLocation} from 'common/config/defaultPreferences';
 import {setLoggingLevel} from 'common/log';
-import {handleConfigUpdate} from 'main/app/config';
+import {handleConfigUpdate, handleGetLocalConfiguration} from 'main/app/config';
 import {handleMainWindowIsShown} from 'main/app/intercom';
 import AutoLauncher from 'main/AutoLauncher';
 import i18nManager from 'main/i18nManager';
@@ -191,6 +191,30 @@ describe('main/app/config', () => {
             expect(setLoggingLevel).toBeCalledWith('info');
             handleConfigUpdate({logLevel: 'debug'});
             expect(setLoggingLevel).toBeCalledWith('debug');
+        });
+    });
+
+    describe('handleGetLocalConfiguration', () => {
+        const originalLocalConfigData = Config.localConfigData;
+        const originalCombinedData = Config.combinedData;
+
+        afterEach(() => {
+            Config.localConfigData = originalLocalConfigData;
+            Config.combinedData = originalCombinedData;
+        });
+
+        it('should return the default view limit when the stored view limit is undefined', () => {
+            Config.localConfigData = {servers: [], viewLimit: undefined};
+            Config.combinedData = {viewLimit: undefined};
+
+            expect(handleGetLocalConfiguration().viewLimit).toBe(15);
+        });
+
+        it('should keep a view limit of 0 as no limit', () => {
+            Config.localConfigData = {servers: [], viewLimit: 0};
+            Config.combinedData = {viewLimit: 0};
+
+            expect(handleGetLocalConfiguration().viewLimit).toBe(0);
         });
     });
 });

@@ -12,7 +12,7 @@ type Props = {
     id: string;
     label: React.ReactNode;
     value?: number;
-    onSave: (key: string, value?: number) => void;
+    onSave: (key: string, value: number) => void;
     subLabel?: React.ReactNode;
     min?: number;
     max?: number;
@@ -35,12 +35,13 @@ export default function NumberSetting({
     defaultValue,
     allowUndefinedValue,
 }: Props) {
-    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? propValue : propValue ?? defaultValue);
+    // With allowUndefinedValue, a blank field is saved as 0
+    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? propValue || undefined : propValue ?? defaultValue);
 
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         if (allowUndefinedValue && event.target.value === '') {
             setValue(undefined);
-            onSave(id, undefined);
+            onSave(id, 0);
             return;
         }
         const newValue = parseInt(event.target.value, 10);
