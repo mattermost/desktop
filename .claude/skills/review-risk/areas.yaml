@@ -1,0 +1,221 @@
+# Review-risk area index. Read README.md before editing.
+# Globs are matched against repository-relative paths: `*` stays inside one
+# path segment, `**` spans any number of segments, and both match names that
+# start with a dot.
+
+version: 2
+default_rubric: general.md
+calibration: CALIBRATION.md
+
+# Generated files. They are dropped before mapping and inherit the tier of the
+# change that produced them. Kept in sync with `path_filters` in .coderabbit.yaml.
+ignore:
+  - "api-types/lib/**"
+  - "NOTICE.txt"
+
+areas:
+  # Trust boundaries. Each glob names a production file, not its tests, so the
+  # floor applies only to shipped code.
+  - id: external-api
+    name: External Desktop API
+    owners: ["@devinbinnie", "@edgarbellot"]
+    rubric: areas/external-api.md
+    floor: medium
+    paths:
+      - "src/app/preload/externalAPI.ts"
+      - "src/types/externalAPI.ts"
+      - "api-types/index.ts"
+
+  - id: navigation-and-links
+    name: Navigation, deep links and URL trust
+    owners: ["@devinbinnie", "@edgarbellot"]
+    rubric: areas/navigation-and-links.md
+    floor: medium
+    paths:
+      - "src/app/views/webContentEvents.ts"
+      - "src/app/views/webContentEventsCommon.ts"
+      - "src/app/views/pluginsPopUps.ts"
+      - "src/app/navigationManager.ts"
+      - "src/common/utils/url.ts"
+      - "src/main/ParseArgs.ts"
+      - "src/main/security/allowProtocolDialog.ts"
+      - "src/main/security/localNetworkAccess.ts"
+
+  - id: auth-and-permissions
+    name: Certificates, auth, permissions and secrets
+    owners: ["@devinbinnie", "@edgarbellot"]
+    rubric: areas/auth-and-permissions.md
+    floor: medium
+    paths:
+      - "src/main/security/certificateStore.ts"
+      - "src/main/security/permissionsManager.ts"
+      - "src/main/security/preAuthManager.ts"
+      - "src/main/secureStorage.ts"
+      - "src/main/nonceManager.ts"
+      - "src/common/constants/secureStorage.ts"
+      - "src/main/sessionAttributes/sessionAttributesManager.ts"
+      - "src/main/sessionAttributes/collector/index.ts"
+      - "src/main/sessionAttributes/collector/*Collector.ts"
+
+  # Main process and shared modules.
+  - id: main-process
+    name: App lifecycle and IPC wiring
+    owners: ["@devinbinnie"]
+    rubric: areas/main-process.md
+    floor: low
+    paths:
+      - "src/main/app/**"
+      - "src/common/communication.ts"
+      - "src/app/preload/internalAPI.js"
+      - "src/main/AutoLauncher.ts"
+      - "src/main/CriticalErrorHandler.ts"
+      - "src/main/UserActivityMonitor.ts"
+      - "src/main/contextMenu.ts"
+      - "src/main/developerMode.ts"
+      - "src/main/i18nManager.ts"
+      - "src/main/themeManager.ts"
+      - "src/main/utils.ts"
+      - "src/main/constants.ts"
+
+  - id: windows-and-views
+    name: Windows, views, tabs, menus and Calls widget
+    owners: ["@devinbinnie"]
+    rubric: areas/windows-and-views.md
+    floor: low
+    paths:
+      - "src/app/views/**"
+      - "src/app/windows/**"
+      - "src/app/mainWindow/**"
+      - "src/app/tabs/**"
+      - "src/app/menus/**"
+      - "src/app/system/**"
+      - "src/app/callsWidgetWindow.ts"
+      - "src/app/popoutMenu.ts"
+      - "src/common/views/**"
+      - "src/common/appState.ts"
+
+  - id: servers
+    name: Server management and connectivity
+    owners: ["@devinbinnie"]
+    rubric: areas/servers.md
+    floor: low
+    paths:
+      - "src/common/servers/**"
+      - "src/main/server/**"
+      - "src/app/serverHub.ts"
+      - "src/common/utils/requests.ts"
+
+  - id: config
+    name: Configuration, GPO and MDM
+    owners: ["@devinbinnie"]
+    rubric: areas/config.md
+    floor: low
+    paths:
+      - "src/common/config/**"
+      - "src/common/Validator.ts"
+      - "src/common/JsonFileManager.ts"
+      - "src/types/config.ts"
+      - "resources/windows/gpo/**"
+      - "resources/mac/mdm/**"
+
+  - id: notifications-and-downloads
+    name: Notifications and downloads
+    owners: ["@devinbinnie"]
+    rubric: areas/notifications-and-downloads.md
+    floor: low
+    paths:
+      - "src/main/notifications/**"
+      - "src/main/downloadsManager.ts"
+
+  - id: diagnostics-and-telemetry
+    name: Diagnostics, logging and telemetry
+    owners: ["@devinbinnie"]
+    rubric: areas/diagnostics-and-telemetry.md
+    floor: low
+    paths:
+      - "src/main/diagnostics/**"
+      - "src/main/sentryHandler.ts"
+      - "src/main/performanceMonitor.ts"
+      - "src/main/AppVersionManager.ts"
+      - "src/common/log.ts"
+
+  - id: renderer-ui
+    name: Internal UI (renderer)
+    owners: ["@devinbinnie"]
+    rubric: areas/renderer-ui.md
+    floor: low
+    paths:
+      - "src/renderer/**"
+
+  # Shipping the app.
+  - id: packaging-and-release
+    name: Packaging, signing, updates and release
+    owners: ["@devinbinnie"]
+    rubric: areas/packaging-and-release.md
+    floor: low
+    paths:
+      - "electron-builder.ts"
+      - "scripts/afterpack.js"
+      - "scripts/beforepack.js"
+      - "scripts/check_build_config.js"
+      - "scripts/release.sh"
+      - "scripts/generate_latest_version.sh"
+      - "scripts/generate_release_markdown.sh"
+      - "scripts/generate_release_post.sh"
+      - "scripts/cp_artifacts.sh"
+      - "resources/mac/*.plist"
+      - "fastlane/**"
+      - "src/assets/linux/create_desktop_file.sh"
+      - "src/common/config/buildConfig.ts"
+      - "src/main/updateNotifier.ts"
+      - "src/main/notifications/Upgrade.ts"
+      - ".github/workflows/release.yaml"
+      - ".github/workflows/release-mas.yaml"
+      - ".github/workflows/nightly-builds.yaml"
+      - ".github/workflows/build-for-pr.yml"
+      - ".github/workflows/update-latest-version.yml"
+      - ".github/workflows/run-release-script.yml"
+      - ".github/actions/patch-nightly-version/**"
+
+  - id: build-and-dependencies
+    name: Build config and dependencies
+    owners: ["@devinbinnie"]
+    rubric: areas/build-and-dependencies.md
+    floor: low
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "api-types/package.json"
+      - "webpack.config.*.js"
+      - "babel.config.js"
+      - "tsconfig.json"
+      - ".nvmrc"
+      - "Makefile"
+      - "patches/**"
+
+  # Not shipped to users.
+  - id: ci-and-e2e
+    name: CI workflows and end-to-end tests
+    owners: ["@yasserfaraazkhan", "@saturninoabril", "@devinbinnie"]
+    rubric: areas/ci-and-e2e.md
+    floor: low
+    paths:
+      - ".github/**"
+      - "e2e/**"
+      - "src/jest/**"
+      - "src/main/e2e/**"
+      - ".cursor/**"
+      - ".gitlab-ci.yml"
+      - "scripts/ci-retry-network.sh"
+      - ".coderabbit.yaml"
+
+  - id: docs-and-translations
+    name: Docs and translations
+    owners: ["@devinbinnie", "@lieut-data"]
+    rubric: areas/docs-and-translations.md
+    floor: low
+    paths:
+      - "i18n/**"
+      - "scripts/check_i18n.mjs"
+      - "scripts/i18n_formatter.js"
+      - "**/*.md"
