@@ -141,7 +141,7 @@ describe('main/allowProtocolDialog', () => {
 
         it('should open protocol that is already allowed', () => {
             allowProtocolDialog.handleDialogEvent('spotify:album:3AQgdwMNCiN7awXch5fAaG');
-            expect(shell.openExternal).toBeCalledWith('spotify:album:3AQgdwMNCiN7awXch5fAaG');
+            expect(shell.openExternal).toHaveBeenCalledWith('spotify:album:3AQgdwMNCiN7awXch5fAaG');
         });
 
         it('should preserve the original URL with embedded scheme colons', async () => {
@@ -151,14 +151,14 @@ describe('main/allowProtocolDialog', () => {
             allowProtocolDialog.handleDialogEvent('myapp://https://myapp.com/v/13123123123');
             await promise;
 
-            expect(shell.openExternal).toBeCalledWith('myapp://https://myapp.com/v/13123123123');
+            expect(shell.openExternal).toHaveBeenCalledWith('myapp://https://myapp.com/v/13123123123');
         });
 
         it('should not open message box if main window is missing', () => {
             MainWindow.get.mockImplementation(() => null);
             allowProtocolDialog.handleDialogEvent('mattermost://community.mattermost.com');
-            expect(shell.openExternal).not.toBeCalled();
-            expect(MessageModal.showMessageModal).not.toBeCalled();
+            expect(shell.openExternal).not.toHaveBeenCalled();
+            expect(MessageModal.showMessageModal).not.toHaveBeenCalled();
         });
 
         describe('main window not null', () => {
@@ -172,9 +172,9 @@ describe('main/allowProtocolDialog', () => {
                 allowProtocolDialog.handleDialogEvent('mattermost://community.mattermost.com');
                 await promise;
 
-                expect(shell.openExternal).toBeCalledWith('mattermost://community.mattermost.com');
+                expect(shell.openExternal).toHaveBeenCalledWith('mattermost://community.mattermost.com');
                 expect(allowProtocolDialog.allowedProtocols).not.toContain('mattermost:');
-                expect(fs.writeFile).not.toBeCalled();
+                expect(fs.writeFile).not.toHaveBeenCalled();
             });
 
             it('should open the window and save when clicking Yes and Save', async () => {
@@ -183,9 +183,9 @@ describe('main/allowProtocolDialog', () => {
                 allowProtocolDialog.handleDialogEvent('mattermost://community.mattermost.com');
                 await promise;
 
-                expect(shell.openExternal).toBeCalledWith('mattermost://community.mattermost.com');
+                expect(shell.openExternal).toHaveBeenCalledWith('mattermost://community.mattermost.com');
                 expect(allowProtocolDialog.allowedProtocols).toContain('mattermost:');
-                expect(fs.writeFile).toBeCalled();
+                expect(fs.writeFile).toHaveBeenCalled();
             });
 
             it('should do nothing when clicking No', async () => {
@@ -194,9 +194,9 @@ describe('main/allowProtocolDialog', () => {
                 allowProtocolDialog.handleDialogEvent('mattermost://community.mattermost.com');
                 await promise;
 
-                expect(shell.openExternal).not.toBeCalled();
+                expect(shell.openExternal).not.toHaveBeenCalled();
                 expect(allowProtocolDialog.allowedProtocols).not.toContain('mattermost:');
-                expect(fs.writeFile).not.toBeCalled();
+                expect(fs.writeFile).not.toHaveBeenCalled();
             });
 
             it('should not throw error when shell.openExternal fails', async () => {
@@ -206,7 +206,7 @@ describe('main/allowProtocolDialog', () => {
                 allowProtocolDialog.handleDialogEvent('bad-protocol://community.mattermost.com');
                 await promise;
 
-                expect(shell.openExternal).toBeCalledWith('bad-protocol://community.mattermost.com');
+                expect(shell.openExternal).toHaveBeenCalledWith('bad-protocol://community.mattermost.com');
             });
 
             it('should not show another prompt for the same server and protocol while one is pending', () => {
@@ -256,8 +256,8 @@ describe('main/allowProtocolDialog', () => {
         ])('should silently block %s without opening dialog or shell', async (urlStr) => {
             await allowProtocolDialog.handleDialogEvent(urlStr);
 
-            expect(MessageModal.showMessageModal).not.toBeCalled();
-            expect(shell.openExternal).not.toBeCalled();
+            expect(MessageModal.showMessageModal).not.toHaveBeenCalled();
+            expect(shell.openExternal).not.toHaveBeenCalled();
         });
     });
 });

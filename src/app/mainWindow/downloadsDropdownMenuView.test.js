@@ -94,9 +94,9 @@ describe('main/views/DownloadsDropdownMenuView', () => {
         downloadsDropdownMenuView.init();
         downloadsDropdownMenuView.bounds = {width: 400, height: 300};
         downloadsDropdownMenuView.handleOpen();
-        expect(downloadsDropdownMenuView.view.setBounds).toBeCalledWith(downloadsDropdownMenuView.bounds);
+        expect(downloadsDropdownMenuView.view.setBounds).toHaveBeenCalledWith(downloadsDropdownMenuView.bounds);
         downloadsDropdownMenuView.handleClose();
-        expect(downloadsDropdownMenuView.view.setBounds).toBeCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
+        expect(downloadsDropdownMenuView.view.setBounds).toHaveBeenCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
     });
 
     describe('handleModalOpen', () => {
@@ -111,7 +111,7 @@ describe('main/views/DownloadsDropdownMenuView', () => {
         it('should close the menu when a server modal opens', () => {
             downloadsDropdownMenuView.handleModalOpen(true);
             expect(downloadsDropdownMenuView.open).toBe(false);
-            expect(MainWindow.sendToRenderer).toBeCalledWith(CLOSE_DOWNLOADS_DROPDOWN_MENU);
+            expect(MainWindow.sendToRenderer).toHaveBeenCalledWith(CLOSE_DOWNLOADS_DROPDOWN_MENU);
         });
 
         it('should keep the menu open for a global modal', () => {

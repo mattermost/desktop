@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import UrlView from 'renderer/components/UrlView';
 import setupDarkMode from 'renderer/modals/darkMode';
@@ -10,9 +10,8 @@ import setupDarkMode from 'renderer/modals/darkMode';
 setupDarkMode();
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <UrlView/>,
-        document.getElementById('app'),
     );
 };
 

@@ -274,7 +274,7 @@ describe('main/windows/mainWindow', () => {
             const mainWindow = new MainWindow();
             mainWindow.init();
             expect(window.webContents.zoomLevel).toStrictEqual(0);
-            expect(window.maximize).toBeCalled();
+            expect(window.maximize).toHaveBeenCalled();
         });
 
         it('should not show window on ready-to-show', () => {

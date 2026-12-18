@@ -71,15 +71,15 @@ describe('main/views/modalView', () => {
 
         it('should add to window', () => {
             modalView.show();
-            expect(window.contentView.addChildView).toBeCalledWith(modalView.view);
+            expect(window.contentView.addChildView).toHaveBeenCalledWith(modalView.view);
             expect(modalView.status).toBe(1);
         });
 
         it('should reattach if already attached', () => {
             modalView.windowAttached = window;
             modalView.show();
-            expect(window.contentView.removeChildView).toBeCalledWith(modalView.view);
-            expect(window.contentView.addChildView).toBeCalledWith(modalView.view);
+            expect(window.contentView.removeChildView).toHaveBeenCalledWith(modalView.view);
+            expect(window.contentView.addChildView).toHaveBeenCalledWith(modalView.view);
         });
 
         it('should delay call to focus when the modal is loading', () => {
@@ -153,14 +153,14 @@ describe('main/views/modalView', () => {
 
         it('should remove browser view and destroy web contents on hide', () => {
             modalView.hide();
-            expect(modalView.view.webContents.close).toBeCalled();
-            expect(window.contentView.removeChildView).toBeCalledWith(modalView.view);
+            expect(modalView.view.webContents.close).toHaveBeenCalled();
+            expect(window.contentView.removeChildView).toHaveBeenCalledWith(modalView.view);
         });
 
         it('should close dev tools when open', () => {
             modalView.view.webContents.isDevToolsOpened = jest.fn().mockReturnValue(true);
             modalView.hide();
-            expect(modalView.view.webContents.closeDevTools).toBeCalled();
+            expect(modalView.view.webContents.closeDevTools).toHaveBeenCalled();
         });
 
         it('should dispose context menu on hide', () => {
@@ -172,8 +172,8 @@ describe('main/views/modalView', () => {
         it('should destroy web contents on hide when suspended', () => {
             delete modalView.windowAttached;
             modalView.hide();
-            expect(modalView.view.webContents.close).toBeCalled();
-            expect(window.contentView.removeChildView).not.toBeCalled();
+            expect(modalView.view.webContents.close).toHaveBeenCalled();
+            expect(window.contentView.removeChildView).not.toHaveBeenCalled();
         });
     });
 });

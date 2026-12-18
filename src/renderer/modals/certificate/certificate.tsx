@@ -3,7 +3,7 @@
 
 import type {Certificate} from 'electron/renderer';
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import type {CertificateModalInfo} from 'types/modals';
 
@@ -26,13 +26,12 @@ const getCertInfo = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <SelectCertificateModal
             onSelect={handleSelect}
             onCancel={handleCancel}
             getCertInfo={getCertInfo}
         />,
-        document.getElementById('app'),
     );
 };
 

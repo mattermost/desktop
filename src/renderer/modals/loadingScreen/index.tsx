@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useState, useEffect} from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import setupDarkMode from 'renderer/modals/darkMode';
 
@@ -50,9 +50,8 @@ const LoadingScreenRoot: React.FC = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <LoadingScreenRoot/>,
-        document.getElementById('app'),
     );
 };
 

@@ -62,8 +62,8 @@ function ConfigureServer({
     const [isMagicLink, setIsMagicLink] = useState(false);
 
     const [validating, setValidating] = useState(false);
-    const validationTimestamp = useRef<number>();
-    const validationTimeout = useRef<NodeJS.Timeout>();
+    const validationTimestamp = useRef<number | undefined>(undefined);
+    const validationTimeout = useRef<NodeJS.Timeout | undefined>(undefined);
     const editing = useRef(false);
 
     const canSave = name && url && !nameError && !validating && urlError && urlError.type !== STATUS.ERROR;

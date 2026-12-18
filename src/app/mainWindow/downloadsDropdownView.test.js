@@ -106,9 +106,9 @@ describe('main/views/DownloadsDropdownView', () => {
         downloadsDropdownView.init();
         downloadsDropdownView.bounds = {width: 400, height: 300};
         downloadsDropdownView.handleOpen();
-        expect(downloadsDropdownView.view.setBounds).toBeCalledWith(downloadsDropdownView.bounds);
+        expect(downloadsDropdownView.view.setBounds).toHaveBeenCalledWith(downloadsDropdownView.bounds);
         downloadsDropdownView.handleClose();
-        expect(downloadsDropdownView.view.setBounds).toBeCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
+        expect(downloadsDropdownView.view.setBounds).toHaveBeenCalledWith({width: 0, height: 0, x: expect.any(Number), y: expect.any(Number)});
     });
 
     describe('handleModalOpen', () => {
@@ -125,19 +125,19 @@ describe('main/views/DownloadsDropdownView', () => {
         it('should move the dropdown back on top when a server modal opens while it is open', () => {
             downloadsManager.getIsOpen.mockReturnValue(true);
             downloadsDropdownView.handleModalOpen(true);
-            expect(mainWindow.contentView.addChildView).toBeCalledWith(downloadsDropdownView.view);
+            expect(mainWindow.contentView.addChildView).toHaveBeenCalledWith(downloadsDropdownView.view);
         });
 
         it('should not move the dropdown when it is closed', () => {
             downloadsManager.getIsOpen.mockReturnValue(false);
             downloadsDropdownView.handleModalOpen(true);
-            expect(mainWindow.contentView.addChildView).not.toBeCalled();
+            expect(mainWindow.contentView.addChildView).not.toHaveBeenCalled();
         });
 
         it('should not move the dropdown for a global modal', () => {
             downloadsManager.getIsOpen.mockReturnValue(true);
             downloadsDropdownView.handleModalOpen(false);
-            expect(mainWindow.contentView.addChildView).not.toBeCalled();
+            expect(mainWindow.contentView.addChildView).not.toHaveBeenCalled();
         });
     });
 });

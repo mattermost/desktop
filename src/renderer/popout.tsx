@@ -4,7 +4,7 @@
 import 'renderer/css/index.scss';
 
 import React, {useCallback, useEffect, useState} from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import BasePage, {ErrorState} from './components/BasePage';
 import {useConfig} from './hooks/useConfig';
@@ -83,7 +83,6 @@ function Popout() {
     );
 }
 
-ReactDOM.render(
+createRoot(document.getElementById('app')!).render(
     <Popout/>,
-    document.getElementById('app'),
 );

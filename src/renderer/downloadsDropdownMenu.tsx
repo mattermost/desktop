@@ -3,7 +3,7 @@
 
 import classNames from 'classnames';
 import React, {useCallback, useEffect, useState} from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 import {FormattedMessage} from 'react-intl';
 
 import type {DownloadedItem} from 'types/downloads';
@@ -196,7 +196,6 @@ const DownloadsDropdownMenu = () => {
     );
 };
 
-ReactDOM.render(
+createRoot(document.getElementById('app')!).render(
     <DownloadsDropdownMenu/>,
-    document.getElementById('app'),
 );

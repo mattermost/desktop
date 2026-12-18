@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import IntlProvider from 'renderer/intl_provider';
 
@@ -39,9 +39,8 @@ const RemoveServerModalWrapper: React.FC = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         <RemoveServerModalWrapper/>,
-        document.getElementById('app'),
     );
 };
 

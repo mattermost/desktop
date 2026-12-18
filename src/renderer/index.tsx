@@ -5,7 +5,7 @@
 import 'renderer/css/index.scss';
 
 import React, {useEffect} from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import MainPage from './components/MainPage';
 import {useConfig} from './hooks/useConfig';
@@ -47,7 +47,6 @@ function Root() {
     );
 }
 
-ReactDOM.render(
+createRoot(document.getElementById('app')!).render(
     <Root/>,
-    document.getElementById('app'),
 );

@@ -18,7 +18,7 @@ const DownloadsDropDownButtonBadge = ({show}: { show: boolean }) => (
 );
 
 const DownloadsDropdownButton: React.FC<Props> = ({isDownloadsDropdownOpen, showDownloadsBadge, closeDownloadsDropdown, openDownloadsDropdown}: Props) => {
-    const buttonRef: React.RefObject<HTMLButtonElement> = React.createRef();
+    const buttonRef: React.RefObject<HTMLButtonElement | null> = React.createRef();
 
     useEffect(() => {
         if (!isDownloadsDropdownOpen) {

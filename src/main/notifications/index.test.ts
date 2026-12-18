@@ -253,7 +253,7 @@ describe('main/notifications', () => {
             expect(mentions.length).toBe(1);
             expect(mentions[0].value.show).toHaveBeenCalled();
             expect(MainWindow.sendToRenderer).not.toHaveBeenCalledWith(PLAY_SOUND, expect.anything());
-            expect(app.dock!.bounce).not.toBeCalled();
+            expect(app.dock!.bounce).not.toHaveBeenCalled();
 
             Object.defineProperty(process, 'platform', {
                 value: originalPlatform,
@@ -405,7 +405,7 @@ describe('main/notifications', () => {
             Object.defineProperty(process, 'platform', {
                 value: originalPlatform,
             });
-            expect(mainWindow.flashFrame).not.toBeCalled();
+            expect(mainWindow.flashFrame).not.toHaveBeenCalled();
         });
 
         it('linux/windows - should flash frame when config item is set', async () => {
@@ -431,7 +431,7 @@ describe('main/notifications', () => {
             Object.defineProperty(process, 'platform', {
                 value: originalPlatform,
             });
-            expect(mainWindow.flashFrame).toBeCalledWith(true);
+            expect(mainWindow.flashFrame).toHaveBeenCalledWith(true);
         });
 
         it('mac - should not bounce icon when config item is not set', async () => {
@@ -452,7 +452,7 @@ describe('main/notifications', () => {
             Object.defineProperty(process, 'platform', {
                 value: originalPlatform,
             });
-            expect(app.dock!.bounce).not.toBeCalled();
+            expect(app.dock!.bounce).not.toHaveBeenCalled();
         });
 
         it('mac - should bounce icon when config item is set', async () => {
@@ -721,7 +721,7 @@ describe('main/notifications', () => {
             getDarwinDoNotDisturb.mockReturnValue(Promise.resolve(true));
             await NotificationManager.displayDownloadCompleted('test.zip', '/path', 'server');
             expect(mockNotificationConstruct).toHaveBeenCalled();
-            expect(app.dock!.bounce).not.toBeCalled();
+            expect(app.dock!.bounce).not.toHaveBeenCalled();
             Object.defineProperty(process, 'platform', {value: originalPlatform});
         });
 

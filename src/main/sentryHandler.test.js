@@ -78,7 +78,7 @@ describe('main/sentryHandler', () => {
             expect(Sentry.init).toHaveBeenCalledWith(
                 expect.objectContaining({
                     dsn: 'https://test@sentry.io/123',
-                    sendDefaultPii: false,
+                    dataCollection: expect.objectContaining({userInfo: false, cookies: false}),
                     environment: 'stable',
                     attachStacktrace: true,
                 }),

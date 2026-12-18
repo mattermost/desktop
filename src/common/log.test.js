@@ -43,25 +43,25 @@ describe('common/log', () => {
         it('should just print the log item without prefixes if not provided', () => {
             const logger = new Logger();
             logger.log('test item');
-            expect(log.log).toBeCalledWith('test item');
+            expect(log.log).toHaveBeenCalledWith('test item');
         });
 
         it('should print the log item with a prefix', () => {
             const logger = new Logger('prefix');
             logger.log('test item');
-            expect(log.log).toBeCalledWith('[prefix]', 'test item');
+            expect(log.log).toHaveBeenCalledWith('[prefix]', 'test item');
         });
 
         it('should allow for multiple prefixes', () => {
             const logger = new Logger('prefix1', 'prefix2');
             logger.log('test item');
-            expect(log.log).toBeCalledWith('[prefix1]', '[prefix2]', 'test item');
+            expect(log.log).toHaveBeenCalledWith('[prefix1]', '[prefix2]', 'test item');
         });
 
         it('should truncate really long prefixes', () => {
             const logger = new Logger('a really really really long prefix');
             logger.log('test item');
-            expect(log.log).toBeCalledWith('[a really really r...]', 'test item');
+            expect(log.log).toHaveBeenCalledWith('[a really really r...]', 'test item');
         });
     });
 });

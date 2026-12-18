@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 
 import SettingsModal from '../../components/SettingsModal';
 import IntlProvider from '../../intl_provider';
@@ -15,7 +15,7 @@ const onClose = () => {
 };
 
 const start = async () => {
-    ReactDOM.render(
+    createRoot(document.getElementById('app')!).render(
         (
             <IntlProvider>
                 <SettingsModal
@@ -24,7 +24,6 @@ const start = async () => {
             </IntlProvider>
         )
         ,
-        document.getElementById('app'),
     );
 };
 

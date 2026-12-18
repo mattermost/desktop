@@ -2,8 +2,8 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import type {DropResult} from '@hello-pangea/dnd';
 import React from 'react';
-import type {DropResult} from 'react-beautiful-dnd';
 
 import type {UniqueView, UniqueServer} from 'types/config';
 import type {DownloadedItems} from 'types/downloads';

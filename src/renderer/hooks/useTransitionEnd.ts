@@ -13,7 +13,7 @@ import React from 'react';
  *   ignores events bubbling up from descendent elements
  */
 function useTransitionend<T extends Element>(
-    ref: React.RefObject<T>,
+    ref: React.RefObject<T | null>,
     callback: (event: Event) => void,
     properties: string[],
     listenForEventBubbling = true,

@@ -153,8 +153,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.load('http://server-2.com');
             await promise;
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-2.com/', expect.any(Object));
-            expect(mattermostView.loadSuccess).toBeCalledWith('http://server-2.com/');
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-2.com/', expect.any(Object));
+            expect(mattermostView.loadSuccess).toHaveBeenCalledWith('http://server-2.com/');
         });
 
         it('should load server URL when not provided', async () => {
@@ -162,8 +162,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.load();
             await promise;
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com/', expect.any(Object));
-            expect(mattermostView.loadSuccess).toBeCalledWith('http://server-1.com/');
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com/', expect.any(Object));
+            expect(mattermostView.loadSuccess).toHaveBeenCalledWith('http://server-1.com/');
         });
 
         it('should load server URL when bad url provided', async () => {
@@ -171,8 +171,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.load('a-bad<url');
             await promise;
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com/', expect.any(Object));
-            expect(mattermostView.loadSuccess).toBeCalledWith('http://server-1.com/');
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com/', expect.any(Object));
+            expect(mattermostView.loadSuccess).toHaveBeenCalledWith('http://server-1.com/');
         });
 
         it('should call retry when failing to load', async () => {
@@ -181,8 +181,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.load('a-bad<url');
             await expect(promise).rejects.toThrow(error);
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com/', expect.any(Object));
-            expect(mattermostView.loadRetry).toBeCalledWith('http://server-1.com/', error);
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com/', expect.any(Object));
+            expect(mattermostView.loadRetry).toHaveBeenCalledWith('http://server-1.com/', error);
         });
 
         it('should not retry when failing to load due to cert error', async () => {
@@ -192,8 +192,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.load('a-bad<url');
             await expect(promise).rejects.toThrow(error);
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com/', expect.any(Object));
-            expect(mattermostView.loadRetry).not.toBeCalled();
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com/', expect.any(Object));
+            expect(mattermostView.loadRetry).not.toHaveBeenCalled();
         });
     });
 
@@ -222,7 +222,7 @@ describe('main/views/MattermostWebContentsView', () => {
             const webContents = mattermostView.webContentsView.webContents;
             mattermostView.webContentsView.webContents = null;
             mattermostView.retry('http://server-1.com')();
-            expect(mattermostView.loadSuccess).not.toBeCalled();
+            expect(mattermostView.loadSuccess).not.toHaveBeenCalled();
             mattermostView.webContentsView.webContents = webContents;
         });
 
@@ -231,7 +231,7 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.retry('http://server-1.com')();
             await promise;
-            expect(mattermostView.loadSuccess).toBeCalledWith('http://server-1.com');
+            expect(mattermostView.loadSuccess).toHaveBeenCalledWith('http://server-1.com');
         });
 
         it('should call loadRetry if maxRetries are still remaining', async () => {
@@ -241,8 +241,8 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.retry('http://server-1.com')();
             await expect(promise).rejects.toThrow(error);
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com', expect.any(Object));
-            expect(mattermostView.loadRetry).toBeCalledWith('http://server-1.com', error);
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com', expect.any(Object));
+            expect(mattermostView.loadRetry).toHaveBeenCalledWith('http://server-1.com', error);
         });
 
         it('should set to error status and retry in the background when max retries are reached', async () => {
@@ -252,12 +252,12 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.loadURL.mockImplementation(() => promise);
             mattermostView.retry('http://server-1.com')();
             await expect(promise).rejects.toThrow(error);
-            expect(mattermostView.webContentsView.webContents.loadURL).toBeCalledWith('http://server-1.com', expect.any(Object));
-            expect(mattermostView.loadRetry).not.toBeCalled();
-            expect(window.webContents.send).toBeCalledWith(LOAD_FAILED, mattermostView.id, expect.any(String), expect.any(String));
+            expect(mattermostView.webContentsView.webContents.loadURL).toHaveBeenCalledWith('http://server-1.com', expect.any(Object));
+            expect(mattermostView.loadRetry).not.toHaveBeenCalled();
+            expect(window.webContents.send).toHaveBeenCalledWith(LOAD_FAILED, mattermostView.id, expect.any(String), expect.any(String));
             expect(mattermostView.status).toBe(-1);
             jest.runAllTimers();
-            expect(retryInBackgroundFn).toBeCalled();
+            expect(retryInBackgroundFn).toHaveBeenCalled();
         });
     });
 
@@ -274,8 +274,8 @@ describe('main/views/MattermostWebContentsView', () => {
 
         it('should call updateServerInfos and reload on successful retry', async () => {
             await mattermostView.retryInBackground('http://server-1.com')();
-            expect(updateServerInfos).toBeCalled();
-            expect(mattermostView.reload).toBeCalled();
+            expect(updateServerInfos).toHaveBeenCalled();
+            expect(mattermostView.reload).toHaveBeenCalled();
         });
     });
 
@@ -292,11 +292,11 @@ describe('main/views/MattermostWebContentsView', () => {
         it('should only go to offset if it can', () => {
             mattermostView.webContentsView.webContents.navigationHistory.canGoToOffset.mockReturnValue(false);
             mattermostView.goToOffset(1);
-            expect(mattermostView.webContentsView.webContents.navigationHistory.goToOffset).not.toBeCalled();
+            expect(mattermostView.webContentsView.webContents.navigationHistory.goToOffset).not.toHaveBeenCalled();
 
             mattermostView.webContentsView.webContents.navigationHistory.canGoToOffset.mockReturnValue(true);
             mattermostView.goToOffset(1);
-            expect(mattermostView.webContentsView.webContents.navigationHistory.goToOffset).toBeCalled();
+            expect(mattermostView.webContentsView.webContents.navigationHistory.goToOffset).toHaveBeenCalled();
         });
 
         it('should call reload if an error occurs', () => {
@@ -305,7 +305,7 @@ describe('main/views/MattermostWebContentsView', () => {
                 throw new Error('hi');
             });
             mattermostView.goToOffset(1);
-            expect(mattermostView.reload).toBeCalled();
+            expect(mattermostView.reload).toHaveBeenCalled();
         });
     });
 
@@ -371,14 +371,14 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.close = jest.fn();
             mattermostView.destroy();
             expect(jest.mocked(LocalNetworkAccessManager.unregisterWebContents)).toHaveBeenCalledWith(mattermostView.webContentsId);
-            expect(window.contentView.removeChildView).toBeCalledWith(mattermostView.webContentsView);
+            expect(window.contentView.removeChildView).toHaveBeenCalledWith(mattermostView.webContentsView);
         });
 
         it('should clear mentions', () => {
             const mattermostView = new MattermostWebContentsView(view, {}, window);
             mattermostView.webContentsView.webContents.close = jest.fn();
             mattermostView.destroy();
-            expect(AppState.clear).toBeCalledWith(mattermostView.id);
+            expect(AppState.clear).toHaveBeenCalledWith(mattermostView.id);
         });
 
         it('should dispose context menu when context menu exists', () => {
@@ -417,7 +417,7 @@ describe('main/views/MattermostWebContentsView', () => {
             mattermostView.webContentsView.webContents.close = jest.fn();
             window.isDestroyed.mockReturnValueOnce(true);
             expect(() => mattermostView.destroy()).not.toThrow();
-            expect(window.contentView.removeChildView).not.toBeCalled();
+            expect(window.contentView.removeChildView).not.toHaveBeenCalled();
         });
     });
 

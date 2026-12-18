@@ -21,7 +21,6 @@ import {
 import classNames from 'classnames';
 import React, {useRef, useState, useMemo, cloneElement, isValidElement} from 'react';
 import type {ReactElement, ReactNode} from 'react';
-import type {MessageDescriptor} from 'react-intl';
 import {defineMessage} from 'react-intl';
 
 import {Constants} from 'renderer/constants';
@@ -52,10 +51,10 @@ export const ShortcutKeys = {
 };
 
 interface Props {
-    title: string | ReactNode | MessageDescriptor;
+    title: ReactNode;
     emoji?: string;
     isEmojiLarge?: boolean;
-    hint?: string | ReactNode | MessageDescriptor;
+    hint?: ReactNode;
 
     /**
      * Whether the tooltip should be vertical or horizontal, by default it is vertical
@@ -155,13 +154,13 @@ export default function WithTooltip({
         console.error('Children must be a valid React element for WithTooltip');
     }
 
-    const mergedRefs = useMergeRefs([setReference, (children as any)?.ref]);
+    const mergedRefs = useMergeRefs([setReference, (children.props as {ref?: React.Ref<unknown>}).ref]);
 
     const trigger = cloneElement(
         children,
         getReferenceProps({
+            ...(children.props as object),
             ref: mergedRefs,
-            ...children.props,
         }),
     );
 

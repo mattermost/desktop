@@ -20,7 +20,7 @@ type Props = {
 
 const ServerDropdownButton: React.FC<Props> = (props: Props) => {
     const {isDisabled, activeServerName, totalMentionCount, currentMentions, currentUnread, hasUnreads, hasPendingModals, isMenuOpen} = props;
-    const buttonRef: React.RefObject<HTMLButtonElement> = React.createRef();
+    const buttonRef: React.RefObject<HTMLButtonElement | null> = React.createRef();
 
     useEffect(() => {
         if (!isMenuOpen) {

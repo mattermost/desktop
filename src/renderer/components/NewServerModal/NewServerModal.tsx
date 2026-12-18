@@ -3,12 +3,13 @@
 
 import React from 'react';
 import type {IntlShape} from 'react-intl';
-import {FormattedMessage, injectIntl} from 'react-intl';
+import {FormattedMessage} from 'react-intl';
 
 import {URLValidationStatus} from 'common/utils/constants';
 import Input, {SIZE, STATUS} from 'renderer/components/Input';
 import {Modal} from 'renderer/components/Modal';
 import Toggle from 'renderer/components/Toggle';
+import withIntl from 'renderer/withIntl';
 
 import type {UniqueServer} from 'types/config';
 import type {Permissions} from 'types/permissions';
@@ -557,4 +558,4 @@ class NewServerModal extends React.PureComponent<Props, State> {
     }
 }
 
-export default injectIntl(NewServerModal);
+export default withIntl(NewServerModal);

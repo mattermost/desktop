@@ -1,11 +1,11 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import type {DraggingStyle, DropResult, NotDraggingStyle} from '@hello-pangea/dnd';
+import {DragDropContext, Draggable, Droppable} from '@hello-pangea/dnd';
 import classNames from 'classnames';
 import React from 'react';
-import type {DraggingStyle, DropResult, NotDraggingStyle} from 'react-beautiful-dnd';
-import {DragDropContext, Draggable, Droppable} from 'react-beautiful-dnd';
-import ReactDOM from 'react-dom';
+import {createRoot} from 'react-dom/client';
 import {FormattedMessage} from 'react-intl';
 
 import {TAB_BAR_HEIGHT, THREE_DOT_MENU_WIDTH_MAC} from 'common/utils/constants';
@@ -47,7 +47,7 @@ function getStyle(style?: DraggingStyle | NotDraggingStyle) {
 }
 class ServerDropdown extends React.PureComponent<Record<string, never>, State> {
     buttonRefs: Map<number, HTMLButtonElement>;
-    addServerRef: React.RefObject<HTMLButtonElement>;
+    addServerRef: React.RefObject<HTMLButtonElement | null>;
     focusedIndex: number | null;
 
     constructor(props: Record<string, never>) {
@@ -393,7 +393,6 @@ class ServerDropdown extends React.PureComponent<Record<string, never>, State> {
     }
 }
 
-ReactDOM.render(
+createRoot(document.getElementById('app')!).render(
     <ServerDropdown/>,
-    document.getElementById('app'),
 );
