@@ -138,7 +138,7 @@
     "copy-webpack-plugin": "14.0.0",
     "cross-env": "10.1.0",
     "css-loader": "7.1.5",
-    "electron": "45.2.1",
+    "electron": "45.8.0",
     "electron-builder": "26.18.1",
     "eslint": "8.57.1",
     "eslint-import-resolver-webpack": "0.13.11",
