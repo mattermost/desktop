@@ -3,15 +3,18 @@
 
 'use strict';
 
-import {BrowserWindow} from 'electron';
+import {BrowserWindow, session} from 'electron';
 
 import MessageModal from 'app/mainWindow/modals/messageModal';
 import NavigationManager from 'app/navigationManager';
 import WebContentsManager from 'app/views/webContentsManager';
 import {getLevel} from 'common/log';
+import ServerManager from 'common/servers/serverManager';
 import ContextMenu from 'main/contextMenu';
+import NotificationManager from 'main/notifications';
 import LocalNetworkAccessManager from 'main/security/localNetworkAccess';
-import {openExternalSafely} from 'main/utils';
+import {requestPluginAuthHandoff} from 'main/server/serverAPI';
+import {composeUserAgent, openExternalSafely} from 'main/utils';
 
 import PluginsPopUpsManager from './pluginsPopUps';
 import {WebContentsEventManager} from './webContentEvents';
@@ -22,7 +25,9 @@ import allowProtocolDialog from '../../main/security/allowProtocolDialog';
 jest.mock('electron', () => ({
     app: {},
     BrowserWindow: jest.fn(),
-    session: {},
+    session: {
+        defaultSession: {id: 'default-session'},
+    },
 }));
 jest.mock('app/mainWindow/modals/messageModal', () => ({
     __esModule: true,
@@ -31,6 +36,23 @@ jest.mock('app/mainWindow/modals/messageModal', () => ({
     },
 }));
 jest.mock('main/contextMenu', () => jest.fn());
+jest.mock('main/notifications', () => ({
+    __esModule: true,
+    default: {
+        displayPluginAuthHandoff: jest.fn(),
+    },
+}));
+jest.mock('main/server/serverAPI', () => ({
+    requestPluginAuthHandoff: jest.fn(),
+}));
+jest.mock('common/servers/serverManager', () => ({
+    __esModule: true,
+    default: {
+        getServer: jest.fn(),
+        getRemoteInfo: jest.fn(),
+        lookupServerByURL: jest.fn(),
+    },
+}));
 jest.mock('app/mainWindow/mainWindow', () => ({
     get: jest.fn(),
 }));
@@ -39,6 +61,14 @@ jest.mock('app/callsWidgetWindow', () => ({}));
 jest.mock('common/views/viewManager', () => ({
     getViewByWebContentsId: jest.fn(),
     handleDeepLink: jest.fn(),
+    getViewLog: jest.fn(() => ({
+        debug: jest.fn(),
+        info: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+        silly: jest.fn(),
+        withPrefix: jest.fn().mockReturnThis(),
+    })),
 }));
 
 jest.mock('app/views/pluginsPopUps', () => ({
@@ -270,6 +300,9 @@ describe('main/views/webContentsEvents', () => {
 
         afterEach(() => {
             webContentsEventManager.popupWindow = undefined;
+            WebContentsManager.getViewByWebContentsId.mockReset();
+            ServerManager.getServer.mockReset();
+            ServerManager.getRemoteInfo.mockReset();
             jest.clearAllMocks();
         });
         it('should deny and show dialog on bad URL', () => {
@@ -455,15 +488,106 @@ describe('main/views/webContentsEvents', () => {
             expect(newWindow({url: 'http://server-1.com/myplugin/login'})).toStrictEqual({action: 'deny'});
         });
 
-        it('should open popup window for plugins', () => {
+        it('should forward plugin URLs to browser via auth handoff and show feedback', async () => {
+            const viewSession = {id: 'view-session'};
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({
+                serverId: 'server-1',
+                getWebContentsView: () => ({webContents: {session: viewSession}}),
+            });
+            ServerManager.getServer.mockReturnValue({id: 'server-1', name: 'Hub Server', url: new URL('http://server-1.com')});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: true});
+
+            const handoffURL = new URL('http://server-1.com/auth/plugin_handoff?token=abc');
+            requestPluginAuthHandoff.mockResolvedValueOnce(handoffURL);
+
+            expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login?foo=bar'})).toStrictEqual({action: 'deny'});
+            expect(webContentsEventManager.popupWindow).toBeUndefined();
+            expect(requestPluginAuthHandoff).toHaveBeenCalledWith(new URL('http://server-1.com'), '/plugins/myplugin/login?foo=bar', viewSession);
+
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(openExternalSafely).toHaveBeenCalledWith(handoffURL.toString(), expect.any(Function));
+            expect(NotificationManager.displayPluginAuthHandoff).toHaveBeenCalledWith('Hub Server');
+            expect(composeUserAgent).not.toHaveBeenCalled();
+        });
+
+        it('should not show browser-opened feedback when openExternalSafely reports an error', async () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getServer.mockReturnValue({id: 'server-1', name: 'Hub Server', url: new URL('http://server-1.com')});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: true});
+
+            const handoffURL = new URL('http://server-1.com/auth/plugin_handoff?token=abc');
+            requestPluginAuthHandoff.mockResolvedValueOnce(handoffURL);
+            openExternalSafely.mockImplementationOnce(async (_url, onError) => {
+                onError(new Error('Failed to launch browser'));
+            });
+
             expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login'})).toStrictEqual({action: 'deny'});
+
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(MessageModal.showErrorModal).toHaveBeenCalled();
+            expect(NotificationManager.displayPluginAuthHandoff).not.toHaveBeenCalled();
+        });
+
+        it('should fall back immediately to popup with composed user agent when server capability is absent', () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: false});
+            composeUserAgent.mockReturnValue('ComposedUA/1.0');
+
+            expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login'})).toStrictEqual({action: 'deny'});
+            expect(requestPluginAuthHandoff).not.toHaveBeenCalled();
+            expect(openExternalSafely).not.toHaveBeenCalled();
             expect(webContentsEventManager.popupWindow).toBeTruthy();
+            expect(webContentsEventManager.popupWindow.win.loadURL).toHaveBeenCalledWith('http://server-1.com/plugins/myplugin/login', {userAgent: 'ComposedUA/1.0'});
             expect(jest.mocked(LocalNetworkAccessManager.registerWebContents)).toHaveBeenCalled();
         });
 
-        it('should open popup window for managed resources', () => {
-            expect(newWindow({url: 'http://server-1.com/trusted/login'})).toStrictEqual({action: 'deny'});
+        it('should fall back to popup with composed user agent on 404 when server capability is unknown', async () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getRemoteInfo.mockReturnValue(undefined);
+            composeUserAgent.mockReturnValue('ComposedUA/1.0');
+            requestPluginAuthHandoff.mockRejectedValueOnce(new Error('Bad status code 404 requesting plugin auth handoff'));
+
+            expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login'})).toStrictEqual({action: 'deny'});
+            expect(requestPluginAuthHandoff).toHaveBeenCalledWith(new URL('http://server-1.com'), '/plugins/myplugin/login', session.defaultSession);
+
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(openExternalSafely).not.toHaveBeenCalled();
+            expect(NotificationManager.displayPluginAuthHandoff).not.toHaveBeenCalled();
             expect(webContentsEventManager.popupWindow).toBeTruthy();
+            expect(webContentsEventManager.popupWindow.win.loadURL).toHaveBeenCalledWith('http://server-1.com/plugins/myplugin/login', {userAgent: 'ComposedUA/1.0'});
+        });
+
+        it('should fall back to popup without composed user agent on 5xx or network error for handoff-capable servers', async () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: true});
+            requestPluginAuthHandoff.mockRejectedValueOnce(new Error('Bad status code 500 requesting plugin auth handoff'));
+
+            expect(newWindow({url: 'http://server-1.com/plugins/myplugin/login'})).toStrictEqual({action: 'deny'});
+
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(openExternalSafely).not.toHaveBeenCalled();
+            expect(NotificationManager.displayPluginAuthHandoff).not.toHaveBeenCalled();
+            expect(composeUserAgent).not.toHaveBeenCalled();
+            expect(webContentsEventManager.popupWindow).toBeTruthy();
+            expect(webContentsEventManager.popupWindow.win.loadURL).toHaveBeenCalledWith('http://server-1.com/plugins/myplugin/login');
+        });
+
+        it('should not route channel export URLs through plugin auth handoff', () => {
+            WebContentsManager.getViewByWebContentsId.mockReturnValue({serverId: 'server-1'});
+            ServerManager.getRemoteInfo.mockReturnValue({pluginAuthHandoffEnabled: true});
+
+            expect(newWindow({url: 'http://server-1.com/plugins/com.mattermost.plugin-channel-export/api/v1/export'})).toStrictEqual({action: 'deny'});
+            expect(requestPluginAuthHandoff).not.toHaveBeenCalled();
+            expect(openExternalSafely).not.toHaveBeenCalled();
+            expect(webContentsEventManager.popupWindow).toBeTruthy();
+        });
+
+        it('should open popup window for managed resources without plugin auth handoff', () => {
+            expect(newWindow({url: 'http://server-1.com/trusted/login'})).toStrictEqual({action: 'deny'});
+            expect(requestPluginAuthHandoff).not.toHaveBeenCalled();
+            expect(webContentsEventManager.popupWindow).toBeTruthy();
+            expect(webContentsEventManager.popupWindow.win.loadURL).toHaveBeenCalledWith('http://server-1.com/trusted/login');
+            expect(jest.mocked(LocalNetworkAccessManager.registerWebContents)).toHaveBeenCalled();
         });
 
         it('should open external URIs in browser', () => {
@@ -489,7 +613,7 @@ describe('main/views/webContentsEvents', () => {
             };
             BrowserWindow.mockImplementation(() => mockPopup);
 
-            newWindow({url: 'http://server-1.com/plugins/myplugin/login'});
+            newWindow({url: 'http://server-1.com/trusted/login'});
 
             expect(webContentsEventManager.popupWindow).toBeTruthy();
             expect(webContentsEventManager.popupWindow.contextMenu).toBe(mockContextMenu);
