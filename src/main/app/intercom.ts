@@ -13,7 +13,7 @@ import {ModalConstants} from 'common/constants';
 import {Logger} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import {ping} from 'common/utils/requests';
-import {isValidURL, parseURL} from 'common/utils/url';
+import {getInitialLoadURL, isValidURL} from 'common/utils/url';
 import NotificationManager from 'main/notifications';
 import {getLocalPreload} from 'main/utils';
 
@@ -107,14 +107,7 @@ export function handleWelcomeScreenModal(prefillURL?: string) {
                 return;
             }
 
-            let initialLoadURL;
-            if (prefillURL) {
-                const parsedServerURL = parseURL(data.url);
-                if (parsedServerURL) {
-                    initialLoadURL = parseURL(`${parsedServerURL.origin}${prefillURL.substring(prefillURL.indexOf('/'))}`);
-                }
-            }
-
+            const initialLoadURL = prefillURL ? getInitialLoadURL(data.url, prefillURL) : undefined;
             ServerManager.addServer(data, initialLoadURL);
         }).catch((e) => {
             // e is undefined for user cancellation

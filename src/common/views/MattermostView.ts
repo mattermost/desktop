@@ -7,7 +7,7 @@ import type {PopoutViewProps} from '@mattermost/desktop-api';
 
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
-import {isInternalURL, parseURL} from 'common/utils/url';
+import {isInternalURL, isURLWithinServer, parseURL} from 'common/utils/url';
 
 import type {UniqueView} from 'types/config';
 
@@ -51,7 +51,10 @@ export class MattermostView {
 
         // Only return the initial load URL if there is no initial path
         if (!this.initialPath) {
-            return server.initialLoadURL ?? server.url;
+            if (server.initialLoadURL && isURLWithinServer(server.initialLoadURL, server.url)) {
+                return server.initialLoadURL;
+            }
+            return server.url;
         }
 
         // If the server URL is the root and the initial path starts with a slash, remove the slash
