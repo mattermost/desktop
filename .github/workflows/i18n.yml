@@ -15,6 +15,6 @@ concurrency:
 
 jobs:
   i18n:
-    uses: mattermost/mattermost/.github/workflows/i18n-project-check.yml@e427c193c4bc60ce91f7afaf276d1e989d841033 # master
+    uses: mattermost/mattermost/.github/workflows/i18n-project-check.yml@f747406c79201005565740dec478a9ac25c294f4 # master
     with:
       pipeline-ref: e427c193c4bc60ce91f7afaf276d1e989d841033
