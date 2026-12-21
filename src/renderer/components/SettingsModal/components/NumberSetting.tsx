@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import classNames from 'classnames';
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useRef} from 'react';
 
 import Input, {SIZE} from 'renderer/components/Input';
 
@@ -37,29 +37,56 @@ export default function NumberSetting({
     allowUndefinedValue,
     emptyValue,
 }: Props) {
-    const initialValue = propValue === emptyValue ? undefined : propValue;
-    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? initialValue : propValue ?? defaultValue);
+    let initialValue = allowUndefinedValue ? propValue : propValue ?? defaultValue;
+    if (allowUndefinedValue && initialValue === emptyValue) {
+        initialValue = undefined;
+    }
+    const [text, setText] = useState(initialValue?.toString() ?? '');
+    const savedValue = useRef(initialValue);
+
+    const save = useCallback((newValue?: number) => {
+        savedValue.current = newValue;
+        onSave(id, newValue);
+    }, [id, onSave]);
+
+    const isAllowed = useCallback((newValue: number) => {
+        if (allowUndefinedValue && newValue === emptyValue) {
+            return true;
+        }
+        return (min === undefined || newValue >= min) && (max === undefined || newValue <= max);
+    }, [allowUndefinedValue, emptyValue, min, max]);
 
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        if (allowUndefinedValue && event.target.value === '') {
-            setValue(undefined);
-            onSave(id, emptyValue);
+        setText(event.target.value);
+
+        if (event.target.value === '') {
+            if (allowUndefinedValue) {
+                save(emptyValue);
+            }
             return;
         }
         const newValue = parseInt(event.target.value, 10);
-        if (!isNaN(newValue)) {
-            if (min !== undefined && newValue < min) {
-                setValue(min);
-                onSave(id, min);
-            } else if (max !== undefined && newValue > max) {
-                setValue(max);
-                onSave(id, max);
-            } else {
-                setValue(newValue);
-                onSave(id, newValue);
-            }
+        if (!isNaN(newValue) && isAllowed(newValue)) {
+            save(newValue);
         }
-    }, [allowUndefinedValue, emptyValue, id, min, max, onSave]);
+    }, [allowUndefinedValue, emptyValue, isAllowed, save]);
+
+    const handleBlur = useCallback(() => {
+        if (text === '' && allowUndefinedValue) {
+            return;
+        }
+        const newValue = parseInt(text, 10);
+        if (isNaN(newValue)) {
+            setText(savedValue.current?.toString() ?? '');
+            return;
+        }
+        if (isAllowed(newValue)) {
+            return;
+        }
+        const clampedValue = min !== undefined && newValue < min ? min : max ?? newValue;
+        setText(clampedValue.toString());
+        save(clampedValue);
+    }, [allowUndefinedValue, isAllowed, max, min, save, text]);
 
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
@@ -72,8 +99,9 @@ export default function NumberSetting({
             <Input
                 id={`numberSetting_${id}`}
                 type='number'
-                value={value}
+                value={text}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 min={min}
                 max={max}
                 step={step}
