@@ -85,6 +85,35 @@ test(
 );
 
 test(
+    'a view limit below the number of servers is saved as the minimum without a blur',
+    {tag: ['@P2', '@all']},
+    async ({electronApp}, testInfo) => {
+        const {viewLimitInput} = await openViewLimitSetting(electronApp);
+
+        await viewLimitInput.fill('');
+        await expectSavedViewLimit(testInfo, 0);
+        await viewLimitInput.pressSequentially('1');
+
+        await expect(viewLimitInput).toHaveValue('1');
+        await expectSavedViewLimit(testInfo, 2);
+    },
+);
+
+test(
+    'a fractional view limit is not saved',
+    {tag: ['@P2', '@all']},
+    async ({electronApp}, testInfo) => {
+        const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
+
+        await viewLimitInput.fill('0.5');
+        await blur(settingsWindow);
+
+        await expect(viewLimitInput).toHaveValue('15');
+        expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(15);
+    },
+);
+
+test(
     'a view limit below the number of servers is raised to the minimum on blur',
     {tag: ['@P2', '@all']},
     async ({electronApp}, testInfo) => {

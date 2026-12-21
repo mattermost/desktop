@@ -23,6 +23,14 @@ type Props = {
     emptyValue?: number;
 };
 
+function parse(text: string) {
+    const value = Number(text);
+    if (text === '' || !Number.isInteger(value)) {
+        return undefined;
+    }
+    return value;
+}
+
 export default function NumberSetting({
     id,
     onSave,
@@ -49,13 +57,21 @@ export default function NumberSetting({
         onSave(id, newValue);
     }, [id, onSave]);
 
-    const isAllowed = useCallback((newValue: number) => {
+    const clamp = useCallback((newValue: number) => {
         if (allowUndefinedValue && newValue === emptyValue) {
-            return true;
+            return newValue;
         }
-        return (min === undefined || newValue >= min) && (max === undefined || newValue <= max);
+        if (min !== undefined && newValue < min) {
+            return min;
+        }
+        if (max !== undefined && newValue > max) {
+            return max;
+        }
+        return newValue;
     }, [allowUndefinedValue, emptyValue, min, max]);
 
+    // Save the clamped value immediately, since the modal can close without a blur,
+    // but leave the text alone until blur so typing isn't overridden.
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         setText(event.target.value);
 
@@ -65,28 +81,27 @@ export default function NumberSetting({
             }
             return;
         }
-        const newValue = parseInt(event.target.value, 10);
-        if (!isNaN(newValue) && isAllowed(newValue)) {
-            save(newValue);
+        const newValue = parse(event.target.value);
+        if (newValue !== undefined) {
+            save(clamp(newValue));
         }
-    }, [allowUndefinedValue, emptyValue, isAllowed, save]);
+    }, [allowUndefinedValue, emptyValue, clamp, save]);
 
     const handleBlur = useCallback(() => {
         if (text === '' && allowUndefinedValue) {
             return;
         }
-        const newValue = parseInt(text, 10);
-        if (isNaN(newValue)) {
-            setText(savedValue.current?.toString() ?? '');
+        const newValue = parse(text);
+        if (newValue === undefined) {
+            const isEmpty = savedValue.current === undefined || (allowUndefinedValue && savedValue.current === emptyValue);
+            setText(isEmpty ? '' : String(savedValue.current));
             return;
         }
-        if (isAllowed(newValue)) {
-            return;
+        const clampedValue = clamp(newValue);
+        if (clampedValue !== newValue) {
+            setText(clampedValue.toString());
         }
-        const clampedValue = min !== undefined && newValue < min ? min : max ?? newValue;
-        setText(clampedValue.toString());
-        save(clampedValue);
-    }, [allowUndefinedValue, isAllowed, max, min, save, text]);
+    }, [allowUndefinedValue, emptyValue, clamp, text]);
 
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
