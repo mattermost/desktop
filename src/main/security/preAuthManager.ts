@@ -36,12 +36,10 @@ type RememberedClientCert = {
 export class PreAuthManager {
     private rememberedClientCerts: Map<string, RememberedClientCert>;
     private knownServerUrls: Map<string, string>;
-    private certStateGeneration: number;
 
     constructor() {
         this.rememberedClientCerts = new Map();
         this.knownServerUrls = new Map();
-        this.certStateGeneration = 0;
 
         app.on('select-client-certificate', this.handleClientCert);
         app.on('login', this.handleBasicAuth);
@@ -98,7 +96,6 @@ export class PreAuthManager {
         if (!server) {
             return;
         }
-        const generation = this.certStateGeneration;
         this.trackServerUrl(server.id, server.url);
         try {
             const secret = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.PREAUTH);
@@ -108,14 +105,10 @@ export class PreAuthManager {
         } catch (error) {
             log.warn('Failed to load pre-auth secret for server:', {serverId: server.id, error});
         }
-        await this.loadClientCertForServer(serverId, generation);
+        await this.loadClientCertForServer(serverId);
     };
 
-    loadClientCertForServer = async (serverId: string, expectedGeneration?: number) => {
-        const generation = expectedGeneration ?? this.certStateGeneration;
-        if (this.certStateGeneration !== generation) {
-            return;
-        }
+    loadClientCertForServer = async (serverId: string) => {
         const server = ServerManager.getServer(serverId);
         if (!server) {
             return;
@@ -126,7 +119,8 @@ export class PreAuthManager {
         }
         try {
             const certId = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT);
-            if (certId && this.certStateGeneration === generation && serverUrl && this.normalizeServerUrl(server.url) === serverUrl) {
+            const currentServer = ServerManager.getServer(serverId);
+            if (certId && currentServer && serverUrl && this.normalizeServerUrl(currentServer.url) === serverUrl) {
                 this.rememberedClientCerts.set(server.id, {serverUrl, certId});
             }
         } catch (error) {
@@ -137,7 +131,6 @@ export class PreAuthManager {
     clearClientCertForServer = async (server: MattermostServer) => {
         log.debug('clearClientCertForServer', {serverId: server.id});
 
-        this.certStateGeneration++;
         const normalizedServerUrl = this.normalizeServerUrl(server.url);
         const urlsToDelete = new Set<string>([server.url.toString()]);
 
@@ -174,7 +167,6 @@ export class PreAuthManager {
     clearAllClientCerts = async () => {
         log.debug('clearAllClientCerts');
 
-        this.certStateGeneration++;
         const urlsToDelete = new Set<string>();
         for (const entry of this.rememberedClientCerts.values()) {
             urlsToDelete.add(entry.serverUrl);
@@ -253,7 +245,6 @@ export class PreAuthManager {
     private handleServerRemoved = (server: MattermostServer) => {
         log.debug('handleServerRemoved', {serverId: server.id});
 
-        this.certStateGeneration++;
         const remembered = this.rememberedClientCerts.get(server.id);
         this.rememberedClientCerts.delete(server.id);
         const trackedUrl = this.knownServerUrls.get(server.id);
@@ -283,7 +274,6 @@ export class PreAuthManager {
     private handleServerUrlChanged = (serverId: string) => {
         log.debug('handleServerUrlChanged', {serverId});
 
-        this.certStateGeneration++;
         const remembered = this.rememberedClientCerts.get(serverId);
         this.rememberedClientCerts.delete(serverId);
         const trackedUrl = this.knownServerUrls.get(serverId);
@@ -349,7 +339,7 @@ export class PreAuthManager {
         }
         const serverId = webContents ? WebContentsManager.getViewByWebContentsId(webContents.id)?.serverId : undefined;
         const canRemember = Boolean(configuredServer);
-        const generation = this.certStateGeneration;
+        const configuredServerUrl = configuredServer ? this.normalizeServerUrl(configuredServer.url) : undefined;
         const modalPromise = ModalManager.addModal<CertificateModalData, {cert: Certificate; remember?: boolean}>(
             `${ModalConstants.CERTIFICATE_MODAL}-${url}`, html, preload, {url, list, canRemember}, mainWindow, false,
             serverId,
@@ -361,8 +351,11 @@ export class PreAuthManager {
                     callback();
                     return;
                 }
-                if (data?.remember && configuredServer && this.certStateGeneration === generation) {
-                    this.rememberClientCert(configuredServer, selectedCert, list);
+                if (data?.remember && configuredServer && configuredServerUrl) {
+                    const currentServer = ServerManager.getServer(configuredServer.id);
+                    if (currentServer && this.normalizeServerUrl(currentServer.url) === configuredServerUrl) {
+                        this.rememberClientCert(currentServer, selectedCert, list);
+                    }
                 }
                 callback(selectedCert);
             }).catch((err) => {
@@ -372,16 +365,8 @@ export class PreAuthManager {
         }
     };
 
-    private safeParseURL = (input: string | URL): URL | undefined => {
-        try {
-            return parseURL(input);
-        } catch {
-            return undefined;
-        }
-    };
-
     private normalizeServerUrl = (url: URL | string): string | undefined => {
-        const parsed = this.safeParseURL(url);
+        const parsed = parseURL(url);
         if (!parsed) {
             return undefined;
         }
@@ -421,7 +406,7 @@ export class PreAuthManager {
             }
         }
 
-        const parsed = this.safeParseURL(candidate);
+        const parsed = parseURL(candidate);
         if (!parsed) {
             return undefined;
         }
@@ -443,28 +428,7 @@ export class PreAuthManager {
             return undefined;
         }
 
-        const server = ServerManager.lookupServerByURL(parsedURL, false, true);
-        if (!server) {
-            return undefined;
-        }
-
-        const serverURL = this.safeParseURL(server.url);
-        if (!serverURL) {
-            return undefined;
-        }
-
-        const schemeMatches = parsedURL.protocol === serverURL.protocol ||
-            (parsedURL.protocol === 'wss:' && serverURL.protocol === 'https:') ||
-            (parsedURL.protocol === 'ws:' && serverURL.protocol === 'http:');
-        if (!schemeMatches || parsedURL.host.toLowerCase() !== serverURL.host.toLowerCase()) {
-            return undefined;
-        }
-
-        if (!getFormattedPathName(parsedURL.pathname).startsWith(getFormattedPathName(serverURL.pathname))) {
-            return undefined;
-        }
-
-        return server;
+        return ServerManager.lookupServerByURL(parsedURL, false, true);
     };
 
     private getClientCertIdentifier = (cert: Certificate | undefined): string | undefined => {

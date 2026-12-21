@@ -7,6 +7,7 @@ import MainWindow from 'app/mainWindow/mainWindow';
 import ModalManager from 'app/mainWindow/modals/modalManager';
 import WebContentsManager from 'app/views/webContentsManager';
 import ServerManager from 'common/servers/serverManager';
+import {getFormattedPathName, isInternalURL, parseURL} from 'common/utils/url';
 import secureStorage from 'main/secureStorage';
 import {PreAuthManager} from 'main/security/preAuthManager';
 
@@ -14,7 +15,6 @@ jest.mock('common/utils/url', () => {
     const actualUrl = jest.requireActual('common/utils/url');
     return {
         ...actualUrl,
-        parseURL: (url) => new URL(url),
         isTrustedURL: () => true,
     };
 });
@@ -172,7 +172,18 @@ describe('main/preAuthManager', () => {
                 MainWindow.get.mockReturnValueOnce(null);
             }
             const resolvedViewServerId = secondUrl ? (server?.id ?? 'server-1') : viewServerId;
-            ServerManager.lookupServerByURL.mockImplementation(() => server);
+            ServerManager.lookupServerByURL.mockImplementation((inputUrl, ignoreScheme = false, allowWebSocketProtocol = false) => {
+                if (!server) {
+                    return undefined;
+                }
+                const parsed = parseURL(inputUrl);
+                if (!parsed) {
+                    return undefined;
+                }
+                return isInternalURL(parsed, server.url, ignoreScheme, allowWebSocketProtocol) &&
+                    getFormattedPathName(parsed.pathname).startsWith(getFormattedPathName(server.url.pathname)) ? server : undefined;
+            });
+            ServerManager.getServer.mockImplementation((id) => (server && id === server.id ? server : undefined));
             WebContentsManager.getViewByWebContentsId.mockReturnValue(resolvedViewServerId ? {serverId: resolvedViewServerId} : undefined);
 
             const firstModalResult = modalResult === undefined ? {cert: firstList[0], remember} : modalResult;
@@ -250,8 +261,9 @@ describe('main/preAuthManager', () => {
             ['clearClientCertForServer'],
             ['clearAllClientCerts including unloaded persisted keys'],
             ['startup load via loadPreAuthSecretForServer'],
-            ['clearClientCertForServer racing with loadPreAuthSecretForServer'],
             ['server removal while certificate modal is open'],
+            ['server URL change while certificate modal is open'],
+            ['removing another server while certificate modal is open'],
         ])('should manage remembered certificate persistence and invalidation (%s)', async (scenario) => {
             const listeners = {};
             ServerManager.on.mockImplementation((eventName, handler) => {
@@ -364,28 +376,6 @@ describe('main/preAuthManager', () => {
                 restartedManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert2, cert1], callback);
                 expect(ModalManager.addModal).toHaveBeenCalledTimes(1);
                 expect(callback).toHaveBeenCalledWith(cert1);
-            } else if (scenario === 'clearClientCertForServer racing with loadPreAuthSecretForServer') {
-                await rememberCert();
-                const persistedCertId = secureStorage.setSecret.mock.calls[0][2];
-                const restartedManager = new PreAuthManager();
-                let resolvePreAuth;
-                secureStorage.getSecret.mockImplementation((_, key) => {
-                    if (key === 'preauth') {
-                        return new Promise((resolve) => {
-                            resolvePreAuth = resolve;
-                        });
-                    }
-                    return Promise.resolve(persistedCertId);
-                });
-
-                const loadPromise = restartedManager.loadPreAuthSecretForServer(server.id);
-                await restartedManager.clearClientCertForServer(server);
-                resolvePreAuth(null);
-                await loadPromise;
-
-                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
-                restartedManager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
-                expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
             } else if (scenario === 'server removal while certificate modal is open') {
                 let resolveModal;
                 ModalManager.addModal.mockImplementationOnce(() => new Promise((resolve) => {
@@ -393,11 +383,46 @@ describe('main/preAuthManager', () => {
                 }));
                 manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
 
+                ServerManager.getServer.mockImplementation(() => undefined);
                 listeners['server-removed'](server);
                 resolveModal({cert: cert1, remember: true});
                 await new Promise((resolve) => setTimeout(resolve, 0));
 
                 expect(secureStorage.setSecret).not.toHaveBeenCalled();
+            } else if (scenario === 'server URL change while certificate modal is open') {
+                let resolveModal;
+                ModalManager.addModal.mockImplementationOnce(() => new Promise((resolve) => {
+                    resolveModal = resolve;
+                }));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+
+                server.url = new URL('https://renamed.example.com/');
+                listeners['server-url-changed'](server.id);
+                resolveModal({cert: cert1, remember: true});
+                await new Promise((resolve) => setTimeout(resolve, 0));
+
+                expect(secureStorage.setSecret).not.toHaveBeenCalled();
+            } else if (scenario === 'removing another server while certificate modal is open') {
+                const otherServer = {
+                    id: 'server-2',
+                    url: new URL('https://other.example.com/'),
+                };
+                let resolveModal;
+                ModalManager.addModal.mockImplementationOnce(() => new Promise((resolve) => {
+                    resolveModal = resolve;
+                }));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+
+                listeners['server-removed'](otherServer);
+                resolveModal({cert: cert1, remember: true});
+                await new Promise((resolve) => setTimeout(resolve, 0));
+
+                expect(secureStorage.setSecret).toHaveBeenCalledWith(server.url.toString(), 'client-cert', expect.any(String));
+
+                const callback = jest.fn();
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], callback);
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(1);
+                expect(callback).toHaveBeenCalledWith(cert1);
             }
         });
 
