@@ -260,6 +260,7 @@ const definition: (intl: IntlShape) => Promise<SettingsDefinition> = async (intl
                             />
                         ),
                         allowUndefinedValue: true,
+                        emptyValue: 0,
                         min: (await window.desktop.getLocalConfiguration()).servers.length,
                         defaultValue: (await window.desktop.getLocalConfiguration()).viewLimit,
                     },

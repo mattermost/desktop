@@ -12,7 +12,7 @@ type Props = {
     id: string;
     label: React.ReactNode;
     value?: number;
-    onSave: (key: string, value: number) => void;
+    onSave: (key: string, value?: number) => void;
     subLabel?: React.ReactNode;
     min?: number;
     max?: number;
@@ -20,6 +20,7 @@ type Props = {
     bottomBorder?: boolean;
     defaultValue?: number;
     allowUndefinedValue?: boolean;
+    emptyValue?: number;
 };
 
 export default function NumberSetting({
@@ -34,14 +35,15 @@ export default function NumberSetting({
     bottomBorder,
     defaultValue,
     allowUndefinedValue,
+    emptyValue,
 }: Props) {
-    // With allowUndefinedValue, a blank field is saved as 0
-    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? propValue || undefined : propValue ?? defaultValue);
+    const initialValue = propValue === emptyValue ? undefined : propValue;
+    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? initialValue : propValue ?? defaultValue);
 
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         if (allowUndefinedValue && event.target.value === '') {
             setValue(undefined);
-            onSave(id, 0);
+            onSave(id, emptyValue);
             return;
         }
         const newValue = parseInt(event.target.value, 10);
@@ -57,7 +59,7 @@ export default function NumberSetting({
                 onSave(id, newValue);
             }
         }
-    }, [allowUndefinedValue, id, min, max, onSave]);
+    }, [allowUndefinedValue, emptyValue, id, min, max, onSave]);
 
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
