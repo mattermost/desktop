@@ -312,6 +312,11 @@ describe('main/preAuthManager', () => {
                 ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
                 manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
                 expect(ModalManager.addModal).toHaveBeenCalledTimes(2);
+
+                server.url = new URL('https://configured.example.com/');
+                ModalManager.addModal.mockImplementationOnce(() => Promise.resolve({cert: cert1}));
+                manager.handleClientCert({preventDefault: jest.fn()}, {id: 1}, server.url.toString(), [cert1], jest.fn());
+                expect(ModalManager.addModal).toHaveBeenCalledTimes(3);
             } else if (scenario === 'server URL change before startup load completes') {
                 let resolveClientCert;
                 secureStorage.getSecret.mockImplementation((_, key) => {

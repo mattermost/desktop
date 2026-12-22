@@ -28,13 +28,8 @@ const preAuthModalHtml = 'mattermost-desktop://renderer/preAuthHeaderModal.html'
 const html = 'mattermost-desktop://renderer/certificateModal.html';
 const HOST_PORT_PATTERN = /^(?:\[([0-9a-fA-F:]+)\]|([a-zA-Z0-9.-]+)):(\d{1,5})$/;
 
-type RememberedClientCert = {
-    serverUrl: string;
-    certId: string;
-};
-
 export class PreAuthManager {
-    private rememberedClientCerts: Map<string, RememberedClientCert>;
+    private rememberedClientCerts: Map<string, string>;
     private knownServerUrls: Map<string, string>;
 
     constructor() {
@@ -113,15 +108,12 @@ export class PreAuthManager {
         if (!server) {
             return;
         }
-        const serverUrl = normalizeServerURL(server.url);
-        if (serverUrl) {
-            this.knownServerUrls.set(server.id, serverUrl);
-        }
+        const serverUrl = this.trackServerUrl(server.id, server.url);
         try {
             const certId = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT);
             const currentServer = ServerManager.getServer(serverId);
-            if (certId && currentServer && serverUrl && normalizeServerURL(currentServer.url) === serverUrl) {
-                this.rememberedClientCerts.set(server.id, {serverUrl, certId});
+            if (certId && currentServer && serverUrl && this.knownServerUrls.get(server.id) === serverUrl && normalizeServerURL(currentServer.url) === serverUrl) {
+                this.rememberedClientCerts.set(serverUrl, certId);
             }
         } catch (error) {
             log.warn('Failed to load remembered client certificate for server:', {serverId: server.id, error});
@@ -134,25 +126,15 @@ export class PreAuthManager {
         const normalizedServerUrl = normalizeServerURL(server.url);
         const urlsToDelete = new Set<string>([server.url.toString()]);
 
-        const remembered = this.rememberedClientCerts.get(server.id);
-        if (remembered) {
-            urlsToDelete.add(remembered.serverUrl);
-            this.rememberedClientCerts.delete(server.id);
-        }
-
         const trackedUrl = this.knownServerUrls.get(server.id);
         if (trackedUrl) {
             urlsToDelete.add(trackedUrl);
+            this.rememberedClientCerts.delete(trackedUrl);
             this.knownServerUrls.delete(server.id);
         }
 
         if (normalizedServerUrl) {
-            for (const [id, entry] of this.rememberedClientCerts.entries()) {
-                if (entry.serverUrl === normalizedServerUrl) {
-                    urlsToDelete.add(entry.serverUrl);
-                    this.rememberedClientCerts.delete(id);
-                }
-            }
+            this.rememberedClientCerts.delete(normalizedServerUrl);
             for (const [id, url] of this.knownServerUrls.entries()) {
                 if (url === normalizedServerUrl) {
                     urlsToDelete.add(url);
@@ -168,8 +150,8 @@ export class PreAuthManager {
         log.debug('clearAllClientCerts');
 
         const urlsToDelete = new Set<string>();
-        for (const entry of this.rememberedClientCerts.values()) {
-            urlsToDelete.add(entry.serverUrl);
+        for (const url of this.rememberedClientCerts.keys()) {
+            urlsToDelete.add(url);
         }
         this.rememberedClientCerts.clear();
 
@@ -245,10 +227,15 @@ export class PreAuthManager {
     private handleServerRemoved = (server: MattermostServer) => {
         log.debug('handleServerRemoved', {serverId: server.id});
 
-        const remembered = this.rememberedClientCerts.get(server.id);
-        this.rememberedClientCerts.delete(server.id);
         const trackedUrl = this.knownServerUrls.get(server.id);
         this.knownServerUrls.delete(server.id);
+        if (trackedUrl) {
+            this.rememberedClientCerts.delete(trackedUrl);
+        }
+        const normalizedServerUrl = normalizeServerURL(server.url);
+        if (normalizedServerUrl) {
+            this.rememberedClientCerts.delete(normalizedServerUrl);
+        }
 
         // Clean up associated secret
         try {
@@ -260,9 +247,6 @@ export class PreAuthManager {
         }
 
         const urlsToDelete = new Set<string>([server.url.toString()]);
-        if (remembered?.serverUrl) {
-            urlsToDelete.add(remembered.serverUrl);
-        }
         if (trackedUrl) {
             urlsToDelete.add(trackedUrl);
         }
@@ -274,20 +258,12 @@ export class PreAuthManager {
     private handleServerUrlChanged = (serverId: string) => {
         log.debug('handleServerUrlChanged', {serverId});
 
-        const remembered = this.rememberedClientCerts.get(serverId);
-        this.rememberedClientCerts.delete(serverId);
         const trackedUrl = this.knownServerUrls.get(serverId);
         this.knownServerUrls.delete(serverId);
 
-        const urlsToDelete = new Set<string>();
-        if (remembered?.serverUrl) {
-            urlsToDelete.add(remembered.serverUrl);
-        }
         if (trackedUrl) {
-            urlsToDelete.add(trackedUrl);
-        }
-        for (const url of urlsToDelete) {
-            this.deletePersistedClientCert(url);
+            this.rememberedClientCerts.delete(trackedUrl);
+            this.deletePersistedClientCert(trackedUrl);
         }
 
         const updatedServer = ServerManager.getServer(serverId);
@@ -365,11 +341,17 @@ export class PreAuthManager {
         }
     };
 
-    private trackServerUrl = (serverId: string, url: URL | string) => {
+    private trackServerUrl = (serverId: string, url: URL | string): string | undefined => {
         const normalizedUrl = normalizeServerURL(url);
-        if (normalizedUrl) {
-            this.knownServerUrls.set(serverId, normalizedUrl);
+        if (!normalizedUrl) {
+            return undefined;
         }
+        const previousUrl = this.knownServerUrls.get(serverId);
+        if (previousUrl && previousUrl !== normalizedUrl) {
+            this.rememberedClientCerts.delete(previousUrl);
+        }
+        this.knownServerUrls.set(serverId, normalizedUrl);
+        return normalizedUrl;
     };
 
     private parseClientCertURL = (rawUrl: string): URL | undefined => {
@@ -450,17 +432,17 @@ export class PreAuthManager {
     };
 
     private getRememberedClientCert = (server: MattermostServer, list: Certificate[]): Certificate | undefined => {
-        const entry = this.rememberedClientCerts.get(server.id);
-        if (!entry) {
-            return undefined;
-        }
-
         const currentServerUrl = normalizeServerURL(server.url);
-        if (!currentServerUrl || entry.serverUrl !== currentServerUrl) {
+        if (!currentServerUrl) {
             return undefined;
         }
 
-        return list.find((cert) => this.getClientCertIdentifier(cert) === entry.certId);
+        const certId = this.rememberedClientCerts.get(currentServerUrl);
+        if (!certId) {
+            return undefined;
+        }
+
+        return list.find((cert) => this.getClientCertIdentifier(cert) === certId);
     };
 
     private rememberClientCert = (server: MattermostServer, cert: Certificate, list: Certificate[]) => {
@@ -470,13 +452,12 @@ export class PreAuthManager {
             return;
         }
 
-        const serverUrl = normalizeServerURL(server.url);
+        const serverUrl = this.trackServerUrl(server.id, server.url);
         if (!serverUrl) {
             return;
         }
 
-        this.knownServerUrls.set(server.id, serverUrl);
-        this.rememberedClientCerts.set(server.id, {serverUrl, certId});
+        this.rememberedClientCerts.set(serverUrl, certId);
         try {
             Promise.resolve(secureStorage.setSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT, certId)).catch((error) => {
                 log.warn('Failed to persist remembered client certificate:', {serverId: server.id, error});
