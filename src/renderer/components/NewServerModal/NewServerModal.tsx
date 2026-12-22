@@ -164,7 +164,18 @@ class NewServerModal extends React.PureComponent<Props, State> {
         }
 
         try {
-            const origin = new URL(raw).origin;
+            const parsed = new URL(raw);
+            const origin = parsed.origin;
+            if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !origin || origin === 'null') {
+                this.setState({
+                    trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                        id: 'renderer.components.newServerModal.trustedOriginInvalid',
+                        defaultMessage: 'Enter a valid http or https origin (e.g. https://docs.example.com).',
+                    }),
+                });
+                return;
+            }
+
             const nextOrigins = this.state.trustedEmbeddedOrigins.includes(origin) ? this.state.trustedEmbeddedOrigins : [...this.state.trustedEmbeddedOrigins, origin];
 
             this.setState({
@@ -174,7 +185,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             });
         } catch {
             this.setState({
-                trustedEmbeddedOriginError: 'Enter a valid origin (e.g. https://docs.example.com).',
+                trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                    id: 'renderer.components.newServerModal.trustedOriginInvalid',
+                    defaultMessage: 'Enter a valid http or https origin (e.g. https://docs.example.com).',
+                }),
             });
         }
     };
@@ -441,6 +455,8 @@ class NewServerModal extends React.PureComponent<Props, State> {
             ),
         };
 
+        const isPredefinedServer = Boolean(this.props.server?.isPredefined);
+
         return (
             <Modal
                 show={this.props.show}
@@ -457,7 +473,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 footerDivider={true}
             >
                 <>
-                    {!(this.props.editMode && this.props.server?.isPredefined) &&
+                    {!(this.props.editMode && isPredefinedServer) &&
                         <>
                             <Input
                                 autoFocus={true}
@@ -615,26 +631,52 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                     aria-expanded={this.state.showTrustedEmbeddedOrigins}
                                     onClick={this.toggleTrustedEmbeddedOrigins}
                                 >
-                                    {this.state.showTrustedEmbeddedOrigins ? 'Hide Trusted Embedded Origins' : 'Trusted Embedded Origins'}
+                                    {this.state.showTrustedEmbeddedOrigins ? (
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOrigins.hide'
+                                            defaultMessage='Hide Trusted Embedded Origins'
+                                        />
+                                    ) : (
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOrigins.title'
+                                            defaultMessage='Trusted Embedded Origins'
+                                        />
+                                    )}
                                 </button>
                                 {this.state.showTrustedEmbeddedOrigins && (
                                     <div>
-                                        <Input
-                                            type='text'
-                                            value={this.state.trustedEmbeddedOriginInput}
-                                            placeholder='https://docs.example.com'
-                                            onChange={this.handleTrustedEmbeddedOriginInputChange}
-                                        />
-                                        <button
-                                            type='button'
-                                            className='btn btn-tertiary'
-                                            onClick={this.handleAddTrustedEmbeddedOrigin}
-                                        >
-                                            <FormattedMessage
-                                                id='label.add'
-                                                defaultMessage='Add'
-                                            />
-                                        </button>
+                                        {!isPredefinedServer && (
+                                            <>
+                                                <Input
+                                                    type='text'
+                                                    value={this.state.trustedEmbeddedOriginInput}
+                                                    placeholder='https://docs.example.com'
+                                                    onChange={this.handleTrustedEmbeddedOriginInputChange}
+                                                    onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                                                        if (e.key === 'Enter') {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            this.handleAddTrustedEmbeddedOrigin();
+                                                        }
+                                                    }}
+                                                />
+                                                <button
+                                                    type='button'
+                                                    className='btn btn-tertiary'
+                                                    onClick={this.handleAddTrustedEmbeddedOrigin}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            e.stopPropagation();
+                                                        }
+                                                    }}
+                                                >
+                                                    <FormattedMessage
+                                                        id='label.add'
+                                                        defaultMessage='Add'
+                                                    />
+                                                </button>
+                                            </>
+                                        )}
                                         {this.state.trustedEmbeddedOriginError && (
                                             <div className='error'>{this.state.trustedEmbeddedOriginError}</div>
                                         )}
@@ -642,15 +684,22 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                             {this.state.trustedEmbeddedOrigins.map((origin) => (
                                                 <li key={origin}>
                                                     <span>{origin}</span>
-                                                    <button
-                                                        type='button'
-                                                        onClick={() => this.handleRemoveTrustedEmbeddedOrigin(origin)}
-                                                    >
-                                                        <FormattedMessage
-                                                            id='label.remove'
-                                                            defaultMessage='Remove'
-                                                        />
-                                                    </button>
+                                                    {!isPredefinedServer && (
+                                                        <button
+                                                            type='button'
+                                                            onClick={() => this.handleRemoveTrustedEmbeddedOrigin(origin)}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    e.stopPropagation();
+                                                                }
+                                                            }}
+                                                        >
+                                                            <FormattedMessage
+                                                                id='label.remove'
+                                                                defaultMessage='Remove'
+                                                            />
+                                                        </button>
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
