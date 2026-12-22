@@ -163,8 +163,9 @@ export class ServerManager extends EventEmitter {
 
         existingServer.name = server.name;
         existingServer.updateURL(server.url);
-        existingServer.trustedEmbeddedOrigins = server.trustedEmbeddedOrigins;
-        this.servers.set(serverId, existingServer);
+        if (server.trustedEmbeddedOrigins !== undefined) {
+            existingServer.trustedEmbeddedOrigins = server.trustedEmbeddedOrigins;
+        }
 
         this.persistServers();
         events.forEach((event) => this.emit(event, serverId));
@@ -314,29 +315,40 @@ export class ServerManager extends EventEmitter {
         // Add the servers from the config
         let initialServers: MattermostServer[] = [];
 
+        const getNormalizedURL = (url?: URL | string) => (url ? parseURL(url)?.toString() : undefined);
+
         // Add the unordered predefined servers first
-        const unorderedPredefinedServers = Config.predefinedServers.filter((server) =>
-            !Config.localServers.some((localServer) =>
-                localServer.isPredefined && parseURL(localServer.url)?.toString() === parseURL(server.url)?.toString()));
+        const unorderedPredefinedServers = Config.predefinedServers.filter((server) => {
+            const predefinedURL = getNormalizedURL(server.url);
+            if (!predefinedURL) {
+                return false;
+            }
+            return !Config.localServers.some((localServer) =>
+                localServer.isPredefined && getNormalizedURL(localServer.url) === predefinedURL);
+        });
 
         // Then add the rest of the servers, sorted by order
         const restOfServers: ConfigServer[] = [];
         if (Config.enableServerManagement) {
-            restOfServers.push(...Config.localServers.filter((server) => !server.isPredefined));
+            const customServers = Config.localServers.filter((server) => !server.isPredefined);
+            restOfServers.push(...customServers);
         }
+
         restOfServers.push(
-            ...Config.localServers.map((server) => {
+            ...Config.localServers.map((server): ConfigServer | undefined => {
                 if (!server.isPredefined) {
                     return undefined;
                 }
-                const predefinedServer = Config.predefinedServers.find((predefinedServer) =>
-                    parseURL(predefinedServer.url)?.toString() === parseURL(server.url)?.toString());
+                const predefinedServer = Config.predefinedServers.find((predefined) =>
+                    getNormalizedURL(predefined.url) === getNormalizedURL(server.url));
                 if (!predefinedServer) {
                     return undefined;
                 }
+                const trustedEmbeddedOrigins = predefinedServer.trustedEmbeddedOrigins ?? server.trustedEmbeddedOrigins;
                 return {
                     ...server,
                     name: predefinedServer.name,
+                    ...(trustedEmbeddedOrigins === undefined ? {} : {trustedEmbeddedOrigins}),
                 };
             }).filter((server): server is ConfigServer => server !== undefined),
         );
