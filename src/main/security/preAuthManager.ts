@@ -9,7 +9,7 @@ import MainWindow from 'app/mainWindow/mainWindow';
 import ModalManager from 'app/mainWindow/modals/modalManager';
 import WebContentsManager from 'app/views/webContentsManager';
 import {SERVER_REMOVED, SERVER_URL_CHANGED} from 'common/communication';
-import {ModalConstants} from 'common/constants';
+import {FILTERED_PROTOCOLS, ModalConstants} from 'common/constants';
 import {SECURE_STORAGE_KEYS} from 'common/constants/secureStorage';
 import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
@@ -26,7 +26,6 @@ const preload = getLocalPreload('internalAPI.js');
 const loginModalHtml = 'mattermost-desktop://renderer/loginModal.html';
 const preAuthModalHtml = 'mattermost-desktop://renderer/preAuthHeaderModal.html';
 const html = 'mattermost-desktop://renderer/certificateModal.html';
-const HOST_PORT_PATTERN = /^(?:\[([0-9a-fA-F:]+)\]|([a-zA-Z0-9.-]+)):(\d{1,5})$/;
 
 export class PreAuthManager {
     private rememberedClientCerts: Map<string, string>;
@@ -355,37 +354,14 @@ export class PreAuthManager {
             return undefined;
         }
 
-        let candidate = rawUrl;
-        if (!rawUrl.includes('://')) {
-            const match = HOST_PORT_PATTERN.exec(rawUrl);
-            if (!match) {
-                return undefined;
-            }
-            const [, ipv6Host, host, portStr] = match;
-            const portNum = Number(portStr);
-            if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
-                return undefined;
-            }
-            const formattedHost = ipv6Host ? `[${ipv6Host}]` : host;
-            if (portStr === '443') {
-                candidate = `https://${formattedHost}`;
-            } else if (portStr === '80') {
-                candidate = `http://${formattedHost}`;
-            } else {
-                candidate = `https://${formattedHost}:${portStr}`;
-            }
+        const hasScheme = rawUrl.includes('://');
+        if (!hasScheme && (/[/?#\\@]/).test(rawUrl)) {
+            return undefined;
         }
 
+        const candidate = hasScheme ? rawUrl : `${rawUrl.endsWith(':80') ? 'http' : 'https'}://${rawUrl}`;
         const parsed = parseURL(candidate);
-        if (!parsed) {
-            return undefined;
-        }
-
-        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:' && parsed.protocol !== 'wss:' && parsed.protocol !== 'ws:') {
-            return undefined;
-        }
-
-        if (parsed.username || parsed.password) {
+        if (!parsed || !FILTERED_PROTOCOLS.has(parsed.protocol) || parsed.username || parsed.password) {
             return undefined;
         }
 
