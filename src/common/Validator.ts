@@ -169,11 +169,12 @@ const configDataSchemaV3 = Joi.object<ConfigV3>({
 const configDataSchemaV4 = Joi.object<ConfigV4>({
     version: Joi.number().min(4).default(4),
     servers: Joi.array().items(Joi.object({
-        name: Joi.string().required(),
-        url: Joi.string().required(),
-        order: Joi.number().integer().min(0),
-        isPredefined: Joi.boolean(),
-    })).default([]),
+    name: Joi.string().required(),
+    url: Joi.string().required(),
+    order: Joi.number().integer().min(0),
+    isPredefined: Joi.boolean(),
+    trustedEmbeddedOrigins: Joi.array().items(originOnlyStringSchema).default([]),
+})).default([]),
     showTrayIcon: Joi.boolean().default(false),
     trayIconTheme: Joi.any().allow('').valid('light', 'dark', 'use_system').default('use_system'),
     minimizeToTray: Joi.boolean().default(false),

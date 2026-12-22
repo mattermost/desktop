@@ -163,6 +163,7 @@ export class ServerManager extends EventEmitter {
 
         existingServer.name = server.name;
         existingServer.updateURL(server.url);
+        existingServer.trustedEmbeddedOrigins = server.trustedEmbeddedOrigins;
         this.servers.set(serverId, existingServer);
 
         this.persistServers();
@@ -378,6 +379,7 @@ export class ServerManager extends EventEmitter {
                 url: srv.url.toString(),
                 isPredefined: srv.isPredefined,
                 order: this.serverOrder.indexOf(srv.id),
+                trustedEmbeddedOrigins: srv.trustedEmbeddedOrigins,
             }));
         Config.setServers(localServers, this.currentServerId ? this.getOrderedServers().findIndex((server) => server.id === this.currentServerId) : undefined);
     };
