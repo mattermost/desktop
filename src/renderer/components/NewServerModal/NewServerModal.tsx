@@ -372,6 +372,16 @@ class NewServerModal extends React.PureComponent<Props, State> {
     };
 
     save = () => {
+        if (this.state.trustedEmbeddedOriginInput.trim().length > 0) {
+            this.setState({
+                trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                    id: 'renderer.components.newServerModal.trustedOriginPending',
+                    defaultMessage: 'Add or clear the pending trusted origin before saving.',
+                }),
+            });
+            return;
+        }
+
         if (this.props.editMode && this.props.server?.isPredefined) {
             this.setState({
                 saveStarted: true,
