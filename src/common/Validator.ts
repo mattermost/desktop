@@ -346,15 +346,15 @@ export function validateConfigData(data: AnyConfig): AnyConfig {
             configData = {
                 ...configData,
                 servers: configData.servers.map((server) => {
-                    if (!Array.isArray(server.trustedEmbeddedOrigins)) {
+                    if (server.trustedEmbeddedOrigins === undefined) {
                         return server;
                     }
 
-                    const origins = [...new Set(
+                    const origins = Array.isArray(server.trustedEmbeddedOrigins) ? [...new Set(
                         server.trustedEmbeddedOrigins.
                             map(sanitizeTrustedOrigin).
                             filter((entry): entry is string => entry !== undefined),
-                    )];
+                    )] : [];
 
                     return {
                         ...server,
