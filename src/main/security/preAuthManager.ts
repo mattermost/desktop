@@ -14,7 +14,7 @@ import {SECURE_STORAGE_KEYS} from 'common/constants/secureStorage';
 import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
-import {getFormattedPathName, isTrustedURL as isTrustedURLHelper, parseURL} from 'common/utils/url';
+import {isTrustedURL as isTrustedURLHelper, normalizeServerURL, parseURL} from 'common/utils/url';
 import secureStorage from 'main/secureStorage';
 import {getLocalPreload} from 'main/utils';
 
@@ -113,14 +113,14 @@ export class PreAuthManager {
         if (!server) {
             return;
         }
-        const serverUrl = this.normalizeServerUrl(server.url);
+        const serverUrl = normalizeServerURL(server.url);
         if (serverUrl) {
             this.knownServerUrls.set(server.id, serverUrl);
         }
         try {
             const certId = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT);
             const currentServer = ServerManager.getServer(serverId);
-            if (certId && currentServer && serverUrl && this.normalizeServerUrl(currentServer.url) === serverUrl) {
+            if (certId && currentServer && serverUrl && normalizeServerURL(currentServer.url) === serverUrl) {
                 this.rememberedClientCerts.set(server.id, {serverUrl, certId});
             }
         } catch (error) {
@@ -131,7 +131,7 @@ export class PreAuthManager {
     clearClientCertForServer = async (server: MattermostServer) => {
         log.debug('clearClientCertForServer', {serverId: server.id});
 
-        const normalizedServerUrl = this.normalizeServerUrl(server.url);
+        const normalizedServerUrl = normalizeServerURL(server.url);
         const urlsToDelete = new Set<string>([server.url.toString()]);
 
         const remembered = this.rememberedClientCerts.get(server.id);
@@ -339,7 +339,7 @@ export class PreAuthManager {
         }
         const serverId = webContents ? WebContentsManager.getViewByWebContentsId(webContents.id)?.serverId : undefined;
         const canRemember = Boolean(configuredServer);
-        const configuredServerUrl = configuredServer ? this.normalizeServerUrl(configuredServer.url) : undefined;
+        const configuredServerUrl = configuredServer ? normalizeServerURL(configuredServer.url) : undefined;
         const modalPromise = ModalManager.addModal<CertificateModalData, {cert: Certificate; remember?: boolean}>(
             `${ModalConstants.CERTIFICATE_MODAL}-${url}`, html, preload, {url, list, canRemember}, mainWindow, false,
             serverId,
@@ -353,7 +353,7 @@ export class PreAuthManager {
                 }
                 if (data?.remember && configuredServer && configuredServerUrl) {
                     const currentServer = ServerManager.getServer(configuredServer.id);
-                    if (currentServer && this.normalizeServerUrl(currentServer.url) === configuredServerUrl) {
+                    if (currentServer && normalizeServerURL(currentServer.url) === configuredServerUrl) {
                         this.rememberClientCert(currentServer, selectedCert, list);
                     }
                 }
@@ -365,16 +365,8 @@ export class PreAuthManager {
         }
     };
 
-    private normalizeServerUrl = (url: URL | string): string | undefined => {
-        const parsed = parseURL(url);
-        if (!parsed) {
-            return undefined;
-        }
-        return `${parsed.origin.toLowerCase()}${getFormattedPathName(parsed.pathname)}`;
-    };
-
     private trackServerUrl = (serverId: string, url: URL | string) => {
-        const normalizedUrl = this.normalizeServerUrl(url);
+        const normalizedUrl = normalizeServerURL(url);
         if (normalizedUrl) {
             this.knownServerUrls.set(serverId, normalizedUrl);
         }
@@ -463,7 +455,7 @@ export class PreAuthManager {
             return undefined;
         }
 
-        const currentServerUrl = this.normalizeServerUrl(server.url);
+        const currentServerUrl = normalizeServerURL(server.url);
         if (!currentServerUrl || entry.serverUrl !== currentServerUrl) {
             return undefined;
         }
@@ -478,7 +470,7 @@ export class PreAuthManager {
             return;
         }
 
-        const serverUrl = this.normalizeServerUrl(server.url);
+        const serverUrl = normalizeServerURL(server.url);
         if (!serverUrl) {
             return;
         }

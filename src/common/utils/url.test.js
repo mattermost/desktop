@@ -8,6 +8,7 @@ import {
     isUrlType,
     isValidURL,
     isValidURI,
+    normalizeServerURL,
     parseURL,
     isInternalURL,
     isCallsPopOutURL,
@@ -76,6 +77,28 @@ describe('common/utils/url', () => {
             const maxLengthURL = `${prefix}${padding}`;
             expect(maxLengthURL.length).toBe(MAX_URL_LENGTH);
             expect(parseURL(maxLengthURL)).toBeDefined();
+        });
+    });
+
+    describe('normalizeServerURL', () => {
+        it('should normalize string and URL inputs with lowercase scheme/host and trailing slash', () => {
+            expect(normalizeServerURL('HTTPS://Mattermost.Example.COM')).toBe('https://mattermost.example.com/');
+            expect(normalizeServerURL(new URL('HTTPS://Mattermost.Example.COM/SubPath'))).toBe('https://mattermost.example.com/SubPath/');
+            expect(normalizeServerURL('https://mattermost.example.com/subpath/')).toBe('https://mattermost.example.com/subpath/');
+        });
+
+        it('should preserve non-default port and subpaths while stripping credentials, query, and hash', () => {
+            expect(normalizeServerURL('https://user:pass@Example.COM:8065/mm/app?foo=bar#section')).toBe('https://example.com:8065/mm/app/');
+            expect(normalizeServerURL('https://Example.COM:443/mm?foo=bar#section')).toBe('https://example.com/mm/');
+        });
+
+        it('should collapse duplicate slashes in string URLs', () => {
+            expect(normalizeServerURL('https://mattermost.example.com//sub//path')).toBe('https://mattermost.example.com/sub/path/');
+        });
+
+        it('should return undefined for invalid URLs', () => {
+            expect(normalizeServerURL('not-a-valid-url')).toBeUndefined();
+            expect(normalizeServerURL('')).toBeUndefined();
         });
     });
 
