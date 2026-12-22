@@ -41,6 +41,10 @@ type State = {
     cameraDisabled: boolean;
     microphoneDisabled: boolean;
     appName: string;
+    trustedEmbeddedOrigins: string[];
+    trustedEmbeddedOriginInput: string;
+    trustedEmbeddedOriginError: string;
+    showTrustedEmbeddedOrigins: boolean;
 }
 
 class NewServerModal extends React.PureComponent<Props, State> {
@@ -64,6 +68,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             cameraDisabled: false,
             microphoneDisabled: false,
             appName: '',
+            trustedEmbeddedOrigins: [],
+            trustedEmbeddedOriginInput: '',
+            trustedEmbeddedOriginError: '',
+            showTrustedEmbeddedOrigins: false,
         };
     }
 
