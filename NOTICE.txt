@@ -196,6 +196,31 @@ SOFTWARE.
 
 ---
 
+## @formatjs/cli
+
+This product contains '@formatjs/cli'.
+
+A CLI for formatjs.
+
+* HOMEPAGE:
+  * https://github.com/formatjs/formatjs
+
+* LICENSE: MIT
+
+
+
+---
+
+## @formatjs/icu-messageformat-parser
+
+This product contains '@formatjs/icu-messageformat-parser'.
+
+* LICENSE: MIT
+
+
+
+---
+
 ## @mattermost/compass-icons
 
 This product contains '@mattermost/compass-icons' by Mattermost.

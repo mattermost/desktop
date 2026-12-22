@@ -8,6 +8,7 @@ import {ipcRenderer, contextBridge} from 'electron';
 
 import {
     GET_LANGUAGE_INFORMATION,
+    LANGUAGE_CHANGED,
     GET_SESSION_ATTRIBUTES,
     QUIT,
     OPEN_APP_MENU,
@@ -217,6 +218,11 @@ contextBridge.exposeInMainWorld('desktop', {
     getSessionAttributes: () => ipcRenderer.invoke(GET_SESSION_ATTRIBUTES),
     getTheme: () => ipcRenderer.invoke(GET_THEME),
 
+    onLanguageChange: (listener) => {
+        const handler = () => listener();
+        ipcRenderer.on(LANGUAGE_CHANGED, handler);
+        return () => ipcRenderer.off(LANGUAGE_CHANGED, handler);
+    },
     onReloadConfiguration: (listener) => {
         ipcRenderer.on(RELOAD_CONFIGURATION, () => listener());
         return () => ipcRenderer.off(RELOAD_CONFIGURATION, listener);

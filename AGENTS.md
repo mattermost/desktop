@@ -24,7 +24,7 @@ Repository: https://github.com/mattermost/desktop
 
 ```
 api-types/          # @mattermost/desktop-api types package (DesktopAPI interface)
-i18n/               # Localization language files
+i18n/               # Translation catalogs and glossary; see i18n/README.md
 src/
 ├── main/           # Electron integrations: OS-level functionality, app lifecycle
 │   ├── app/        # App initialization and some config handlers

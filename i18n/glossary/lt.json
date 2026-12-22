@@ -1,0 +1,85 @@
+{
+  "tab": {
+    "target": "skirtukas"
+  },
+  "view": {
+    "target": "vaizdas",
+    "note": "Use 'vaizdas' for an open server page, not 'peržiūra': 'View limit reached' is 'Pasiektas vaizdų limitas', not 'Pasiektas peržiūrų limitas'."
+  },
+  "main window": {
+    "target": "pagrindinis langas"
+  },
+  "popout window": {
+    "target": "iššokantis langas",
+    "note": "Existing rendering."
+  },
+  "system tray": {
+    "target": "sistemos dėklas",
+    "note": "Existing rendering ('sistemos dėkle')."
+  },
+  "notification area": {
+    "target": "pranešimų sritis",
+    "note": "Existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name, quoted: „Dock“ piktograma."
+  },
+  "taskbar": {
+    "target": "užduočių juosta"
+  },
+  "badge": {
+    "target": "ženklelis",
+    "note": "Existing: 'raudonu ženkleliu'."
+  },
+  "flash": {
+    "target": "mirksėti",
+    "note": "One existing string leaves 'Flash' in English; avoid."
+  },
+  "check for updates": {
+    "target": "tikrinti, ar yra naujinimų",
+    "note": "Existing strings mix 'atnaujinimų' and 'naujinimų'; prefer 'naujinimų'."
+  },
+  "downloads": {
+    "target": "atsisiuntimai"
+  },
+  "developer tools": {
+    "target": "kūrėjo įrankiai",
+    "note": "Existing strings say 'Vystytojo Įrankiai' in title case, a literal rendering; prefer 'Kūrėjo įrankiai'."
+  },
+  "spell checker": {
+    "target": "rašybos tikrinimas"
+  },
+  "certificate": {
+    "target": "sertifikatas"
+  },
+  "authentication secret": {
+    "target": "autentifikavimo slaptoji reikšmė",
+    "note": "Existing rendering."
+  },
+  "title bar": {
+    "target": "antraštės juosta"
+  },
+  "zoom": {
+    "target": "mastelis",
+    "note": "'Zoom In' = 'Priartinti', 'Zoom Out' = 'Nutolinti'. Window > Zoom is the command that resizes the window, not magnification; it toggles the window between its own size and filling the screen, so not 'Išdidinti' (enlarge). macOS isn't localized into Lithuanian; label it 'Perjungti lango dydį' (toggle the window size), as the catalog does."
+  },
+  "full screen": {
+    "target": "viso ekrano režimas"
+  },
+  "clear data": {
+    "target": "išvalyti duomenis"
+  },
+  "desktop app": {
+    "target": "darbalaukio programa",
+    "note": "Established in the webapp and most desktop strings. Genitive „darbalaukio programos“, locative „darbalaukio programoje“. Avoid the catalog's stray „darbastalio aplikacija“ and bare „programa“."
+  },
+  "call widget": {
+    "target": "skambučių valdiklis",
+    "note": "The catalogs disagree: desktop has „skambučių valdiklis“, the webapp „skambinimo valdiklis“. Chosen for the Calls glossary's „skambutis“. Sentence case; genitive „skambučių valdiklio“."
+  },
+  "Site URL": {
+    "target": "svetainės URL",
+    "note": "The System Console setting is „Svetainės URL:“. Not „serverio URL“, which two desktop strings use and which is the server URL the user entered. „URL“ is not declined."
+  }
+}

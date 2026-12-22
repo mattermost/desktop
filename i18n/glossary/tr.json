@@ -1,0 +1,89 @@
+{
+  "tab": {
+    "target": "sekme",
+    "note": "'New Tab' = 'Yeni sekme'; 'Close Tab' = 'Sekmeyi kapat'."
+  },
+  "view": {
+    "target": "görünüm",
+    "note": "'View limit reached' = 'Görünüm sayısı sınırına ulaşıldı'. Same word as the View menu ('&Görünüm'); context disambiguates."
+  },
+  "main window": {
+    "target": "ana pencere"
+  },
+  "popout window": {
+    "target": "açılan pencere",
+    "note": "Existing strings: 'Call Widget Popout' = 'açılan penceresi', 'Popout Menu' = 'Dışa açılan menü'. Use 'açılan pencere' for the window; 'ayrı pencerede aç' works for the pop-out action."
+  },
+  "system tray": {
+    "target": "sistem tepsisi"
+  },
+  "notification area": {
+    "target": "bildirim alanı"
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS Turkish keeps 'Dock' untranslated; repo follows this ('Dock simgesi')."
+  },
+  "taskbar": {
+    "target": "görev çubuğu",
+    "note": "Matches Windows Turkish localization."
+  },
+  "badge": {
+    "target": "etiket",
+    "note": "Repo renders the unread badge as 'etiket' ('kırmızı etiket', 'Okunmamış etiketi'). OS localizations often use 'rozet'; keep 'etiket' for consistency with existing strings."
+  },
+  "flash": {
+    "target": "yanıp sön",
+    "note": "'Flash taskbar icon' = 'görev çubuğu simgesi yanıp sönsün'."
+  },
+  "check for updates": {
+    "target": "güncellemeleri denetle",
+    "note": "Menu item 'Check for Updates' rendered as 'Güncelleme denetimi'; 'Check for Updates Now' = 'Güncellemeleri denetle'. Use 'denetle' (not 'kontrol et') per repo vocabulary."
+  },
+  "downloads": {
+    "target": "indirmeler",
+    "note": "'Download Location' = 'İndirme konumu'."
+  },
+  "developer tools": {
+    "target": "geliştirici araçları"
+  },
+  "spell checker": {
+    "target": "yazım denetleyici",
+    "note": "'Check spelling' = 'Yazım denetlensin'."
+  },
+  "certificate": {
+    "target": "sertifika"
+  },
+  "authentication secret": {
+    "target": "kimlik doğrulama parolası",
+    "note": "Repo renders 'secret' as 'parola' in this feature; do not use 'gizli anahtar' here."
+  },
+  "title bar": {
+    "target": "başlık çubuğu",
+    "note": "'native title bar' = 'doğal başlık çubuğu'."
+  },
+  "zoom": {
+    "target": "yakınlaştır",
+    "note": "'Yakınlaştır'/'Uzaklaştır' for Zoom In/Out, as the desktop menu and webapp say; noun form 'yakınlaştırma'. Window > Zoom resizes the window: 'Büyüt/Küçült', as macOS ('Tümünü Büyüt/Küçült' for Zoom All), not 'Büyüt' alone."
+  },
+  "full screen": {
+    "target": "tam ekran",
+    "note": "'Toggle Full Screen' = 'Tam ekranı aç/kapat'."
+  },
+  "clear data": {
+    "target": "verileri temizle",
+    "note": "'Clear All Data' = 'Tüm verileri temizle'; 'Clear Cache and Reload' = 'Ön belleği temizle ve yeniden yükle' ('cache' = 'ön bellek', two words)."
+  },
+  "desktop app": {
+    "target": "bilgisayar uygulaması",
+    "note": "Consistent across desktop, webapp and mobile; not 'masaüstü uygulaması'. With the product name: '{appName} bilgisayar uygulaması'."
+  },
+  "call widget": {
+    "target": "çağrı pano bileşeni",
+    "note": "Catalogs disagree: webapp shortcuts header 'Çağrı pano bileşeni', desktop menu 'Çağrı pano gereci'. The webapp form is chosen, since that is where the widget is named to users. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "site adresi",
+    "note": "The System Console label is 'Site adresi:'; URL is rendered 'adres' throughout the Turkish catalogs."
+  }
+}

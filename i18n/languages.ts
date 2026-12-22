@@ -1,6 +1,8 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {match} from '@formatjs/intl-localematcher';
+
 export type LanguageInfo = {
     value: string;
     name: string;
@@ -24,8 +26,8 @@ export const languageInfo: Record<string, LanguageInfo> = {
     vi: {value: 'vi', name: 'Tiếng Việt (Beta)', order: 12},
     tr: {value: 'tr', name: 'Türkçe', order: 13},
     bg: {value: 'bg', name: 'Български (Alpha)', order: 14},
-    ru: {value: 'ru', name: 'Pусский', order: 15},
-    uk: {value: 'uk', name: 'Yкраїнська', order: 16},
+    ru: {value: 'ru', name: 'Русский', order: 15},
+    uk: {value: 'uk', name: 'Українська', order: 16},
     fa: {value: 'fa', name: 'فارسی (Alpha)', order: 17},
     ko: {value: 'ko', name: '한국어', order: 18},
     'zh-CN': {value: 'zh-CN', name: '中文 (简体) (Beta)', order: 19},
@@ -36,33 +38,20 @@ export const languageInfo: Record<string, LanguageInfo> = {
     hr: {value: 'hr', name: 'Hrvatski (Experimental)', order: 24},
     lt: {value: 'lt', name: 'Lietuvių (Experimental)', order: 25},
     'nb-NO': {value: 'nb-NO', name: 'Norsk bokmål (Experimental)', order: 26},
-    pt: {value: 'pt', name: 'Português (Portugal) (Experimental)', order: 27},
+    'pt-PT': {value: 'pt-PT', name: 'Português (Portugal) (Experimental)', order: 27},
     fi: {value: 'fi', name: 'Suomi (Experimental)', order: 28},
 };
 
-const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)\b/;
-
 // Maps an OS or browser locale such as "de-DE", "pt_PT", "nb" or "zh-Hant-HK" to
-// the closest supported language, or undefined if there is none.
+// the closest supported language by CLDR's language matching, or undefined if
+// there is none.
 export function resolveLanguage(locale: string): string | undefined {
     if (!locale) {
         return undefined;
     }
-    const wanted = locale.replace(/_/g, '-').toLowerCase();
-    const values = Object.keys(languageInfo);
-
-    const exact = values.find((value) => value.toLowerCase() === wanted);
-    if (exact) {
-        return exact;
+    try {
+        return match([locale.replace(/_/g, '-')], Object.keys(languageInfo), '') || undefined;
+    } catch {
+        return undefined;
     }
-
-    const base = wanted.split('-')[0];
-    if (base === 'zh') {
-        return TRADITIONAL_CHINESE.test(wanted) ? 'zh-TW' : 'zh-CN';
-    }
-    if (base === 'no' || base === 'nn') {
-        return 'nb-NO';
-    }
-    return values.find((value) => value.toLowerCase() === base) ??
-        values.find((value) => value.toLowerCase().split('-')[0] === base);
 }

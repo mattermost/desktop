@@ -87,10 +87,10 @@ describe('main/app/popoutMenu', () => {
         localizeMessage.mockImplementation(({id}) => {
             const messages = {
                 'main.menus.popoutMenu.copyLink': 'Copy Link',
-                'main.menus.popoutMenu.moveToMainWindow': 'Move to main window',
-                'main.menus.popoutMenu.moveToNewWindow': 'Move to new window',
-                'main.menus.popoutMenu.closeWindow': 'Close window',
-                'main.menus.popoutMenu.closeTab': 'Close tab',
+                'main.menus.popoutMenu.moveToMainWindow': 'Move to Main Window',
+                'main.menus.popoutMenu.moveToNewWindow': 'Move to New Window',
+                'main.menus.popoutMenu.closeWindow': 'Close Window',
+                'main.menus.popoutMenu.closeTab': 'Close Tab',
             };
             return messages[id] || id;
         });
@@ -165,11 +165,11 @@ describe('main/app/popoutMenu', () => {
 
                 expect(capturedTemplate).toContainEqual(expect.objectContaining({type: 'separator'}));
                 expect(capturedTemplate).toContainEqual(expect.objectContaining({
-                    label: 'Move to new window',
+                    label: 'Move to New Window',
                     click: expect.any(Function),
                 }));
                 expect(capturedTemplate).toContainEqual(expect.objectContaining({
-                    label: 'Close tab',
+                    label: 'Close Tab',
                     click: expect.any(Function),
                 }));
             });
@@ -183,7 +183,7 @@ describe('main/app/popoutMenu', () => {
 
                 PopoutMenu(mockViewId);
 
-                const moveItem = capturedTemplate.find((item) => item.label === 'Move to new window');
+                const moveItem = capturedTemplate.find((item) => item.label === 'Move to New Window');
                 moveItem.click();
 
                 expect(ViewManager.updateViewType).toHaveBeenCalledWith(mockViewId, ViewType.WINDOW);
@@ -198,7 +198,7 @@ describe('main/app/popoutMenu', () => {
 
                 PopoutMenu(mockViewId);
 
-                const closeItem = capturedTemplate.find((item) => item.label === 'Close tab');
+                const closeItem = capturedTemplate.find((item) => item.label === 'Close Tab');
                 closeItem.click();
 
                 expect(ViewManager.removeView).toHaveBeenCalledWith(mockViewId);
@@ -222,7 +222,7 @@ describe('main/app/popoutMenu', () => {
                 PopoutMenu(mockViewId);
 
                 expect(capturedTemplate).toContainEqual(expect.objectContaining({
-                    label: 'Move to main window',
+                    label: 'Move to Main Window',
                     click: expect.any(Function),
                 }));
             });
@@ -237,7 +237,7 @@ describe('main/app/popoutMenu', () => {
                 PopoutMenu(mockViewId);
 
                 expect(capturedTemplate).toContainEqual(expect.objectContaining({
-                    label: 'Close window',
+                    label: 'Close Window',
                     click: expect.any(Function),
                 }));
             });
@@ -251,7 +251,7 @@ describe('main/app/popoutMenu', () => {
 
                 PopoutMenu(mockViewId);
 
-                const moveItem = capturedTemplate.find((item) => item.label === 'Move to main window');
+                const moveItem = capturedTemplate.find((item) => item.label === 'Move to Main Window');
                 moveItem.click();
 
                 expect(ViewManager.updateViewType).toHaveBeenCalledWith(mockViewId, ViewType.TAB);
@@ -274,10 +274,10 @@ describe('main/app/popoutMenu', () => {
 
                 expect(capturedTemplate).not.toContainEqual(expect.objectContaining({type: 'separator'}));
                 expect(capturedTemplate).not.toContainEqual(expect.objectContaining({
-                    label: 'Move to new window',
+                    label: 'Move to New Window',
                 }));
                 expect(capturedTemplate).not.toContainEqual(expect.objectContaining({
-                    label: 'Close tab',
+                    label: 'Close Tab',
                 }));
             });
 

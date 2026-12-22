@@ -1,0 +1,94 @@
+{
+  "tab": {
+    "target": "karta",
+    "note": "Established: 'Otwórz w nowej karcie', 'Zamknij kartę'. Feminine; plural 'karty'."
+  },
+  "view": {
+    "target": "widok",
+    "note": "An open server page. 'View limit' → 'limit widoków' (one existing string mistranslates it as 'limit wyświetleń' — avoid). Distinct from the View menu ('Widok')."
+  },
+  "main window": {
+    "target": "okno główne",
+    "note": "Established: 'Przejdź do okna głównego'."
+  },
+  "popout window": {
+    "target": "okno wyskakujące",
+    "note": "Existing renderings are inconsistent ('Menu podręczne' for Popout Menu, 'wyskakujący widżet'). Prefer 'okno wyskakujące'; verb 'pop out' → 'otwórz w osobnym oknie'."
+  },
+  "system tray": {
+    "target": "zasobnik systemowy",
+    "note": "Established: 'uruchomiona w zasobniku systemowym'. Standard Windows Polish term."
+  },
+  "notification area": {
+    "target": "obszar powiadomień",
+    "note": "Established: 'Pokaż ikonę w obszarze powiadomień'."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS platform term, kept in Polish macOS UI; declined as masculine ('ikona Docka')."
+  },
+  "taskbar": {
+    "target": "pasek zadań",
+    "note": "Standard Windows Polish term; 'na pasku zadań'."
+  },
+  "badge": {
+    "target": "plakietka",
+    "note": "Majority rendering ('czerwona plakietka na ikonie'); one string uses 'odznaka' — prefer 'plakietka'. 'Unread badge' → 'plakietka nieprzeczytanych'."
+  },
+  "flash": {
+    "target": "migać",
+    "note": "Established: 'ikona paska zadań będzie migać'."
+  },
+  "check for updates": {
+    "target": "sprawdź aktualizacje",
+    "note": "Established: 'Sprawdź aktualizacje' (menu), 'Automatycznie sprawdzaj aktualizacje' (setting)."
+  },
+  "downloads": {
+    "target": "do pobrania",
+    "note": "Established label for the downloads dropdown ('Do pobrania'). 'Download location' → 'lokalizacja pobierania'; the act of downloading → 'pobieranie'."
+  },
+  "developer tools": {
+    "target": "narzędzia deweloperskie",
+    "note": "Existing usage mixes 'narzędzia deweloperskie' and 'narzędzia dewelopera'; prefer 'narzędzia deweloperskie'."
+  },
+  "spell checker": {
+    "target": "sprawdzanie pisowni",
+    "note": "Established: 'Sprawdzanie pisowni', 'Języki sprawdzania pisowni'."
+  },
+  "certificate": {
+    "target": "certyfikat",
+    "note": "Masculine. 'Certificate error' → 'Błąd certyfikatu'."
+  },
+  "authentication secret": {
+    "target": "sekret uwierzytelniania",
+    "note": "Majority rendering; one string uses 'hasło uwierzytelniające' — prefer 'sekret uwierzytelniania'."
+  },
+  "title bar": {
+    "target": "pasek tytułu",
+    "note": "'native title bar' → 'natywny pasek tytułu' (established)."
+  },
+  "zoom": {
+    "target": "powiększenie",
+    "note": "'Zoom In' → 'Powiększ', 'Zoom Out' → 'Pomniejsz', 'Actual Size' → 'Rzeczywisty rozmiar'. Existing menu uses noun forms ('Powiększenie'/'Pomniejszenie'); imperative verb forms are preferred for actions. Window > Zoom resizes the window: 'Zoom', as macOS ('Zoom wszystkich' for Zoom All), not 'Powiększ'."
+  },
+  "full screen": {
+    "target": "pełny ekran",
+    "note": "'Toggle Full Screen' → 'Przełącz pełny ekran'; 'na pełnym ekranie' (in full screen)."
+  },
+  "clear data": {
+    "target": "wyczyść dane",
+    "note": "'Clear All Data' → 'Wyczyść wszystkie dane'; 'Clear Data for Current Server' → 'Wyczyść dane dla bieżącego serwera' (established)."
+  },
+  "desktop app": {
+    "target": "aplikacja desktopowa",
+    "note": "Majority rendering in desktop, webapp and mobile; feminine, genitive 'aplikacji desktopowej'. Avoid the existing outliers 'aplikacja na Pulpit', 'aplikacja Pulpit', 'aplikacja komputerowa' and untranslated 'Desktop'. With the product name: 'aplikacja desktopowa {appName}'."
+  },
+  "call widget": {
+    "target": "widżet połączenia",
+    "note": "Webapp rendering ('Widżet połączenia'); masculine, genitive 'widżetu połączenia'. One desktop string leaves 'Call Widget' in English and another uses the plural 'widżetu połączeń'; prefer the singular."
+  },
+  "Site URL": {
+    "target": "URL strony",
+    "note": "The System Console setting is 'URL strony'; in a sentence 'adres URL strony' (as in the webapp announcement bar). Existing desktop strings say 'adres URL witryny'; use 'strony' to match the setting name. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
+  }
+}

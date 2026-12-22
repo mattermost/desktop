@@ -6,6 +6,8 @@ import {FormattedMessage} from 'react-intl';
 
 import ErrorView from 'renderer/components/ErrorView';
 
+const LAST_COMPATIBLE_DESKTOP_VERSION = '5.10';
+
 type Props = {
     appName?: string;
     url?: string;
@@ -38,9 +40,10 @@ export default function IncompatibleErrorView({appName, url, handleLink, handleU
             <li>
                 <FormattedMessage
                     id='renderer.components.errorView.troubleshooting.downgradeApp'
-                    defaultMessage='<link>Downgrade your {appName} Desktop App</link> to version v5.10 or earlier.'
+                    defaultMessage='<link>Downgrade your {appName} Desktop App</link> to version {version} or earlier.'
                     values={{
                         appName,
+                        version: LAST_COMPATIBLE_DESKTOP_VERSION,
                         link: (msg: React.ReactNode) => (
                             <a
                                 href='#'

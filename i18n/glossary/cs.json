@@ -1,0 +1,89 @@
+{
+  "tab": {
+    "target": "panel",
+    "note": "Existing rendering: 'Otevřít v novém panelu', 'aktuální panel'. Masculine."
+  },
+  "view": {
+    "target": "zobrazení",
+    "note": "'View limit reached' is rendered 'Limit počtu pohledů dosažen'; use 'zobrazení' for an open server page."
+  },
+  "main window": {
+    "target": "hlavní okno"
+  },
+  "popout window": {
+    "target": "vyskakovací okno",
+    "note": "Existing rendering ('vyskakovací okno widgetu hovoru')."
+  },
+  "system tray": {
+    "target": "systémová lišta",
+    "note": "Existing rendering ('v systémové liště')."
+  },
+  "notification area": {
+    "target": "oznamovací oblast",
+    "note": "Windows term; existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name, inflected: 'v Docku', 'na Docku'."
+  },
+  "taskbar": {
+    "target": "hlavní panel",
+    "note": "Windows term; existing rendering ('ikona na hlavním panelu')."
+  },
+  "badge": {
+    "target": "odznak",
+    "note": "Existing strings say 'červenou ikonou' (red icon), which loses the meaning; use 'odznak'."
+  },
+  "flash": {
+    "target": "blikat",
+    "note": "Existing: 'ikona ... se rozbliká'."
+  },
+  "check for updates": {
+    "target": "zkontrolovat aktualizace"
+  },
+  "downloads": {
+    "target": "stažené soubory",
+    "note": "Existing menu title is 'Stažení'; for the list of downloaded files prefer 'Stažené soubory'."
+  },
+  "developer tools": {
+    "target": "nástroje pro vývojáře",
+    "note": "Majority rendering; one string uses 'Vývojářské nástroje'."
+  },
+  "spell checker": {
+    "target": "kontrola pravopisu"
+  },
+  "certificate": {
+    "target": "certifikát"
+  },
+  "authentication secret": {
+    "target": "autentizační klíč",
+    "note": "Majority rendering; one string uses 'autentizační tajemství'."
+  },
+  "title bar": {
+    "target": "záhlaví okna",
+    "note": "Not yet translated in this catalog."
+  },
+  "zoom": {
+    "target": "přiblížení",
+    "note": "'Zoom In' = 'Přiblížit', 'Zoom Out' = 'Oddálit'. Window > Zoom resizes the window: 'Přepnout velikost', as macOS ('Přepnout velikost všech' for Zoom All), not 'Zvětšit'."
+  },
+  "full screen": {
+    "target": "celá obrazovka",
+    "note": "'režim celé obrazovky' for full screen mode."
+  },
+  "clear data": {
+    "target": "vymazat data"
+  },
+  "desktop app": {
+    "target": "desktopová aplikace",
+    "note": "Majority rendering in the desktop, webapp and mobile catalogs; with the brand, 'desktopová aplikace Mattermost'. Avoid 'aplikace Desktop', 'Desktop App', 'aplikace pro stolní počítače' and 'počítačová aplikace', which also occur."
+  },
+  "call widget": {
+    "target": "widget hovoru",
+    "note": "Catalogs disagree: 'widgetu hovoru' and 'Widget volání' in the desktop app, 'Widget hovorů' in the webapp. 'hovor' is the Calls glossary term for call (not 'volání'); singular because the widget belongs to the one active call. Lower case mid-sentence."
+  },
+  "Site URL": {
+    "target": "URL stránky",
+    "note": "System Console setting name ('URL stránky:'). Existing desktop strings and the webapp banner say '(adresa) URL webu'; use the setting's name so an admin can find it. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
+  }
+}

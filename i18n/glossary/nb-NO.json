@@ -1,0 +1,83 @@
+{
+  "tab": {
+    "target": "fane"
+  },
+  "view": {
+    "target": "visning",
+    "note": "'View limit reached' = 'Visningsgrensen nådd'. One string leaves 'Current View' in English; avoid."
+  },
+  "main window": {
+    "target": "hovedvindu"
+  },
+  "popout window": {
+    "target": "popout-vindu",
+    "note": "Existing strings keep 'Popout' ('Popout-meny')."
+  },
+  "system tray": {
+    "target": "systemstatusfelt",
+    "note": "No string uses it now: the tray strings say 'varslingsområdet', the notification area, as Windows does ('Minimer til varslingsområdet')."
+  },
+  "notification area": {
+    "target": "varslingsområde",
+    "note": "Existing rendering."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "macOS name; 'Dock-ikonet'."
+  },
+  "taskbar": {
+    "target": "oppgavelinje",
+    "note": "Windows term. One string leaves 'taskbar' in English; avoid."
+  },
+  "badge": {
+    "target": "merke",
+    "note": "Existing: 'et rødt merke'."
+  },
+  "flash": {
+    "target": "blinke"
+  },
+  "check for updates": {
+    "target": "se etter oppdateringer"
+  },
+  "downloads": {
+    "target": "nedlastinger"
+  },
+  "developer tools": {
+    "target": "utviklerverktøy",
+    "note": "Existing strings mix 'Utviklerverktøy' and 'Verktøy for utviklere'; prefer 'Utviklerverktøy'."
+  },
+  "spell checker": {
+    "target": "stavekontroll"
+  },
+  "certificate": {
+    "target": "sertifikat"
+  },
+  "authentication secret": {
+    "target": "autentiseringshemmelighet"
+  },
+  "title bar": {
+    "target": "tittellinje"
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "'Zoom In' = 'Zoom inn', 'Zoom Out' = 'Zoom ut'. Window > Zoom resizes the window: 'Zoom'."
+  },
+  "full screen": {
+    "target": "fullskjerm"
+  },
+  "clear data": {
+    "target": "slett data"
+  },
+  "desktop app": {
+    "target": "skrivebordsapp",
+    "note": "Majority rendering in the desktop and webapp catalogs; definite 'skrivebordsappen'. With the product name, hyphenate: '{appName}-skrivebordsappen'. Do not follow the untranslated 'Desktop App' or 'desktop-appen'."
+  },
+  "call widget": {
+    "target": "samtalewidget",
+    "note": "No settled rendering: the desktop catalog leaves 'Call Widget' in English and the webapp has the split compound 'Samtale widget'. One closed compound from the Calls glossary's 'samtale'; definite 'samtalewidgeten'. Departs from `main.menus.app.view.devToolsCurrentCallWidget`, `main.menus.app.view.devToolsCurrentCallWidgetPopout`."
+  },
+  "Site URL": {
+    "target": "Nettstedets URL",
+    "note": "The System Console setting is 'Nettstedets URL:'. The desktop catalog's 'den konfigurerte nettadressen' loses the setting name; write e.g. 'den konfigurerte URL-en for nettstedet (Nettstedets URL)' or 'innstillingen Nettstedets URL'. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
+  }
+}

@@ -1,6 +1,6 @@
 # src/main/diagnostics/ — Diagnostics Module
 
-`DiagnosticsModule` runs sequential diagnostic steps, generates a markdown report, and opens the log file location. Triggered via **Help → Run diagnostics**.
+`DiagnosticsModule` runs sequential diagnostic steps, generates a markdown report, and opens the log file location. Triggered via **Help → Run Diagnostics**.
 
 Each step extends `DiagnosticStep` (with retry support and duration tracking) in `steps/`. Steps run sequentially; order matters if a step depends on earlier results.
 

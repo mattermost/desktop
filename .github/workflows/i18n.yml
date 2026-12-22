@@ -1,0 +1,20 @@
+# Translation checks from the monorepo's translation pipeline: see i18n/README.md.
+name: i18n
+on:
+  pull_request:
+    paths:
+      - "i18n/**"
+      - ".github/workflows/i18n.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  i18n:
+    uses: mattermost/mattermost/.github/workflows/i18n-project-check.yml@e427c193c4bc60ce91f7afaf276d1e989d841033 # master
+    with:
+      pipeline-ref: e427c193c4bc60ce91f7afaf276d1e989d841033

@@ -23,7 +23,7 @@ import nbNO from './nb_NO.json';
 import nl from './nl.json';
 import pl from './pl.json';
 import ptBR from './pt-BR.json';
-import pt from './pt.json';
+import ptPT from './pt-PT.json';
 import ro from './ro.json';
 import ru from './ru.json';
 import sv from './sv.json';
@@ -70,8 +70,8 @@ const catalogs: Record<string, Record<string, CatalogEntry>> = {
     'nb-NO': nbNO,
     nl,
     pl,
-    pt,
     'pt-BR': ptBR,
+    'pt-PT': ptPT,
     ro,
     ru,
     sv,

@@ -93,7 +93,7 @@ function ConfigureServer({
         setValidating(true);
         setURLError({
             type: STATUS.INFO,
-            value: formatMessage({id: 'renderer.components.configureServer.url.validating', defaultMessage: 'Validating...'}),
+            value: formatMessage({id: 'renderer.components.configureServer.url.validating', defaultMessage: 'Validating…'}),
         });
         const requestTime = Date.now();
         validationTimestamp.current = requestTime;

@@ -21,7 +21,7 @@ index 6fe63f1..85e3925 100644
                      result += `${fileSpace}  </Shortcut>\n`;
                  }
 diff --git a/node_modules/app-builder-lib/templates/msi/template.xml b/node_modules/app-builder-lib/templates/msi/template.xml
-index 2d5cd3c..3889113 100644
+index 2d5cd3c..d8b787f 100644
 --- a/node_modules/app-builder-lib/templates/msi/template.xml
 +++ b/node_modules/app-builder-lib/templates/msi/template.xml
 @@ -1,5 +1,8 @@
@@ -34,7 +34,7 @@ index 2d5cd3c..3889113 100644
    <!-- https://blogs.msdn.microsoft.com/gremlininthemachine/2006/12/05/msi-wix-and-unicode/ -->
    <Product Id="*" Name="${productName}" UpgradeCode="${upgradeCode}" Version="${version}" Language="1033" Codepage="65001" Manufacturer="${manufacturer}">
      <Package Compressed="yes" InstallerVersion="500"/>
-@@ -13,19 +16,55 @@
+@@ -13,25 +16,61 @@
  
        So, AllowSameVersionUpgrades="yes" allows to build and test MSI with the same version, and previously installed app will be removed.
      -->
@@ -91,6 +91,13 @@ index 2d5cd3c..3889113 100644
      {{ if (isRunAfterFinish) { }}
        <CustomAction Id="runAfterFinish" FileKey="mainExecutable" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait"/>
        {{ if (!isAssisted) { }}
+         <!-- https://stackoverflow.com/questions/1871531/launch-after-install-with-no-ui -->
+         <InstallExecuteSequence>
+-          <Custom Action="runAfterFinish" After="InstallFinalize">NOT Installed AND UILevel >= 4</Custom>
++          <Custom Action="runAfterFinish" After="InstallFinalize">NOT Installed AND UILevel >= 4 AND NOT (UserSID = "S-1-5-18" OR UserSID = "S-1-5-19" OR UserSID = "S-1-5-20")</Custom>
+         </InstallExecuteSequence>
+       {{ } -}}
+     {{ } -}}
 @@ -42,6 +81,7 @@
        <Property Id="ALLUSERS" Secure="yes" Value="2"/>
      {{ } -}}

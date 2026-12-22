@@ -243,7 +243,7 @@ export async function clearAllData() {
         ],
         defaultId: 1,
         cancelId: 1,
-        message: localizeMessage({id: 'main.app.utils.clearAllData.message', defaultMessage: 'This action will erase all session, cache, cookie and storage data for all server. Performing this action will restart the application. Are you sure you want to clear all data?'}),
+        message: localizeMessage({id: 'main.app.utils.clearAllData.message', defaultMessage: 'This action will erase all session, cache, cookie and storage data for all servers. Performing this action will restart the application. Are you sure you want to clear all data?'}),
     });
 
     if (response.response === 0) {

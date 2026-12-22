@@ -1,0 +1,93 @@
+{
+  "tab": {
+    "target": "onglet",
+    "note": "Masculine. New Tab: 'Nouvel onglet'; Close Tab: 'Fermer l'onglet'."
+  },
+  "view": {
+    "target": "vue",
+    "note": "Feminine. View limit: 'limite de vues'. New strings, not yet translated in fr.json. Distinct from the View menu, which is 'Voir' in the existing menu bar."
+  },
+  "main window": {
+    "target": "fenêtre principale"
+  },
+  "popout window": {
+    "target": "fenêtre détachée",
+    "note": "Not yet translated in desktop fr.json. Verb 'pop out': 'détacher'. The Calls fr.json uses 'Sortir', which is ambiguous — avoid."
+  },
+  "system tray": {
+    "target": "zone de notification",
+    "note": "Existing settings strings use 'zone de notification'; some dialogs use 'barre d'état' or 'barre des tâches' — prefer 'zone de notification' for the tray itself."
+  },
+  "notification area": {
+    "target": "zone de notification",
+    "note": "Same rendering as system tray; matches Windows French terminology."
+  },
+  "Dock": {
+    "target": "Dock",
+    "note": "Apple keeps 'Dock' (masculine) in French macOS; existing: 'Faire rebondir l'icône du Dock'."
+  },
+  "taskbar": {
+    "target": "barre des tâches",
+    "note": "Standard Windows French term."
+  },
+  "badge": {
+    "target": "badge",
+    "note": "Masculine; existing: 'badge rouge' for the unread badge."
+  },
+  "flash": {
+    "target": "clignoter",
+    "note": "Existing: 'icône de la barre des tâches clignotante'."
+  },
+  "check for updates": {
+    "target": "vérifier les mises à jour",
+    "note": "'mise à jour' is reserved for app updates per community rules ('modifier' is used for editing)."
+  },
+  "downloads": {
+    "target": "téléchargements",
+    "note": "Download Location: 'Emplacement des téléchargements' (existing)."
+  },
+  "developer tools": {
+    "target": "outils de développement",
+    "note": "Existing menu wording; matches Chromium French."
+  },
+  "spell checker": {
+    "target": "vérification de l'orthographe",
+    "note": "Setting label in existing fr.json: 'Vérifier l'orthographe'."
+  },
+  "certificate": {
+    "target": "certificat",
+    "note": "Masculine."
+  },
+  "authentication secret": {
+    "target": "secret d'authentification",
+    "note": "New strings, not yet translated in fr.json; 'secret' (m.) is standard French security vocabulary."
+  },
+  "title bar": {
+    "target": "barre de titre",
+    "note": "Native title bar: 'barre de titre native'."
+  },
+  "zoom": {
+    "target": "zoom",
+    "note": "Zoom In/Out in existing menus: 'Zoomer' / 'Dézoomer'; Actual Size: 'Taille réelle'. Window > Zoom resizes the window: 'Zoom'."
+  },
+  "full screen": {
+    "target": "plein écran",
+    "note": "Toggle Full Screen: 'Basculer en plein écran' (existing)."
+  },
+  "clear data": {
+    "target": "effacer les données",
+    "note": "Clear All Data: 'Effacer toutes les données'; Clear Cache and Reload: 'Effacer le cache et recharger' (existing)."
+  },
+  "desktop app": {
+    "target": "application de bureau",
+    "note": "Feminine. Established in the desktop and webapp catalogs; with the product name: 'l'application de bureau Mattermost'. One desktop string has 'application bureau' — do not follow it."
+  },
+  "call widget": {
+    "target": "widget d'appel",
+    "note": "Masculine. Matches the webapp ('Widget d'appel') and the desktop menu ('Outils de développement pour le widget d'appel')."
+  },
+  "Site URL": {
+    "target": "URL de site",
+    "note": "Feminine. The System Console setting is labelled 'URL de site' in the webapp; existing desktop strings say 'URL du site' — prefer the setting's name. Departs from `renderer.components.configureServer.url.urlNotMatched`, `renderer.components.configureServer.url.urlUpdated`, `renderer.components.newServerModal.warning.urlNotMatched`, `renderer.components.newServerModal.warning.urlUpdated`."
+  }
+}
