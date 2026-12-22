@@ -310,7 +310,6 @@ export function validateV3ConfigData(data: ConfigV3) {
     }
     return validateAgainstSchema(data, configDataSchemaV3);
 }
-
 export function validateV4ConfigData(data: ConfigV4) {
     data.servers = cleanServers(data.servers, cleanServer);
     if (data.spellCheckerURL && !isValidURL(data.spellCheckerURL)) {
@@ -320,12 +319,52 @@ export function validateV4ConfigData(data: ConfigV4) {
     return validateAgainstSchema(data, configDataSchemaV4);
 }
 
+function sanitizeTrustedOrigin(origin: unknown): string | undefined {
+    if (typeof origin !== 'string') {
+        return undefined;
+    }
+
+    try {
+        const parsed = new URL(origin.trim());
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== 'null') {
+            return parsed.origin;
+        }
+    } catch {
+        // Ignore malformed entries so config loading does not throw
+    }
+
+    return undefined;
+}
+
 export function validateConfigData(data: AnyConfig): AnyConfig {
+    let configData = data;
     let schema;
-    switch (data.version) {
-    case 4:
+    switch (configData.version) {
+    case 4: {
         schema = configDataSchemaV4;
+        if (Array.isArray(configData.servers)) {
+            configData = {
+                ...configData,
+                servers: configData.servers.map((server) => {
+                    if (server.trustedEmbeddedOrigins === undefined) {
+                        return server;
+                    }
+
+                    const origins = Array.isArray(server.trustedEmbeddedOrigins) ? [...new Set(
+                        server.trustedEmbeddedOrigins.
+                            map(sanitizeTrustedOrigin).
+                            filter((entry): entry is string => entry !== undefined),
+                    )] : [];
+
+                    return {
+                        ...server,
+                        trustedEmbeddedOrigins: origins,
+                    };
+                }),
+            };
+        }
         break;
+    }
     case 3:
         schema = configDataSchemaV3;
         break;
@@ -339,7 +378,7 @@ export function validateConfigData(data: AnyConfig): AnyConfig {
         schema = configDataSchemaV0;
     }
 
-    const {error, value} = schema.validate(data);
+    const {error, value} = schema.validate(configData);
     if (error) {
         throw error;
     }
