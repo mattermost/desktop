@@ -24,6 +24,9 @@ instructions in `.coderabbit.yaml`.
   stored in plain text, or sent to another server.
 - `session-attributes-scope`: session attributes are sent to a URL that is not
   the owning server's API, or more device data is collected or sent.
+- `new-session-attribute`: adds a session attribute or changes when attributes
+  are requested or sent, which can expose new device data and must be
+  documented.
 - `csp-nonce-weakened`: changes how CSP nonces are generated or checked in
   `nonceManager.ts` so they become predictable or reusable.
 
@@ -35,8 +38,6 @@ instructions in `.coderabbit.yaml`.
   certificate prompt opens, re-opens or is cancelled.
 - `persisted-format-change`: changes the on-disk format of the certificate or
   permission stores, or migrates it.
-- `new-session-attribute`: adds a session attribute or changes when attributes
-  are requested.
 
 ## Low
 

@@ -11,16 +11,19 @@ Reference: `src/main/notifications/AGENTS.md`.
 - `download-path-escape`: a download's save path can be influenced by the
   server or file name to write outside the chosen folder, overwrite an existing
   file without consent, or skip the save dialog where it is required.
+- `mas-bookmark-access`: changes Mac App Store security-scoped bookmark
+  handling (`app.startAccessingSecurityScopedResource` or its cleanup
+  callback), which can crash MAS builds or leak sandbox file access.
+- `notification-wrong-target`: a notification click can open another server or
+  channel than the one it was for, or a notification from one server can be
+  shown or closed by another.
 
 ## Medium
 
 - `download-integrity`: a failed, cancelled or partial download can be shown as
   complete, or copied or moved to its final path.
-- `download-flow-change`: changes download staging, temp files, the save dialog
-  or Mac App Store security-scoped bookmarks.
-- `notification-wrong-target`: a notification click can open another server or
-  channel than the one it was for, or a notification from one server can be
-  shown or closed by another.
+- `download-flow-change`: changes download staging, temp files or the save
+  dialog.
 - `sync-io-on-main`: adds synchronous file I/O or a long copy on the main
   process.
 

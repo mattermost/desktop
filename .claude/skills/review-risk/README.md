@@ -63,9 +63,10 @@ that start after it merges to `master`.
 | `notifications-and-downloads` | Low | OS notifications, Do Not Disturb and downloads |
 | `diagnostics-and-telemetry` | Low | Logs, diagnostics, Sentry and performance sampling |
 | `renderer-ui` | Low | The React UI for internal views |
-| `packaging-and-release` | Low | Fuses, entitlements, installers, update check and release workflows |
+| `packaging-and-release` | Low | Fuses, entitlements, installers, `electron-builder` scripts, update check and release workflows |
 | `build-and-dependencies` | Low | `package.json`, webpack, Electron upgrades and patches |
-| `ci-and-e2e` | Low | CI workflows, Jest/E2E tests and the test hooks in `src/main/e2e/` |
+| `ci` | Low | CI workflows, repository automation and `.coderabbit.yaml` |
+| `e2e` | Low | Playwright E2E suite, Jest setup and the test hooks in `src/main/e2e/` |
 | `docs-and-translations` | Low | Markdown and the `i18n/` catalogs and pipeline |
 
 The three Medium floors list production files only, so a test-only change in

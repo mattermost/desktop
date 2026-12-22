@@ -10,11 +10,11 @@ Reference: `src/renderer/AGENTS.md`.
 
 - `renderer-loads-remote`: an internal view loads or embeds remote content, or
   passes server-supplied HTML to `dangerouslySetInnerHTML`.
+- `renderer-imports-main`: imports a main-process module, or Electron or Node
+  APIs, directly instead of going through `window.desktop`.
 
 ## Medium
 
-- `renderer-imports-main`: imports a main-process module, or Electron or Node
-  APIs, directly instead of going through `window.desktop`.
 - `settings-semantics`: changes what a setting persists or how an empty or
   default value is saved, in a way that could wipe or corrupt a user's setting.
 

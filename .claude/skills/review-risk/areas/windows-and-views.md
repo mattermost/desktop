@@ -19,17 +19,18 @@ Reference: `src/app/AGENTS.md`, `src/app/views/AGENTS.md`.
   `sandbox`, or gets the internal preload.
 - `screen-capture-unbounded`: the Calls widget's screen or window sharing can
   capture a source the user did not pick.
+- `view-lifecycle`: changes when views are created, shown, hidden, reloaded or
+  destroyed, or how tabs map to views, which can leak views and memory or leave
+  a loading screen stuck on top.
 
 ## Medium
 
-- `view-lifecycle`: changes when views are created, shown, hidden, reloaded or
-  destroyed, or how tabs map to views, which can leak views or leave a loading
-  screen stuck on top.
 - `calls-plugin-allowlist`: changes which plugin IDs or origins may open or
   control the Calls widget or its popouts.
-- `platform-specific-path`: adds production code that only works on one
-  platform without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or
-  weakens such a guard.
+- `platform-specific-path`: adds or changes OS- or platform-specific production
+  behavior (such as `process.platform`, `__IS_MAC_APP_STORE__`, or Linux
+  desktop/distribution branches) that needs verification on the target OS or
+  distribution, or omits or weakens a platform guard.
 
 ## Low
 

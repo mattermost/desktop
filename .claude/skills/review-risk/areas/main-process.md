@@ -9,12 +9,14 @@ sections of `AGENTS.md`, `src/main/AGENTS.md`.
 
 ## High
 
-- `security-hook-change`: changes an app-wide security hook in
-  `initialize.ts` or `app.ts`: the `certificate-error` or
-  `select-client-certificate` handlers, the `mattermost-desktop` protocol
-  handler, pre-auth header injection in `webRequest`,
+- `security-hook-change`: changes an app-wide security hook in `src/main/`
+  (`initialize.ts`, `app.ts`, or wired handlers): `certificate-error`,
+  `select-client-certificate`, the `mattermost-desktop` protocol handler,
+  `webRequest` hooks (CSP headers, pre-auth header injection),
   `setPermissionRequestHandler`, or deep-link validation in `second-instance`
   and `open-url`.
+- `sandbox-change`: adds, removes, reorders or conditionally guards
+  `app.enableSandbox()` or other app-wide sandboxing settings.
 - `unvalidated-ipc-handler`: registers or changes an `ipcMain` handler for a
   channel sent from `externalAPI.ts` that reads caller-supplied arguments
   without `ipcValidate`.
@@ -26,12 +28,17 @@ sections of `AGENTS.md`, `src/main/AGENTS.md`.
 - `startup-order-change`: reorders startup in `initialize.ts` or `app.ts`
   (config load, `app.whenReady`, window creation, handler registration), or
   adds work that can block or throw before the main window shows.
+- `protocol-or-app-id`: changes protocol registration
+  (`app.setAsDefaultProtocolClient`) or the Windows App ID
+  (`app.setAppUserModelId`), which can break deep links, notifications or
+  taskbar grouping.
 - `single-instance-broken`: changes the single-instance lock or
   `second-instance` handling so a second launch can start a duplicate app
   instance against the same `userData` directory.
-- `platform-specific-path`: adds production code that only works on one
-  platform without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or
-  weakens such a guard.
+- `platform-specific-path`: adds or changes OS- or platform-specific production
+  behavior (such as `process.platform`, `__IS_MAC_APP_STORE__`, or Linux
+  desktop/distribution branches) that needs verification on the target OS or
+  distribution, or omits or weakens a platform guard.
 - `singleton-wiring`: adds an import that creates a circular dependency between
   singletons, such as `webContentsManager.ts` importing `TabManager` or
   `PopoutManager`, or breaks singleton initialization order.

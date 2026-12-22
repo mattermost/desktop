@@ -30,6 +30,8 @@ Reference: the "electron-builder" and "Key scripts" sections of `AGENTS.md`.
   file, MSI properties or install scope.
 - `packaged-files`: changes which files are packed or unpacked from the asar,
   or the app ID or product name.
+- `builder-script-change`: changes `package.json` scripts or flags that invoke
+  `electron-builder`.
 - `build-config-defaults`: changes `buildConfig.ts` defaults (default servers,
   update notifications, managed resources, allowed protocols) used for white
   labelling.

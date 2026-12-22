@@ -16,13 +16,11 @@ Reference: `src/main/diagnostics/AGENTS.md`, `src/main/diagnostics/README.md`.
   when the user has turned metrics off, or changes the persisted install ID so
   it can identify a user.
 
-## Medium
-
-- `diagnostics-step-change`: adds or changes a diagnostics step that reads
-  config, sessions, the file system or the network.
-
 ## Low
 
+- `diagnostics-step-change`: adds or changes a diagnostics step whose output is
+  only saved or shown locally and logs no secrets or private content (logging
+  sensitive data is High under `sensitive-data-logged`).
 - `logging-and-sampling`: log wording, log levels, rotation tweaks, or
   performance monitor sampling adjustments that add no sensitive data.
 - `refactor-same-behavior`: a rename, move or refactor that keeps behavior.

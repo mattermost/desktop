@@ -19,9 +19,10 @@ tests outside an area's folders, and assets.
 
 - `behavior-change`: changes existing production behavior for users or admins in
   a way that could regress core functionality.
-- `platform-specific`: adds production code that only works on one platform
-  without a `process.platform` or `__IS_MAC_APP_STORE__` guard, or weakens such
-  a guard.
+- `platform-specific`: adds or changes OS- or platform-specific production
+  behavior (such as `process.platform`, `__IS_MAC_APP_STORE__`, or Linux
+  desktop/distribution branches) that needs verification on the target OS or
+  distribution, or omits or weakens a platform guard.
 - `concurrency`: adds or changes timers, shared mutable state, event ordering,
   caching or retries across views or windows.
 

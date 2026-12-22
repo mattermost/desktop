@@ -10,10 +10,11 @@ Reference: `src/common/config/AGENTS.md`, `resources/windows/gpo/README.md`,
 
 ## High
 
-- `config-breaks-existing`: changes the persisted config shape, a Joi rule or a
-  migration (`upgradePreferences.ts`, `migrationPreferences.ts`) so an existing
-  `config.json` fails validation, loses servers or settings, or is migrated
-  twice.
+- `config-breaks-existing`: changes an existing persisted config field's name,
+  type or Joi rule, or a migration (`upgradePreferences.ts`,
+  `migrationPreferences.ts`), so an existing `config.json` fails validation,
+  loses servers or settings, or is migrated twice (adding a cleanly defaulted
+  optional setting is Low).
 - `validator-weakened`: removes or loosens a Joi rule in `Validator.ts` or
   `ipcValidate` for an IPC argument that a remote page can send, so the handler
   accepts values it previously rejected.
@@ -28,7 +29,10 @@ Reference: `src/common/config/AGENTS.md`, `resources/windows/gpo/README.md`,
   `policyConfigLoader.ts` without the same change in the GPO templates
   (`mattermost.admx` and `en-US/mattermost.adml`) and the MDM example, or the
   reverse.
-- `config-schema-change`: adds or changes a persisted config property or
+- `policy-key-renamed`: renames or removes an existing GPO or MDM policy key,
+  even when all three files are updated together, because existing deployments
+  keep using the old key.
+- `config-schema-change`: changes an existing persisted config property or
   migration where an older `config.json` or a missing Joi rule or default in
   `defaultPreferences.ts` could behave unexpectedly.
 - `validator-schema-change`: adds or changes an IPC argument schema in

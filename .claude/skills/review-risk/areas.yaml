@@ -155,6 +155,7 @@ areas:
     floor: low
     paths:
       - "electron-builder.ts"
+      - "package.json"
       - "scripts/afterpack.js"
       - "scripts/beforepack.js"
       - "scripts/check_build_config.js"
@@ -194,20 +195,27 @@ areas:
       - "patches/**"
 
   # Not shipped to users.
-  - id: ci-and-e2e
-    name: CI workflows and end-to-end tests
-    owners: ["@yasserfaraazkhan", "@saturninoabril", "@devinbinnie"]
-    rubric: areas/ci-and-e2e.md
+  - id: ci
+    name: CI workflows and repository automation
+    owners: ["@devinbinnie", "@NARSimoes"]
+    rubric: areas/ci.md
     floor: low
     paths:
       - ".github/**"
-      - "e2e/**"
-      - "src/jest/**"
-      - "src/main/e2e/**"
       - ".cursor/**"
       - ".gitlab-ci.yml"
       - "scripts/ci-retry-network.sh"
       - ".coderabbit.yaml"
+
+  - id: e2e
+    name: End-to-end tests and test harness
+    owners: ["@yasserfaraazkhan", "@saturninoabril"]
+    rubric: areas/e2e.md
+    floor: low
+    paths:
+      - "e2e/**"
+      - "src/jest/**"
+      - "src/main/e2e/**"
 
   - id: docs-and-translations
     name: Docs and translations
