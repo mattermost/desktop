@@ -14,6 +14,14 @@ describe('isOriginTrustedForServer', () => {
         expect(isOriginTrustedForServer(server, 'https://other.example.com/frame')).toBe(false);
     });
 
+    it('scopes trusted origins to the owning server for local or private URLs', () => {
+        const workServer = {trustedEmbeddedOrigins: ['http://127.0.0.1:8080']};
+        const personalServer = {trustedEmbeddedOrigins: []};
+
+        expect(isOriginTrustedForServer(workServer, 'http://127.0.0.1:8080/editor')).toBe(true);
+        expect(isOriginTrustedForServer(personalServer, 'http://127.0.0.1:8080/editor')).toBe(false);
+    });
+
     it('blocks invalid, empty, or opaque origins', () => {
         const server = {trustedEmbeddedOrigins: ['https://docs.example.com', 'null']};
         expect(isOriginTrustedForServer(server, 'file:///home/user/doc.html')).toBe(false);
