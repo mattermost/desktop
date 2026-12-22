@@ -95,6 +95,10 @@ export class ViewManager extends EventEmitter {
         return this.serverPrimaryViews.get(view.serverId) === viewId;
     };
 
+    getViewCount = () => {
+        return this.views.size;
+    };
+
     isViewLimitReached = () => {
         return Boolean(Config.viewLimit && this.views.size >= Config.viewLimit);
     };

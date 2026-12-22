@@ -9,6 +9,7 @@ import {EMIT_CONFIGURATION} from 'common/communication';
 import Config from 'common/config';
 import {Logger, setLoggingLevel} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
+import ViewManager from 'common/views/viewManager';
 import AutoLauncher from 'main/AutoLauncher';
 import i18nManager, {localizeMessage} from 'main/i18nManager';
 
@@ -48,9 +49,9 @@ const settingValidators: Partial<Record<keyof CurrentConfig, (value: unknown) =>
         if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
             return localizeMessage({id: 'main.app.config.viewLimit.notWholeNumber', defaultMessage: 'Enter a whole number, or leave the field blank for no limit.', description: 'Error under the "Maximum number of open views" field in Settings when the value is not a whole number of zero or more.'});
         }
-        const serverCount = Config.localData.servers.length;
-        if (value !== 0 && value < serverCount) {
-            return localizeMessage({id: 'main.app.config.viewLimit.belowServerCount', defaultMessage: 'Enter at least {serverCount}, the number of servers you have added.', description: 'Error under the "Maximum number of open views" field in Settings when the value is lower than the number of servers. {serverCount} is that number of servers.'}, {serverCount});
+        const viewCount = ViewManager.getViewCount();
+        if (value !== 0 && value < viewCount) {
+            return localizeMessage({id: 'main.app.config.viewLimit.belowViewCount', defaultMessage: 'Enter at least {viewCount}, the number of tabs and windows open now.', description: 'Error under the "Maximum number of open views" field in Settings when the value is lower than the number of tabs and windows currently open across all servers. {viewCount} is that number.'}, {viewCount});
         }
         return undefined;
     },

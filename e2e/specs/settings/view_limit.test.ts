@@ -65,6 +65,9 @@ test(
         await expect(viewLimitInput).toHaveValue('0');
         await expectSavedViewLimit(testInfo, 0);
         await expectNoLimit(electronApp);
+
+        await viewLimitInput.blur();
+        await expect(viewLimitInput).toHaveValue('');
     },
 );
 
@@ -83,13 +86,16 @@ test(
 );
 
 test(
-    'a view limit below the number of servers is not saved and shows why',
+    'a view limit below the number of open views is not saved and shows why',
     {tag: ['@P2', '@all']},
     async ({electronApp}, testInfo) => {
+        const viewCount = await electronApp.evaluate(() => (global as any).__e2eTestRefs.ViewManager.getViewCount());
+        expect(viewCount).toBeGreaterThan(1);
+
         const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
 
         await viewLimitInput.fill('1');
-        await expectNotSaved(settingsWindow, 'Enter at least 2');
+        await expectNotSaved(settingsWindow, `Enter at least ${viewCount}, the number of tabs and windows open now.`);
 
         await expect(viewLimitInput).toHaveValue('1');
         expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(15);
@@ -116,7 +122,7 @@ test(
         const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
 
         await viewLimitInput.fill('1');
-        await expectNotSaved(settingsWindow, 'Enter at least 2');
+        await expectNotSaved(settingsWindow, 'Enter at least');
 
         await viewLimitInput.fill('12');
         await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")', {timeout: 15_000});

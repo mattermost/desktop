@@ -10,6 +10,7 @@ import {EMIT_CONFIGURATION} from 'common/communication';
 import Config from 'common/config';
 import {getDefaultDownloadLocation} from 'common/config/defaultPreferences';
 import {setLoggingLevel} from 'common/log';
+import ViewManager from 'common/views/viewManager';
 import {handleConfigUpdate, handleGetLocalConfiguration, updateConfiguration} from 'main/app/config';
 import {handleMainWindowIsShown} from 'main/app/intercom';
 import AutoLauncher from 'main/AutoLauncher';
@@ -56,6 +57,7 @@ jest.mock('app/system/tray/tray', () => ({
 }));
 jest.mock('common/views/viewManager', () => ({
     reloadConfiguration: jest.fn(),
+    getViewCount: jest.fn(() => 0),
 }));
 jest.mock('app/views/loadingScreen', () => ({}));
 jest.mock('app/mainWindow/mainWindow', () => ({
@@ -225,6 +227,7 @@ describe('main/app/config', () => {
 
         beforeEach(() => {
             Config.localConfigData = {servers: [{name: 'a'}, {name: 'b'}], viewLimit: 15};
+            ViewManager.getViewCount.mockReturnValue(3);
             setMultiple = jest.spyOn(Config, 'setMultiple').mockImplementation(() => {});
         });
 
@@ -245,11 +248,16 @@ describe('main/app/config', () => {
             expect(setMultiple).toHaveBeenCalledWith({viewLimit: 0});
         });
 
-        it('should reject a view limit below the number of servers', () => {
-            const errors = updateConfiguration({}, [{key: 'viewLimit', data: 1}]);
+        it('should reject a view limit below the number of open views', () => {
+            const errors = updateConfiguration({}, [{key: 'viewLimit', data: 2}]);
 
-            expect(errors).toEqual([{key: 'viewLimit', message: expect.stringContaining('2')}]);
+            expect(errors).toEqual([{key: 'viewLimit', message: expect.stringContaining('3')}]);
             expect(setMultiple).not.toHaveBeenCalled();
+        });
+
+        it('should accept a view limit equal to the number of open views', () => {
+            expect(updateConfiguration({}, [{key: 'viewLimit', data: 3}])).toEqual([]);
+            expect(setMultiple).toHaveBeenCalledWith({viewLimit: 3});
         });
 
         it.each([0.5, -1, undefined, '12'])('should reject a view limit of %p', (viewLimit) => {

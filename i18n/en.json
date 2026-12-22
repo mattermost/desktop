@@ -151,9 +151,9 @@
     "defaultMessage": "The certificate is different from the previous one.",
     "description": "Sentence shown when the certificate a server presents differs from one the user previously trusted for it: as a paragraph above the 'Origin:'/'Error:' lines of the 'Certificate Error' dialog, and alone as the detail text of the follow-up 'Certificate Not Trusted' dialog."
   },
-  "main.app.config.viewLimit.belowServerCount": {
-    "defaultMessage": "Enter at least {serverCount}, the number of servers you have added.",
-    "description": "Error under the \"Maximum number of open views\" field in Settings when the value is lower than the number of servers. {serverCount} is that number of servers."
+  "main.app.config.viewLimit.belowViewCount": {
+    "defaultMessage": "Enter at least {viewCount}, the number of tabs and windows open now.",
+    "description": "Error under the \"Maximum number of open views\" field in Settings when the value is lower than the number of tabs and windows currently open across all servers. {viewCount} is that number."
   },
   "main.app.config.viewLimit.notWholeNumber": {
     "defaultMessage": "Enter a whole number, or leave the field blank for no limit.",

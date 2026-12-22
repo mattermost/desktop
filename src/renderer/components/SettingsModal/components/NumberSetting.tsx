@@ -60,6 +60,12 @@ export default function NumberSetting({
         onSave(id, Number(event.target.value));
     }, [allowUndefinedValue, emptyValue, id, onSave]);
 
+    const handleBlur = useCallback((event: React.FocusEvent<HTMLInputElement>) => {
+        if (allowUndefinedValue && emptyValue !== undefined && event.target.value !== '' && Number(event.target.value) === emptyValue) {
+            setText('');
+        }
+    }, [allowUndefinedValue, emptyValue]);
+
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
             <h3 className='NumberSetting__heading'>
@@ -73,6 +79,7 @@ export default function NumberSetting({
                 type='number'
                 value={text}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 min={min}
                 max={max}
                 step={step}
