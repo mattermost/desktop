@@ -93,6 +93,7 @@ import {
     handlePingDomain,
     handleToggleSecureInput,
 } from './intercom';
+import {isOriginTrustedForServer} from './trustedEmbeddedOrigins';
 import {
     clearAppCache,
     getDeeplinkingURL,
@@ -109,7 +110,7 @@ import {
 const log = new Logger('App.Initialize');
 
 /**
- * Main entry point for the application, ensures that everything initializes in the proper order
+- Main entry point for the application, ensures that everything initializes in the proper order
  */
 export async function initialize() {
     CriticalErrorHandler.init();
@@ -338,9 +339,22 @@ async function initializeAfterAppReady() {
             const shouldCancel = await LocalNetworkAccessManager.shouldCancelLocalNetworkRequest(details);
 
             if (shouldCancel) {
+                const targetOrigin = parseURL(details.url)?.origin;
+                const owningServer = ServerManager.getAllServers().find((server) => {
+                    if (targetOrigin && server.url.origin === targetOrigin) {
+                        return true;
+                    }
+                    return Boolean(details.webContentsId) && server.url.toString() === details.url;
+                });
+
+                if (isOriginTrustedForServer(owningServer, details.url)) {
+                    callback({});
+                    return;
+                }
+
                 log.warn('Blocked server content from accessing local or private network URL', {
                     resourceType: details.resourceType,
-                    origin: parseURL(details.url)?.origin,
+                    origin: targetOrigin,
                     webContentsId: details.webContentsId,
                 });
                 callback({cancel: true});
