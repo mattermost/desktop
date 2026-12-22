@@ -351,7 +351,7 @@ export class PreAuthManager {
     };
 
     private parseClientCertURL = (rawUrl: string): URL | undefined => {
-        if (!rawUrl || typeof rawUrl !== 'string') {
+        if (!rawUrl) {
             return undefined;
         }
 
