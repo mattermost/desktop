@@ -346,21 +346,47 @@ export function validateConfigData(data: AnyConfig): AnyConfig {
             configData = {
                 ...configData,
                 servers: configData.servers.map((server) => {
-                    if (server.trustedEmbeddedOrigins === undefined) {
+                    if (!Array.isArray(server.trustedEmbeddedOrigins)) {
                         return server;
                     }
 
-                    const origins = Array.isArray(server.trustedEmbeddedOrigins) ? [...new Set(
+                    const origins = [...new Set(
                         server.trustedEmbeddedOrigins.
                             map(sanitizeTrustedOrigin).
                             filter((entry): entry is string => entry !== undefined),
-                    )] : [];
+                    )];
 
                     return {
                         ...server,
                         trustedEmbeddedOrigins: origins,
                     };
                 }),
+            };
+        }
+        if (Array.isArray(configData.trustedEmbeddedMediaOrigins)) {
+            const seenPairs = new Set<string>();
+            const sanitizedMediaOrigins = configData.trustedEmbeddedMediaOrigins.
+                map((entry) => {
+                    if (!entry || typeof entry !== 'object') {
+                        return undefined;
+                    }
+                    const serverOrigin = sanitizeTrustedOrigin(entry.serverOrigin);
+                    const embeddedOrigin = sanitizeTrustedOrigin(entry.embeddedOrigin);
+                    if (!serverOrigin || !embeddedOrigin) {
+                        return undefined;
+                    }
+                    const key = `${serverOrigin}::${embeddedOrigin}`;
+                    if (seenPairs.has(key)) {
+                        return undefined;
+                    }
+                    seenPairs.add(key);
+                    return {serverOrigin, embeddedOrigin};
+                }).
+                filter((entry): entry is {serverOrigin: string; embeddedOrigin: string} => entry !== undefined);
+
+            configData = {
+                ...configData,
+                trustedEmbeddedMediaOrigins: sanitizedMediaOrigins,
             };
         }
         break;
