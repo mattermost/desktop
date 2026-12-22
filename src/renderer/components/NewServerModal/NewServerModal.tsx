@@ -456,6 +456,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
         };
 
         const isPredefinedServer = Boolean(this.props.server?.isPredefined);
+        const hasPendingTrustedOrigin = this.state.trustedEmbeddedOriginInput.trim().length > 0;
 
         return (
             <Modal
@@ -467,7 +468,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 confirmButtonText={this.getSaveButtonLabel()}
                 handleEnterKeyPress={this.save}
                 handleConfirm={this.save}
-                isConfirmDisabled={!this.state.serverName.length || !this.state.validationResult || this.isServerURLErrored()}
+                isConfirmDisabled={!this.state.serverName.length || !this.state.validationResult || this.isServerURLErrored() || hasPendingTrustedOrigin}
                 handleCancel={this.props.onClose}
                 bodyDivider={true}
                 footerDivider={true}
@@ -703,6 +704,14 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                                 </li>
                                             ))}
                                         </ul>
+                                    </div>
+                                )}
+                                {this.state.trustedEmbeddedOriginInput.trim().length > 0 && (
+                                    <div className='error'>
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOriginPending'
+                                            defaultMessage='Add or clear the pending trusted origin before saving.'
+                                        />
                                     </div>
                                 )}
                             </div>
