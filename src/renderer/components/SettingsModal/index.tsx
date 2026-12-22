@@ -183,6 +183,7 @@ export default function SettingsModal({
                 <FormattedMessage
                     id='renderer.components.settingsPage.changesNotSaved'
                     defaultMessage='Changes not saved'
+                    description='Shown in the Settings header when a changed setting was rejected; the reason is shown under that setting.'
                 />
             </div>
         );

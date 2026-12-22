@@ -46,11 +46,11 @@ export function handleGetLocalConfiguration() {
 const settingValidators: Partial<Record<keyof CurrentConfig, (value: unknown) => string | undefined>> = {
     viewLimit: (value) => {
         if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-            return localizeMessage({id: 'main.app.config.viewLimit.notWholeNumber', defaultMessage: 'Enter a whole number, or leave the field blank for no limit.'});
+            return localizeMessage({id: 'main.app.config.viewLimit.notWholeNumber', defaultMessage: 'Enter a whole number, or leave the field blank for no limit.', description: 'Error under the "Maximum number of open views" field in Settings when the value is not a whole number of zero or more.'});
         }
         const serverCount = Config.localData.servers.length;
         if (value !== 0 && value < serverCount) {
-            return localizeMessage({id: 'main.app.config.viewLimit.belowServerCount', defaultMessage: 'Enter at least {serverCount}, the number of servers you have added.'}, {serverCount});
+            return localizeMessage({id: 'main.app.config.viewLimit.belowServerCount', defaultMessage: 'Enter at least {serverCount}, the number of servers you have added.', description: 'Error under the "Maximum number of open views" field in Settings when the value is lower than the number of servers. {serverCount} is that number of servers.'}, {serverCount});
         }
         return undefined;
     },

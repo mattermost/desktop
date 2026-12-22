@@ -153,11 +153,11 @@
   },
   "main.app.config.viewLimit.belowServerCount": {
     "defaultMessage": "Enter at least {serverCount}, the number of servers you have added.",
-    "description": ""
+    "description": "Error under the \"Maximum number of open views\" field in Settings when the value is lower than the number of servers. {serverCount} is that number of servers."
   },
   "main.app.config.viewLimit.notWholeNumber": {
     "defaultMessage": "Enter a whole number, or leave the field blank for no limit.",
-    "description": ""
+    "description": "Error under the \"Maximum number of open views\" field in Settings when the value is not a whole number of zero or more."
   },
   "main.app.initialize.downloadBox.allFiles": {
     "defaultMessage": "All files",
@@ -973,7 +973,7 @@
   },
   "renderer.components.settingsPage.changesNotSaved": {
     "defaultMessage": "Changes not saved",
-    "description": ""
+    "description": "Shown in the Settings header when a changed setting was rejected; the reason is shown under that setting."
   },
   "renderer.components.settingsPage.changesSaved": {
     "defaultMessage": "Changes saved",
