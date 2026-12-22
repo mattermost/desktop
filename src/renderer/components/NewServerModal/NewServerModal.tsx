@@ -106,6 +106,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             cameraDisabled,
             microphoneDisabled,
             appName,
+            trustedEmbeddedOrigins: this.props.server?.trustedEmbeddedOrigins ?? [],
+            trustedEmbeddedOriginInput: '',
+            trustedEmbeddedOriginError: '',
+            showTrustedEmbeddedOrigins: false,
         });
 
         if (this.props.editMode && this.props.server) {
@@ -137,6 +141,48 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 },
             });
         };
+    };
+
+    toggleTrustedEmbeddedOrigins = () => {
+        this.setState((prevState) => ({
+            showTrustedEmbeddedOrigins: !prevState.showTrustedEmbeddedOrigins,
+            trustedEmbeddedOriginError: '',
+        }));
+    };
+
+    handleTrustedEmbeddedOriginInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        this.setState({
+            trustedEmbeddedOriginInput: e.target.value,
+            trustedEmbeddedOriginError: '',
+        });
+    };
+
+    handleAddTrustedEmbeddedOrigin = () => {
+        const raw = this.state.trustedEmbeddedOriginInput.trim();
+        if (!raw) {
+            return;
+        }
+
+        try {
+            const origin = new URL(raw).origin;
+            const nextOrigins = this.state.trustedEmbeddedOrigins.includes(origin) ? this.state.trustedEmbeddedOrigins : [...this.state.trustedEmbeddedOrigins, origin];
+
+            this.setState({
+                trustedEmbeddedOrigins: nextOrigins,
+                trustedEmbeddedOriginInput: '',
+                trustedEmbeddedOriginError: '',
+            });
+        } catch {
+            this.setState({
+                trustedEmbeddedOriginError: 'Enter a valid origin (e.g. https://docs.example.com).',
+            });
+        }
+    };
+
+    handleRemoveTrustedEmbeddedOrigin = (originToRemove: string) => {
+        this.setState((prevState) => ({
+            trustedEmbeddedOrigins: prevState.trustedEmbeddedOrigins.filter((origin) => origin !== originToRemove),
+        }));
     };
 
     validateServerURL = (serverUrl: string) => {
@@ -316,7 +362,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             this.setState({
                 saveStarted: true,
             }, () => {
-                this.props.onSave?.(this.props.server!, this.state.permissions);
+                this.props.onSave?.({
+                    ...this.props.server!,
+                    trustedEmbeddedOrigins: this.state.trustedEmbeddedOrigins,
+                }, this.state.permissions);
             });
         } else {
             if (!this.state.validationResult) {
@@ -334,6 +383,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                     url: this.state.serverUrl,
                     name: this.state.serverName,
                     id: this.state.serverId,
+                    trustedEmbeddedOrigins: this.state.trustedEmbeddedOrigins,
                 }, this.state.permissions);
             });
         }
@@ -557,6 +607,56 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                     defaultMessage='Screen Share'
                                 />
                             </Toggle>
+                            <hr/>
+                            <div className='NewServerModal__trustedOrigins'>
+                                <button
+                                    type='button'
+                                    className='btn btn-link'
+                                    aria-expanded={this.state.showTrustedEmbeddedOrigins}
+                                    onClick={this.toggleTrustedEmbeddedOrigins}
+                                >
+                                    {this.state.showTrustedEmbeddedOrigins ? 'Hide Trusted Embedded Origins' : 'Trusted Embedded Origins'}
+                                </button>
+                                {this.state.showTrustedEmbeddedOrigins && (
+                                    <div>
+                                        <Input
+                                            type='text'
+                                            value={this.state.trustedEmbeddedOriginInput}
+                                            placeholder='https://docs.example.com'
+                                            onChange={this.handleTrustedEmbeddedOriginInputChange}
+                                        />
+                                        <button
+                                            type='button'
+                                            className='btn btn-tertiary'
+                                            onClick={this.handleAddTrustedEmbeddedOrigin}
+                                        >
+                                            <FormattedMessage
+                                                id='label.add'
+                                                defaultMessage='Add'
+                                            />
+                                        </button>
+                                        {this.state.trustedEmbeddedOriginError && (
+                                            <div className='error'>{this.state.trustedEmbeddedOriginError}</div>
+                                        )}
+                                        <ul>
+                                            {this.state.trustedEmbeddedOrigins.map((origin) => (
+                                                <li key={origin}>
+                                                    <span>{origin}</span>
+                                                    <button
+                                                        type='button'
+                                                        onClick={() => this.handleRemoveTrustedEmbeddedOrigin(origin)}
+                                                    >
+                                                        <FormattedMessage
+                                                            id='label.remove'
+                                                            defaultMessage='Remove'
+                                                        />
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
                         </>
                     }
                 </>
