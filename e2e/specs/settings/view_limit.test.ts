@@ -132,10 +132,32 @@ test(
     async ({electronApp}, testInfo) => {
         const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
 
+        // Freeze the save debounce so only the save sent on close can persist the value.
+        await settingsWindow.clock.install();
+        await settingsWindow.clock.pauseAt(Date.now() + 1000);
         await viewLimitInput.fill('12');
         await settingsWindow.keyboard.press('Escape');
         await settingsWindow.waitForEvent('close', {timeout: 15_000});
 
         await expectSavedViewLimit(testInfo, 12);
+    },
+);
+
+test(
+    'invalid number text does not change the view limit',
+    {tag: ['@P2', '@all']},
+    async ({electronApp}, testInfo) => {
+        const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
+
+        await viewLimitInput.focus();
+        await viewLimitInput.press('End');
+        await viewLimitInput.press('e');
+        expect(await viewLimitInput.evaluate((input: HTMLInputElement) => input.validity.badInput)).toBe(true);
+
+        // A later save is sent in the same queue, so once it lands any save from the invalid text has too.
+        await settingsWindow.click('#CheckSetting_themeSyncing .CheckSetting__checkbox');
+        await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")', {timeout: 15_000});
+
+        expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(15);
     },
 );

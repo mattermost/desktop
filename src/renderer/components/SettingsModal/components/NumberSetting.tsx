@@ -48,6 +48,9 @@ export default function NumberSetting({
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         setText(event.target.value);
 
+        if (event.target.validity.badInput) {
+            return;
+        }
         if (event.target.value === '') {
             if (allowUndefinedValue) {
                 onSave(id, emptyValue);
