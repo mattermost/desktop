@@ -340,8 +340,11 @@ async function initializeAfterAppReady() {
 
             if (shouldCancel) {
                 const targetOrigin = parseURL(details.url)?.origin;
-                const view = details.webContentsId ? WebContentsManager.getViewByWebContentsId(details.webContentsId) : undefined;
-                const owningServer = view?.serverId ? ServerManager.getServer(view.serverId) : undefined;
+                let owningServerId: string | undefined;
+                if (details.webContentsId) {
+                    owningServerId = WebContentsManager.getViewByWebContentsId(details.webContentsId)?.serverId;
+                }
+                const owningServer = owningServerId ? ServerManager.getServer(owningServerId) : undefined;
 
                 if (isOriginTrustedForServer(owningServer, details.url)) {
                     callback({});
