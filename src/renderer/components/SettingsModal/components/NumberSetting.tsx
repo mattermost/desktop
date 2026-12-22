@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import classNames from 'classnames';
-import React, {useState, useCallback, useRef} from 'react';
+import React, {useState, useCallback} from 'react';
 
 import Input, {SIZE} from 'renderer/components/Input';
 
@@ -21,15 +21,8 @@ type Props = {
     defaultValue?: number;
     allowUndefinedValue?: boolean;
     emptyValue?: number;
+    error?: string;
 };
-
-function parse(text: string) {
-    const value = Number(text);
-    if (text === '' || !Number.isInteger(value)) {
-        return undefined;
-    }
-    return value;
-}
 
 export default function NumberSetting({
     id,
@@ -44,64 +37,25 @@ export default function NumberSetting({
     defaultValue,
     allowUndefinedValue,
     emptyValue,
+    error,
 }: Props) {
     let initialValue = allowUndefinedValue ? propValue : propValue ?? defaultValue;
     if (allowUndefinedValue && initialValue === emptyValue) {
         initialValue = undefined;
     }
     const [text, setText] = useState(initialValue?.toString() ?? '');
-    const savedValue = useRef(initialValue);
 
-    const save = useCallback((newValue?: number) => {
-        savedValue.current = newValue;
-        onSave(id, newValue);
-    }, [id, onSave]);
-
-    const clamp = useCallback((newValue: number) => {
-        if (allowUndefinedValue && newValue === emptyValue) {
-            return newValue;
-        }
-        if (min !== undefined && newValue < min) {
-            return min;
-        }
-        if (max !== undefined && newValue > max) {
-            return max;
-        }
-        return newValue;
-    }, [allowUndefinedValue, emptyValue, min, max]);
-
-    // Save the clamped value immediately, since the modal can close without a blur,
-    // but leave the text alone until blur so typing isn't overridden.
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         setText(event.target.value);
 
         if (event.target.value === '') {
             if (allowUndefinedValue) {
-                save(emptyValue);
+                onSave(id, emptyValue);
             }
             return;
         }
-        const newValue = parse(event.target.value);
-        if (newValue !== undefined) {
-            save(clamp(newValue));
-        }
-    }, [allowUndefinedValue, emptyValue, clamp, save]);
-
-    const handleBlur = useCallback(() => {
-        if (text === '' && allowUndefinedValue) {
-            return;
-        }
-        const newValue = parse(text);
-        if (newValue === undefined) {
-            const isEmpty = savedValue.current === undefined || (allowUndefinedValue && savedValue.current === emptyValue);
-            setText(isEmpty ? '' : String(savedValue.current));
-            return;
-        }
-        const clampedValue = clamp(newValue);
-        if (clampedValue !== newValue) {
-            setText(clampedValue.toString());
-        }
-    }, [allowUndefinedValue, emptyValue, clamp, text]);
+        onSave(id, Number(event.target.value));
+    }, [allowUndefinedValue, emptyValue, id, onSave]);
 
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
@@ -116,12 +70,21 @@ export default function NumberSetting({
                 type='number'
                 value={text}
                 onChange={handleChange}
-                onBlur={handleBlur}
                 min={min}
                 max={max}
                 step={step}
                 inputSize={SIZE.MEDIUM}
+                hasError={Boolean(error)}
             />
+            {error && (
+                <div
+                    id={`numberSettingError_${id}`}
+                    className='NumberSetting__error'
+                >
+                    <i className='icon icon-alert-circle-outline'/>
+                    <span>{error}</span>
+                </div>
+            )}
         </div>
     );
 }

@@ -147,6 +147,14 @@
     "defaultMessage": "Certificate is different from previous one.\n\n",
     "description": ""
   },
+  "main.app.config.viewLimit.belowServerCount": {
+    "defaultMessage": "Enter at least {serverCount}, the number of servers you have added.",
+    "description": ""
+  },
+  "main.app.config.viewLimit.notWholeNumber": {
+    "defaultMessage": "Enter a whole number, or leave the field blank for no limit.",
+    "description": ""
+  },
   "main.app.initialize.downloadBox.allFiles": {
     "defaultMessage": "All files",
     "description": ""
@@ -961,6 +969,10 @@
   },
   "renderer.components.settingsPage.bounceIconType": {
     "defaultMessage": "Bounce the Dock icon...",
+    "description": ""
+  },
+  "renderer.components.settingsPage.changesNotSaved": {
+    "defaultMessage": "Changes not saved",
     "description": ""
   },
   "renderer.components.settingsPage.changesSaved": {

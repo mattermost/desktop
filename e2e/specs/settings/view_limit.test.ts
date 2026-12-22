@@ -33,8 +33,9 @@ async function expectNoLimit(electronApp: ElectronApplication) {
     expect(limitState).toEqual({viewLimit: 0, isViewLimitReached: false});
 }
 
-async function blur(settingsWindow: Page) {
-    await settingsWindow.click('.NumberSetting__heading');
+async function expectNotSaved(settingsWindow: Page, message: string) {
+    await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes not saved")', {timeout: 15_000});
+    await expect(settingsWindow.locator('#numberSettingError_viewLimit')).toContainText(message);
 }
 
 test(
@@ -57,13 +58,10 @@ test(
     'typing 0 in the view limit saves no limit',
     {tag: ['@P2', '@all']},
     async ({electronApp}, testInfo) => {
-        const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
+        const {viewLimitInput} = await openViewLimitSetting(electronApp);
 
         await viewLimitInput.fill('');
         await viewLimitInput.pressSequentially('0');
-        await expect(viewLimitInput).toHaveValue('0');
-        await blur(settingsWindow);
-
         await expect(viewLimitInput).toHaveValue('0');
         await expectSavedViewLimit(testInfo, 0);
         await expectNoLimit(electronApp);
@@ -85,47 +83,59 @@ test(
 );
 
 test(
-    'a view limit below the number of servers is saved as the minimum without a blur',
-    {tag: ['@P2', '@all']},
-    async ({electronApp}, testInfo) => {
-        const {viewLimitInput} = await openViewLimitSetting(electronApp);
-
-        await viewLimitInput.fill('');
-        await expectSavedViewLimit(testInfo, 0);
-        await viewLimitInput.pressSequentially('1');
-
-        await expect(viewLimitInput).toHaveValue('1');
-        await expectSavedViewLimit(testInfo, 2);
-    },
-);
-
-test(
-    'a fractional view limit is not saved',
+    'a view limit below the number of servers is not saved and shows why',
     {tag: ['@P2', '@all']},
     async ({electronApp}, testInfo) => {
         const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
 
-        await viewLimitInput.fill('0.5');
-        await blur(settingsWindow);
+        await viewLimitInput.fill('1');
+        await expectNotSaved(settingsWindow, 'Enter at least 2');
 
-        await expect(viewLimitInput).toHaveValue('15');
+        await expect(viewLimitInput).toHaveValue('1');
         expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(15);
     },
 );
 
 test(
-    'a view limit below the number of servers is raised to the minimum on blur',
+    'a fractional view limit is not saved and shows why',
     {tag: ['@P2', '@all']},
     async ({electronApp}, testInfo) => {
         const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
 
-        await viewLimitInput.fill('');
-        await viewLimitInput.pressSequentially('1');
-        await expect(viewLimitInput).toHaveValue('1');
+        await viewLimitInput.fill('0.5');
+        await expectNotSaved(settingsWindow, 'Enter a whole number');
 
-        await blur(settingsWindow);
+        expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(15);
+    },
+);
 
-        await expect(viewLimitInput).toHaveValue('2');
-        await expectSavedViewLimit(testInfo, 2);
+test(
+    'fixing an invalid view limit saves it and clears the error',
+    {tag: ['@P2', '@all']},
+    async ({electronApp}, testInfo) => {
+        const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
+
+        await viewLimitInput.fill('1');
+        await expectNotSaved(settingsWindow, 'Enter at least 2');
+
+        await viewLimitInput.fill('12');
+        await settingsWindow.waitForSelector('.SettingsModal__saving :text("Changes saved")', {timeout: 15_000});
+
+        await expect(settingsWindow.locator('#numberSettingError_viewLimit')).toHaveCount(0);
+        expect(readConfigValue<number>(configFilePath(testInfo), 'viewLimit')).toBe(12);
+    },
+);
+
+test(
+    'a view limit typed right before closing settings is still saved',
+    {tag: ['@P2', '@all']},
+    async ({electronApp}, testInfo) => {
+        const {settingsWindow, viewLimitInput} = await openViewLimitSetting(electronApp);
+
+        await viewLimitInput.fill('12');
+        await settingsWindow.keyboard.press('Escape');
+        await settingsWindow.waitForEvent('close', {timeout: 15_000});
+
+        await expectSavedViewLimit(testInfo, 12);
     },
 );

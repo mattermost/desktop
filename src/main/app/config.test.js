@@ -10,7 +10,7 @@ import {EMIT_CONFIGURATION} from 'common/communication';
 import Config from 'common/config';
 import {getDefaultDownloadLocation} from 'common/config/defaultPreferences';
 import {setLoggingLevel} from 'common/log';
-import {handleConfigUpdate, handleGetLocalConfiguration} from 'main/app/config';
+import {handleConfigUpdate, handleGetLocalConfiguration, updateConfiguration} from 'main/app/config';
 import {handleMainWindowIsShown} from 'main/app/intercom';
 import AutoLauncher from 'main/AutoLauncher';
 
@@ -38,6 +38,9 @@ jest.mock('main/app/utils', () => ({
 }));
 jest.mock('main/app/intercom', () => ({
     handleMainWindowIsShown: jest.fn(),
+}));
+jest.mock('main/i18nManager', () => ({
+    localizeMessage: jest.fn(({defaultMessage}, values = {}) => Object.entries(values).reduce((message, [key, value]) => message.replace(`{${key}}`, String(value)), defaultMessage)),
 }));
 jest.mock('main/AutoLauncher', () => ({
     enable: jest.fn(),
@@ -200,6 +203,60 @@ describe('main/app/config', () => {
             Config.combinedData = {viewLimit: 0};
 
             expect(handleGetLocalConfiguration().viewLimit).toBe(0);
+        });
+    });
+
+    describe('updateConfiguration', () => {
+        const originalLocalConfigData = Config.localConfigData;
+        let setMultiple;
+
+        beforeEach(() => {
+            Config.localConfigData = {servers: [{name: 'a'}, {name: 'b'}], viewLimit: 15};
+            setMultiple = jest.spyOn(Config, 'setMultiple').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            Config.localConfigData = originalLocalConfigData;
+            setMultiple.mockRestore();
+        });
+
+        it('should save valid settings and return no errors', () => {
+            const errors = updateConfiguration({}, [{key: 'viewLimit', data: 12}, {key: 'autostart', data: true}]);
+
+            expect(errors).toEqual([]);
+            expect(setMultiple).toHaveBeenCalledWith({viewLimit: 12, autostart: true});
+        });
+
+        it('should save a view limit of 0 as no limit', () => {
+            expect(updateConfiguration({}, [{key: 'viewLimit', data: 0}])).toEqual([]);
+            expect(setMultiple).toHaveBeenCalledWith({viewLimit: 0});
+        });
+
+        it('should reject a view limit below the number of servers', () => {
+            const errors = updateConfiguration({}, [{key: 'viewLimit', data: 1}]);
+
+            expect(errors).toEqual([{key: 'viewLimit', message: expect.stringContaining('2')}]);
+            expect(setMultiple).not.toHaveBeenCalled();
+        });
+
+        it.each([0.5, -1, undefined, '12'])('should reject a view limit of %p', (viewLimit) => {
+            expect(updateConfiguration({}, [{key: 'viewLimit', data: viewLimit}])).toEqual([{key: 'viewLimit', message: expect.any(String)}]);
+            expect(setMultiple).not.toHaveBeenCalled();
+        });
+
+        it('should validate only the last queued value for a setting', () => {
+            expect(updateConfiguration({}, [{key: 'viewLimit', data: 0}, {key: 'viewLimit', data: 1}])).toHaveLength(1);
+            expect(setMultiple).not.toHaveBeenCalled();
+
+            expect(updateConfiguration({}, [{key: 'viewLimit', data: 1}, {key: 'viewLimit', data: 12}])).toEqual([]);
+            expect(setMultiple).toHaveBeenCalledWith({viewLimit: 12});
+        });
+
+        it('should still save other settings when one is rejected', () => {
+            const errors = updateConfiguration({}, [{key: 'viewLimit', data: 1}, {key: 'autostart', data: true}]);
+
+            expect(errors).toHaveLength(1);
+            expect(setMultiple).toHaveBeenCalledWith({autostart: true});
         });
     });
 });

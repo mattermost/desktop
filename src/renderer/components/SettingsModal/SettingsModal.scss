@@ -107,5 +107,9 @@
             font-size: 14.4px;
             line-height: 14.4px;
         }
+
+        &.SettingsModal__saving___error {
+            color: var(--error-text);
+        }
     }
 }

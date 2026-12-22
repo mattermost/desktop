@@ -10,9 +10,10 @@ import Config from 'common/config';
 import {Logger, setLoggingLevel} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import AutoLauncher from 'main/AutoLauncher';
+import {localizeMessage} from 'main/i18nManager';
 
 import type {CombinedConfig, CurrentConfig} from 'types/config';
-import type {DeveloperSettings} from 'types/settings';
+import type {DeveloperSettings, SaveQueueItem, SettingsSaveError} from 'types/settings';
 
 import {handleMainWindowIsShown} from './intercom';
 import {updateSpellCheckerLocales} from './utils';
@@ -42,16 +43,41 @@ export function handleGetLocalConfiguration() {
     };
 }
 
-export function updateConfiguration(event: Electron.IpcMainEvent, properties: Array<{key: keyof CurrentConfig; data: CurrentConfig[keyof CurrentConfig]}> = []) {
+const settingValidators: Partial<Record<keyof CurrentConfig, (value: unknown) => string | undefined>> = {
+    viewLimit: (value) => {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
+            return localizeMessage({id: 'main.app.config.viewLimit.notWholeNumber', defaultMessage: 'Enter a whole number, or leave the field blank for no limit.'});
+        }
+        const serverCount = Config.localData.servers.length;
+        if (value !== 0 && value < serverCount) {
+            return localizeMessage({id: 'main.app.config.viewLimit.belowServerCount', defaultMessage: 'Enter at least {serverCount}, the number of servers you have added.'}, {serverCount});
+        }
+        return undefined;
+    },
+};
+
+export function updateConfiguration(event: Electron.IpcMainInvokeEvent, properties: SaveQueueItem[] = []): SettingsSaveError[] {
     log.debug('updateConfiguration');
 
-    if (properties.length) {
-        const newData = properties.reduce((obj, data) => {
-            (obj as any)[data.key] = data.data;
-            return obj;
-        }, {} as Partial<CurrentConfig>);
+    const newData = properties.reduce((obj, data) => {
+        (obj as any)[data.key] = data.data;
+        return obj;
+    }, {} as Partial<CurrentConfig>);
+
+    const errors: SettingsSaveError[] = [];
+    for (const key of Object.keys(newData) as Array<keyof CurrentConfig>) {
+        const message = settingValidators[key]?.(newData[key]);
+        if (message) {
+            log.warn('Rejected invalid setting', {key});
+            errors.push({key, message});
+            delete newData[key];
+        }
+    }
+
+    if (Object.keys(newData).length) {
         Config.setMultiple(newData);
     }
+    return errors;
 }
 
 export function handleUpdateTheme() {
