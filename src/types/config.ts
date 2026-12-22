@@ -4,6 +4,7 @@
 export type Server = {
     name: string;
     url: string;
+    trustedEmbeddedOrigins?: string[];
 }
 
 export type TrustedEmbeddedMediaOrigin = {
