@@ -160,24 +160,20 @@ export class PreAuthManager {
         }
         this.knownServerUrls.clear();
 
-        if (typeof ServerManager.getAllServers === 'function') {
-            for (const server of ServerManager.getAllServers() ?? []) {
-                urlsToDelete.add(server.url.toString());
-            }
+        for (const server of ServerManager.getAllServers()) {
+            urlsToDelete.add(server.url.toString());
         }
 
-        if (typeof secureStorage.getAllSecretKeys === 'function') {
-            try {
-                const keys = await secureStorage.getAllSecretKeys();
-                const suffix = `:${SECURE_STORAGE_KEYS.CLIENT_CERT}`;
-                for (const key of keys ?? []) {
-                    if (key.endsWith(suffix)) {
-                        urlsToDelete.add(key.slice(0, -suffix.length));
-                    }
+        try {
+            const keys = await secureStorage.getAllSecretKeys();
+            const suffix = `:${SECURE_STORAGE_KEYS.CLIENT_CERT}`;
+            for (const key of keys) {
+                if (key.endsWith(suffix)) {
+                    urlsToDelete.add(key.slice(0, -suffix.length));
                 }
-            } catch (error) {
-                log.warn('Failed to list remembered client certificates:', {error});
             }
+        } catch (error) {
+            log.warn('Failed to list remembered client certificates:', {error});
         }
 
         await this.deletePersistedClientCerts(urlsToDelete);
