@@ -17,8 +17,8 @@ const handleCancel = () => {
     window.desktop.modals.cancelModal();
 };
 
-const handleSelect = (cert: Certificate) => {
-    window.desktop.modals.finishModal({cert});
+const handleSelect = (cert: Certificate, remember?: boolean) => {
+    window.desktop.modals.finishModal({cert, remember});
 };
 
 const getCertInfo = () => {

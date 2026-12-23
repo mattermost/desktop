@@ -12,6 +12,11 @@ export const SECURE_STORAGE_KEYS = {
      * Used to automatically authenticate with servers that require this secret
      */
     PREAUTH: 'preauth',
+
+    /**
+     * Remembered client certificate identifier for a configured server
+     */
+    CLIENT_CERT: 'client-cert',
 } as const;
 
 export type SecureStorageKey = typeof SECURE_STORAGE_KEYS[keyof typeof SECURE_STORAGE_KEYS];

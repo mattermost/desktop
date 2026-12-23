@@ -9,7 +9,7 @@ import {safeStorage, ipcMain} from 'electron';
 import {UPDATE_PATHS, SECURE_STORAGE_GET} from 'common/communication';
 import type {SecureStorageKey} from 'common/constants/secureStorage';
 import {Logger} from 'common/log';
-import {parseURL, getFormattedPathName} from 'common/utils/url';
+import {normalizeServerURL} from 'common/utils/url';
 
 import {secureStoragePath} from './constants';
 
@@ -168,17 +168,13 @@ export class SecureStorage {
 
     private normalizeUrl(url: string): string {
         try {
-            const parsed = parseURL(url);
-            if (!parsed) {
+            const normalized = normalizeServerURL(url);
+            if (!normalized) {
                 log.warn('Failed to parse URL for secure storage');
                 return url;
             }
 
-            // Use protocol + hostname + port + path for server identity
-            // This preserves subpaths to support multiple Mattermost instances on the same domain
-            // e.g., https://company.com/mattermost-dev vs https://company.com/mattermost-prod
-            const normalizedPath = getFormattedPathName(parsed.pathname);
-            return `${parsed.origin}${normalizedPath}`;
+            return normalized;
         } catch (error) {
             log.warn('Failed to normalize URL for secure storage', {error});
 

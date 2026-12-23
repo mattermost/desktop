@@ -17,6 +17,7 @@ import {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
 import {isValidURI, parseURL} from 'common/utils/url';
 import {localizeMessage} from 'main/i18nManager';
+import PreAuthManager from 'main/security/preAuthManager';
 import {ServerInfo} from 'main/server/serverInfo';
 
 import type {RemoteInfo} from 'types/server';
@@ -223,6 +224,7 @@ export async function clearDataForServer(server: MattermostServer) {
         await session.defaultSession.clearData({
             origins: [server.url.origin],
         });
+        await PreAuthManager.clearClientCertForServer(server);
 
         ServerManager.reloadServer(server.id);
     }
@@ -251,6 +253,7 @@ export async function clearAllData() {
         await session.defaultSession.clearCodeCaches({});
         await session.defaultSession.clearHostResolverCache();
         await session.defaultSession.clearData();
+        await PreAuthManager.clearAllClientCerts();
 
         // These are here to suppress an unnecessary exception thrown when the app is force exited
         // The app will restart anyways so we don't need to handle the exception

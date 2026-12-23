@@ -9,6 +9,14 @@
     margin-right: auto
 }
 
+.CertificateModal_remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-weight: 400;
+}
+
 .CertificateModal_list {
     text-align: left;
     border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
