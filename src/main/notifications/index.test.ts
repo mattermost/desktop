@@ -856,6 +856,37 @@ describe('main/notifications', () => {
         });
     });
 
+    describe('displayPluginAuthHandoff', () => {
+        beforeEach(() => {
+            Notification.isSupported.mockImplementation(() => true);
+            getFocusAssist.mockReturnValue({value: 0, name: ''});
+            getDarwinDoNotDisturb.mockReturnValue(Promise.resolve(false));
+        });
+
+        afterEach(() => {
+            jest.resetAllMocks();
+            mentions.length = 0;
+        });
+
+        it('should not show notification when Notification is not supported', async () => {
+            Notification.isSupported.mockImplementation(() => false);
+            await NotificationManager.displayPluginAuthHandoff('Hub');
+            expect(mockNotificationConstruct).not.toHaveBeenCalled();
+        });
+
+        it('should show a silent notification with server name', async () => {
+            await NotificationManager.displayPluginAuthHandoff('Hub');
+            expect(mockNotificationConstruct).toHaveBeenCalledTimes(1);
+            expect(mentions[0].value.show).toHaveBeenCalled();
+        });
+
+        it('should show a silent notification without server name', async () => {
+            await NotificationManager.displayPluginAuthHandoff();
+            expect(mockNotificationConstruct).toHaveBeenCalledTimes(1);
+            expect(mentions[0].value.show).toHaveBeenCalled();
+        });
+    });
+
     describe('displayRestartToUpgrade', () => {
         beforeEach(() => {
             Notification.isSupported.mockImplementation(() => true);

@@ -15,6 +15,7 @@ export type RemoteInfo = {
     hasUserSurvey?: boolean;
     sessionAttributesEnabled?: boolean;
     sessionAttributesManifest?: SAField[];
+    pluginAuthHandoffEnabled?: boolean;
 };
 
 export type ClientConfig = {
@@ -25,6 +26,7 @@ export type ClientConfig = {
     HelpLink: string;
     ReportAProblemLink: string;
     FeatureFlagSessionAttributes: string;
+    FeatureFlagPluginAuthHandoff?: string;
 }
 
 export type URLValidationResult = {
