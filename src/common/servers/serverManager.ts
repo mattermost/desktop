@@ -27,6 +27,29 @@ import type {RemoteInfo} from 'types/server';
 const log = new Logger('ServerManager');
 
 export class ServerManager extends EventEmitter {
+
+    isOriginTrustedForServer = (serverId: string | undefined, targetUrl: string): boolean => {
+        if (!serverId) {
+            return false;
+        }
+        const server = this.getServer(serverId);
+        const trustedOrigins = server?.trustedEmbeddedOrigins;
+        if (!Array.isArray(trustedOrigins) || trustedOrigins.length === 0) {
+            return false;
+        }
+        try {
+            const parsed = new URL(targetUrl);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+                return false;
+            }
+            if (!parsed.origin || parsed.origin === "null") {
+                return false;
+            }
+            return trustedOrigins.includes(parsed.origin);
+        } catch {
+            return false;
+        }
+    };
     private servers: Map<string, MattermostServer>;
     private remoteInfo: Map<string, RemoteInfo>;
     private serverOrder: string[];
