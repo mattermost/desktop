@@ -91,22 +91,6 @@
     "defaultMessage": "Yes",
     "description": "Generic 'Yes' button label reused in native confirmation dialogs (quit confirmation, unresponsive window, open external protocol)."
   },
-  "main.CriticalErrorHandler.uncaughtException.button.reopen": {
-    "defaultMessage": "Reopen",
-    "description": "Button in the crash dialog that relaunches the application; 'Reopen' is a verb."
-  },
-  "main.CriticalErrorHandler.uncaughtException.button.showDetails": {
-    "defaultMessage": "Show Details",
-    "description": "Button in the crash dialog that opens the saved error report file."
-  },
-  "main.CriticalErrorHandler.uncaughtException.dialog.message": {
-    "defaultMessage": "The {appName} app quit unexpectedly. Click \"{showDetails}\" to learn more or \"{reopen}\" to open the application again.\n\nInternal error: {err}",
-    "description": "Body of the native dialog shown after the app crashes; {appName} is the product name, {showDetails} and {reopen} are the localized button labels quoted in the text, {err} is the internal error message."
-  },
-  "main.CriticalErrorHandler.unresponsive.dialog.message": {
-    "defaultMessage": "The window is no longer responsive.\nDo you want to wait until the window becomes responsive again?",
-    "description": "Body of a native warning dialog shown when an app window stops responding; the user answers with Yes/No whether to keep waiting. '\\n' is a line break."
-  },
   "main.allowProtocolDialog.button.saveProtocolAsAllowed": {
     "defaultMessage": "Yes, always allow {protocol}",
     "description": "Middle button of the 'Open external app?' warning dialog, between the plain 'Yes' and 'No' buttons; opens the link and remembers the choice so links of this kind open without asking again. {protocol} is the raw URL scheme of the link including its trailing colon (e.g. 'zoommtg:'), a technical string that is not translated. Button label, keep short."
@@ -219,6 +203,22 @@
     "defaultMessage": "You have unread mentions ({mentionCount})",
     "description": "Accessibility description of the Windows taskbar overlay badge when the user has unread mentions; {mentionCount} is the number of mentions."
   },
+  "main.CriticalErrorHandler.uncaughtException.button.reopen": {
+    "defaultMessage": "Reopen",
+    "description": "Button in the crash dialog that relaunches the application; 'Reopen' is a verb."
+  },
+  "main.CriticalErrorHandler.uncaughtException.button.showDetails": {
+    "defaultMessage": "Show Details",
+    "description": "Button in the crash dialog that opens the saved error report file."
+  },
+  "main.CriticalErrorHandler.uncaughtException.dialog.message": {
+    "defaultMessage": "The {appName} app quit unexpectedly. Click \"{showDetails}\" to learn more or \"{reopen}\" to open the application again.\n\nInternal error: {err}",
+    "description": "Body of the native dialog shown after the app crashes; {appName} is the product name, {showDetails} and {reopen} are the localized button labels quoted in the text, {err} is the internal error message."
+  },
+  "main.CriticalErrorHandler.unresponsive.dialog.message": {
+    "defaultMessage": "The window is no longer responsive.\nDo you want to wait until the window becomes responsive again?",
+    "description": "Body of a native warning dialog shown when an app window stops responding; the user answers with Yes/No whether to keep waiting. '\\n' is a line break."
+  },
   "main.downloadsManager.resetDownloadsFolder": {
     "defaultMessage": "Please reset the folder where files will download",
     "description": "Message in a native folder-picker dialog asking the user to pick a new downloads folder because the saved one is no longer writable (Mac App Store builds)."
@@ -303,14 +303,6 @@
     "defaultMessage": "Hel&p",
     "description": "Title of the top-level Help menu in the application menu bar; '&' marks the Windows/Linux keyboard access key (Alt mnemonic, here on the letter p)."
   },
-  "main.menus.app.help.RunDiagnostics": {
-    "defaultMessage": "Run Diagnostics",
-    "description": "Help menu item that runs the app's built-in diagnostics checks; 'Run' is a verb."
-  },
-  "main.menus.app.help.ShowLogs": {
-    "defaultMessage": "Show Logs",
-    "description": "Help menu item that reveals the app's log file in the system file manager."
-  },
   "main.menus.app.help.academy": {
     "defaultMessage": "Mattermost Academy",
     "description": "Help menu item linking to the Mattermost Academy training website; 'Mattermost Academy' is a product name."
@@ -322,6 +314,14 @@
   "main.menus.app.help.reportProblem": {
     "defaultMessage": "Report a Problem",
     "description": "Help menu item linking to the page where users can report an issue; 'problem' is a noun."
+  },
+  "main.menus.app.help.RunDiagnostics": {
+    "defaultMessage": "Run Diagnostics",
+    "description": "Help menu item that runs the app's built-in diagnostics checks; 'Run' is a verb."
+  },
+  "main.menus.app.help.ShowLogs": {
+    "defaultMessage": "Show Logs",
+    "description": "Help menu item that reveals the app's log file in the system file manager."
   },
   "main.menus.app.help.userGuide": {
     "defaultMessage": "User Guide",
@@ -375,26 +375,6 @@
     "defaultMessage": "Clear Data for Current Server",
     "description": "View menu item that wipes locally stored data only for the currently active server."
   },
-  "main.menus.app.view.devToolsCurrentCallWidget": {
-    "defaultMessage": "Developer Tools for Call Widget",
-    "description": "Item in the View > Developer Tools submenu; opens Chromium developer tools for the floating Calls widget window."
-  },
-  "main.menus.app.view.devToolsCurrentCallWidgetPopout": {
-    "defaultMessage": "Developer Tools for Call Widget Popout",
-    "description": "Item in the View > Developer Tools submenu; opens developer tools for the Calls widget's popout window."
-  },
-  "main.menus.app.view.devToolsCurrentTab": {
-    "defaultMessage": "Developer Tools for Current Tab",
-    "description": "Item in the View > Developer Tools submenu of the application menu; opens Chromium developer tools for the server tab that is currently active in the main window. Aimed at developers and support."
-  },
-  "main.menus.app.view.devToolsMainWindow": {
-    "defaultMessage": "Developer Tools for Main Window",
-    "description": "Item in the View > Developer Tools submenu; opens developer tools for the app's main window UI."
-  },
-  "main.menus.app.view.devToolsSubMenu": {
-    "defaultMessage": "Developer Tools",
-    "description": "Label of the Developer Tools submenu inside the View menu; refers to Chromium developer tools."
-  },
   "main.menus.app.view.developerModeBrowserOnly": {
     "defaultMessage": "Browser Only Mode",
     "description": "Checkbox item in the Developer Tools submenu (developer mode only); toggles a mode where desktop-specific APIs are disabled so the app behaves like a plain browser."
@@ -414,6 +394,26 @@
   "main.menus.app.view.developerModeDisableUserActivityMonitor": {
     "defaultMessage": "Disable User Activity Monitor",
     "description": "Checkbox item in the Developer Tools submenu (developer mode only); disables the component that tracks user activity/idle state."
+  },
+  "main.menus.app.view.devToolsCurrentCallWidget": {
+    "defaultMessage": "Developer Tools for Call Widget",
+    "description": "Item in the View > Developer Tools submenu; opens Chromium developer tools for the floating Calls widget window."
+  },
+  "main.menus.app.view.devToolsCurrentCallWidgetPopout": {
+    "defaultMessage": "Developer Tools for Call Widget Popout",
+    "description": "Item in the View > Developer Tools submenu; opens developer tools for the Calls widget's popout window."
+  },
+  "main.menus.app.view.devToolsCurrentTab": {
+    "defaultMessage": "Developer Tools for Current Tab",
+    "description": "Item in the View > Developer Tools submenu of the application menu; opens Chromium developer tools for the server tab that is currently active in the main window. Aimed at developers and support."
+  },
+  "main.menus.app.view.devToolsMainWindow": {
+    "defaultMessage": "Developer Tools for Main Window",
+    "description": "Item in the View > Developer Tools submenu; opens developer tools for the app's main window UI."
+  },
+  "main.menus.app.view.devToolsSubMenu": {
+    "defaultMessage": "Developer Tools",
+    "description": "Label of the Developer Tools submenu inside the View menu; refers to Chromium developer tools."
   },
   "main.menus.app.view.downloads": {
     "defaultMessage": "Downloads",
@@ -1143,6 +1143,10 @@
     "defaultMessage": "Saving…",
     "description": "Status indicator with a spinner shown in the Settings modal header while a setting change is being saved."
   },
+  "renderer.components.settingsPage.servers": {
+    "defaultMessage": "Servers",
+    "description": "Sidebar category name in the desktop app Settings modal for managing configured Mattermost servers; plural noun."
+  },
   "renderer.components.settingsPage.serverSetting.addAServer": {
     "defaultMessage": "Add a server",
     "description": "Button with a plus icon next to the 'Servers' heading in Settings > Servers; opens the modal for adding a new Mattermost server connection. Hidden when server management is disabled by policy."
@@ -1158,10 +1162,6 @@
   "renderer.components.settingsPage.serverSetting.title": {
     "defaultMessage": "Servers",
     "description": "Heading of the server list section in Settings > Servers; plural noun for Mattermost server connections."
-  },
-  "renderer.components.settingsPage.servers": {
-    "defaultMessage": "Servers",
-    "description": "Sidebar category name in the desktop app Settings modal for managing configured Mattermost servers; plural noun."
   },
   "renderer.components.settingsPage.showUnreadBadge.description.dock": {
     "defaultMessage": "Regardless of this setting, mentions are always indicated with a red badge and item count on the Dock icon.",
@@ -1343,6 +1343,18 @@
     "defaultMessage": "Downloads",
     "description": "Header title of the downloads dropdown panel listing downloaded files; plural noun, compact space."
   },
+  "renderer.downloadsDropdown.remaining.hours": {
+    "defaultMessage": "{count, plural, one {# hour remaining} other {# hours remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when an hour or more remains. {count} is the number of hours."
+  },
+  "renderer.downloadsDropdown.remaining.minutes": {
+    "defaultMessage": "{count, plural, one {# min remaining} other {# mins remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than an hour remains. {count} is the number of minutes. 'min' is an abbreviation; use your language's usual short form for minutes."
+  },
+  "renderer.downloadsDropdown.remaining.seconds": {
+    "defaultMessage": "{count, plural, one {# sec remaining} other {# secs remaining}}",
+    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than a minute remains. {count} is the number of seconds. 'sec' is an abbreviation; use your language's usual short form for seconds."
+  },
   "renderer.downloadsDropdown.Update.ANewVersionIsAvailableToInstall": {
     "defaultMessage": "{appName} Desktop App version {version} is available to install.",
     "description": "Description text of the update banner in the downloads dropdown, under the 'New version available' title; {appName} is the application's name (e.g. Mattermost, not localized), {version} is the new version number (text, e.g. 6.1.0)."
@@ -1386,18 +1398,6 @@
   "renderer.downloadsDropdown.Update.ViewInstallGuide": {
     "defaultMessage": "View install guide",
     "description": "Secondary link under the main button of the update banner on Linux (also its screen-reader label); opens the installation guide documentation."
-  },
-  "renderer.downloadsDropdown.remaining.hours": {
-    "defaultMessage": "{count, plural, one {# hour remaining} other {# hours remaining}}",
-    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when an hour or more remains. {count} is the number of hours."
-  },
-  "renderer.downloadsDropdown.remaining.minutes": {
-    "defaultMessage": "{count, plural, one {# min remaining} other {# mins remaining}}",
-    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than an hour remains. {count} is the number of minutes. 'min' is an abbreviation; use your language's usual short form for minutes."
-  },
-  "renderer.downloadsDropdown.remaining.seconds": {
-    "defaultMessage": "{count, plural, one {# sec remaining} other {# secs remaining}}",
-    "description": "Estimated time left for a file download in progress, shown after the file size and a bullet in the Downloads dropdown, when less than a minute remains. {count} is the number of seconds. 'sec' is an abbreviation; use your language's usual short form for seconds."
   },
   "renderer.downloadsDropdownMenu.CancelDownload": {
     "defaultMessage": "Cancel download",
