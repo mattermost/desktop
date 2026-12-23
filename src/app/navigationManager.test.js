@@ -197,6 +197,23 @@ describe('app/navigationManager', () => {
             expect(ServerHub.showNewServerModal).toHaveBeenCalledWith('server-2.com/deep/link?thing=yes');
         });
 
+        it.each([
+            {deepLink: 'mattermost://example.com', prefillURL: 'example.com'},
+            {deepLink: 'mattermost://example.com/', prefillURL: 'example.com/'},
+            {deepLink: 'mattermost://example.com?x=1', prefillURL: 'example.com?x=1'},
+            {deepLink: 'mattermost://example.com:8065/team/channels/x', prefillURL: 'example.com:8065/team/channels/x'},
+            {deepLink: 'mattermost://community.mattermost.com/core/channels/release-desktop-apps', prefillURL: 'community.mattermost.com/core/channels/release-desktop-apps'},
+            {deepLink: 'mattermost://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka', prefillURL: 'community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka'},
+        ])('should prefill the new server modal with $prefillURL for deep link $deepLink', ({deepLink, prefillURL}) => {
+            ServerHub.showNewServerModal.mockClear();
+            ServerManager.hasServers.mockReturnValue(true);
+            ServerManager.lookupServerByURL.mockReturnValue(null);
+
+            navigationManager.openLinkInPrimaryTab(deepLink);
+
+            expect(ServerHub.showNewServerModal).toHaveBeenCalledWith(prefillURL);
+        });
+
         it('should not open new server modal but show a dialog when server management is disabled by policy', () => {
             ServerHub.showNewServerModal.mockClear();
             MessageModal.showErrorModal.mockClear();

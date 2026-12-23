@@ -31,7 +31,7 @@ import {Logger} from 'common/log';
 import {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
 import {URLValidationStatus} from 'common/utils/constants';
-import {isMagicLinkUrl, isServerHostname, isValidURI, isValidURL, parseURL} from 'common/utils/url';
+import {getInitialLoadURL, isMagicLinkUrl, isServerHostname, isValidURI, isValidURL, parseURL} from 'common/utils/url';
 import PermissionsManager from 'main/security/permissionsManager';
 import {ServerInfo} from 'main/server/serverInfo';
 import {getLocalPreload} from 'main/utils';
@@ -114,14 +114,7 @@ export class ServerHub {
                 return;
             }
 
-            let initialLoadURL;
-            if (prefillURL) {
-                const parsedServerURL = parseURL(data.url);
-                if (parsedServerURL) {
-                    initialLoadURL = parseURL(`${parsedServerURL.origin}${prefillURL.substring(prefillURL.indexOf('/'))}`);
-                }
-            }
-
+            const initialLoadURL = prefillURL ? getInitialLoadURL(data.url, prefillURL) : undefined;
             ServerManager.addServer(data, initialLoadURL);
         }).catch((e) => {
             // e is undefined for user cancellation

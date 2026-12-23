@@ -5,6 +5,7 @@
 import {MAX_URL_LENGTH} from 'common/constants';
 import {
     getFormattedPathName,
+    getInitialLoadURL,
     isUrlType,
     isValidURL,
     isValidURI,
@@ -258,6 +259,69 @@ describe('common/utils/url', () => {
             const baseURL = new URL('https://mattermost.com/');
             const externalURL = new URL('ws://mattermost.com/plugins/x');
             expect(isInternalURL(externalURL, baseURL, false, true)).toBe(false);
+        });
+    });
+    describe('getInitialLoadURL', () => {
+        it.each([
+            {serverURL: 'https://example.com', prefillURL: 'example.com', expected: 'https://example.com/'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/', expected: 'https://example.com/'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com?x=1', expected: 'https://example.com/?x=1'},
+            {serverURL: 'https://community.mattermost.com', prefillURL: 'community.mattermost.com/core/channels/release-desktop-apps', expected: 'https://community.mattermost.com/core/channels/release-desktop-apps'},
+            {serverURL: 'https://community.mattermost.com', prefillURL: 'community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka', expected: 'https://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/team/channels/x#section', expected: 'https://example.com/team/channels/x#section'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/mattermost', expected: 'https://example.com/mattermost'},
+            {serverURL: 'https://example.com/mattermost/', prefillURL: 'example.com/mattermost/team/channels/x', expected: 'https://example.com/mattermost/team/channels/x'},
+            {serverURL: 'https://example.com:8065', prefillURL: 'example.com:8065/team/channels/x', expected: 'https://example.com:8065/team/channels/x'},
+            {serverURL: 'https://example.com:8065', prefillURL: 'example.com/team/channels/x', expected: 'https://example.com:8065/team/channels/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com:8065/team/channels/x', expected: 'https://example.com/team/channels/x'},
+            {serverURL: 'https://[::1]:8065', prefillURL: '[::1]:8065/team/channels/x', expected: 'https://[::1]:8065/team/channels/x'},
+            {serverURL: 'https://example.com', prefillURL: 'EXAMPLE.COM/team/channels/x', expected: 'https://example.com/team/channels/x'},
+            {serverURL: 'http://example.com', prefillURL: 'example.com/team/channels/x', expected: 'http://example.com/team/channels/x'},
+            {serverURL: 'https://example.com', prefillURL: 'other.example.com/team/channels/x', expected: 'https://example.com/team/channels/x'},
+            {serverURL: 'https://example.com', prefillURL: 'other.example.com@example.com/x', expected: 'https://example.com/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com@other.example.com/x', expected: 'https://example.com/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com//other.example.com/x', expected: 'https://example.com/other.example.com/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/\\other.example.com/x', expected: 'https://example.com/other.example.com/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com\\other.example.com/x', expected: 'https://example.com/other.example.com/x'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/%2F%2Fother.example.com', expected: 'https://example.com/%2F%2Fother.example.com'},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/../..', expected: 'https://example.com/'},
+        ])('should return $expected for server $serverURL and prefill $prefillURL', ({serverURL, prefillURL, expected}) => {
+            expect(getInitialLoadURL(serverURL, prefillURL)?.toString()).toBe(expected);
+        });
+
+        it.each([
+            {serverURL: 'https://example.com', prefillURL: ''},
+            {serverURL: 'https://example.com', prefillURL: 'example.com/x%00'},
+            {serverURL: 'https://example.com', prefillURL: `example.com/${'a'.repeat(MAX_URL_LENGTH)}`},
+            {serverURL: 'not a url', prefillURL: 'example.com/x'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/team/channels/x'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/../other'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/mattermost/../other'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/mattermost/%2e%2e/other'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/MATTERMOST/x'},
+        ])('should return undefined for server $serverURL and prefill $prefillURL', ({serverURL, prefillURL}) => {
+            expect(getInitialLoadURL(serverURL, prefillURL)).toBeUndefined();
+        });
+
+        it.each([
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/mattermost-other/x'},
+            {serverURL: 'https://example.com/mattermost', prefillURL: 'example.com/mattermostx'},
+            {serverURL: 'https://example.com/mattermost/', prefillURL: 'example.com/mattermost-other/x'},
+        ])('should not return a URL on a sibling path for server $serverURL and prefill $prefillURL', ({serverURL, prefillURL}) => {
+            expect(getInitialLoadURL(serverURL, prefillURL)).toBeUndefined();
+        });
+
+        it.each([
+            {deepLink: 'mattermost://example.com', serverURL: 'https://example.com', expected: 'https://example.com/'},
+            {deepLink: 'mattermost://example.com?x=1', serverURL: 'https://example.com', expected: 'https://example.com/?x=1'},
+            {deepLink: 'mattermost://community.mattermost.com/core/channels/release-desktop-apps', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/channels/release-desktop-apps'},
+            {deepLink: 'mattermost://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka', serverURL: 'https://community.mattermost.com', expected: 'https://community.mattermost.com/core/pl/7tgnrd68xpgntqemxchgdfq8ka'},
+            {deepLink: 'mattermost://example.com:8065/team/channels/x?y=2', serverURL: 'http://example.com:8065', expected: 'http://example.com:8065/team/channels/x?y=2'},
+        ])('should return $expected for deep link $deepLink added as server $serverURL', ({deepLink, serverURL, expected}) => {
+            const parsedDeepLink = parseURL(deepLink);
+            const prefillURL = `${parsedDeepLink.host}${parsedDeepLink.pathname}${parsedDeepLink.search}`;
+
+            expect(getInitialLoadURL(serverURL, prefillURL)?.toString()).toBe(expected);
         });
     });
     describe('isTrustedURL', () => {

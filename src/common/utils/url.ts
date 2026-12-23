@@ -93,6 +93,26 @@ export const isInternalURL = (targetURL: URL, currentURL: URL, ignoreScheme = fa
     return true;
 };
 
+export const isURLWithinServer = (targetURL: URL, serverURL: URL) => {
+    return isInternalURL(targetURL, serverURL) &&
+        getFormattedPathName(targetURL.pathname).startsWith(getFormattedPathName(serverURL.pathname));
+};
+
+// prefillURL is a scheme-less URL (host + path + search) taken from a deep link
+export const getInitialLoadURL = (serverURL: URL | string, prefillURL: string) => {
+    const parsedServerURL = parseURL(serverURL);
+    const parsedPrefillURL = parseURL(`https://${prefillURL}`);
+    if (!parsedServerURL || !parsedPrefillURL) {
+        return undefined;
+    }
+
+    const initialLoadURL = parseURL(`${parsedServerURL.origin}${parsedPrefillURL.pathname || '/'}${parsedPrefillURL.search}${parsedPrefillURL.hash}`);
+    if (!initialLoadURL || !isURLWithinServer(initialLoadURL, parsedServerURL)) {
+        return undefined;
+    }
+    return initialLoadURL;
+};
+
 export const isTrustedURL = (url: URL, rootURL: URL) => {
     const parsedURL = parseURL(url);
     const rootParsedURL = parseURL(rootURL);

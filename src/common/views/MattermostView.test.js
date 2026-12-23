@@ -15,6 +15,7 @@ jest.mock('common/servers/serverManager', () => ({
 jest.mock('common/utils/url', () => ({
     parseURL: jest.fn(),
     isInternalURL: jest.fn(),
+    isURLWithinServer: jest.requireActual('common/utils/url').isURLWithinServer,
 }));
 
 describe('MattermostView', () => {
@@ -52,7 +53,7 @@ describe('MattermostView', () => {
         });
 
         it('should use initialLoadURL when available', () => {
-            const initialLoadURL = new URL('https://initial.test.com');
+            const initialLoadURL = new URL('https://test.com/team/channels/town-square');
             mockServer.initialLoadURL = initialLoadURL;
             const view = new MattermostView(mockServer, ViewType.TAB);
 
@@ -143,6 +144,58 @@ describe('MattermostView', () => {
             const view = new MattermostView(mockServer, ViewType.TAB, '/some/external/path');
 
             expect(view.getLoadingURL()).toEqual(mockServer.url);
+        });
+
+        it.each([
+            {initialLoadURL: 'https://example.comexample.com/', serverURL: 'https://example.com'},
+            {initialLoadURL: 'https://other.example.com/team/channels/town-square', serverURL: 'https://example.com'},
+            {initialLoadURL: 'https://example.com/team/channels/town-square', serverURL: 'https://example.com/mattermost'},
+        ])('should return the server URL when initialLoadURL $initialLoadURL is outside server $serverURL', ({initialLoadURL, serverURL}) => {
+            isInternalURL.mockImplementation(jest.requireActual('common/utils/url').isInternalURL);
+            mockServer.url = new URL(serverURL);
+            mockServer.initialLoadURL = new URL(initialLoadURL);
+            const view = new MattermostView(mockServer, ViewType.TAB);
+
+            expect(view.getLoadingURL().toString()).toBe(mockServer.url.toString());
+        });
+
+        it.each([
+            {initialLoadURL: 'https://example.com/', serverURL: 'https://example.com'},
+            {initialLoadURL: 'https://example.com/team/channels/town-square?x=1', serverURL: 'https://example.com'},
+            {initialLoadURL: 'https://example.com/mattermost/team/channels/x', serverURL: 'https://example.com/mattermost'},
+        ])('should return initialLoadURL $initialLoadURL when it is within server $serverURL', ({initialLoadURL, serverURL}) => {
+            isInternalURL.mockImplementation(jest.requireActual('common/utils/url').isInternalURL);
+            mockServer.url = new URL(serverURL);
+            mockServer.initialLoadURL = new URL(initialLoadURL);
+            const view = new MattermostView(mockServer, ViewType.TAB);
+
+            expect(view.getLoadingURL().toString()).toBe(initialLoadURL);
+        });
+
+        it.each([
+            {initialLoadURL: 'http://example.com/team/channels/x', updatedServerURL: 'https://example.com'},
+            {initialLoadURL: 'https://example.com/team/channels/x', updatedServerURL: 'https://chat.example.com'},
+            {initialLoadURL: 'https://example.com/team/channels/x', updatedServerURL: 'https://example.com:8065'},
+            {initialLoadURL: 'https://example.com/team/channels/x', updatedServerURL: 'https://example.com/mattermost'},
+        ])('should return the server URL when the server URL changed to $updatedServerURL after initialLoadURL $initialLoadURL was set', ({initialLoadURL, updatedServerURL}) => {
+            isInternalURL.mockImplementation(jest.requireActual('common/utils/url').isInternalURL);
+            mockServer.initialLoadURL = new URL(initialLoadURL);
+            mockServer.url = new URL(updatedServerURL);
+            const view = new MattermostView(mockServer, ViewType.TAB);
+
+            expect(view.getLoadingURL().toString()).toBe(mockServer.url.toString());
+        });
+
+        it.each([
+            {initialLoadURL: 'https://example.com/mattermost-other/x', serverURL: 'https://example.com/mattermost'},
+            {initialLoadURL: 'https://example.com/mattermostx', serverURL: 'https://example.com/mattermost'},
+        ])('should return the server URL when initialLoadURL $initialLoadURL is on a sibling path of server $serverURL', ({initialLoadURL, serverURL}) => {
+            isInternalURL.mockImplementation(jest.requireActual('common/utils/url').isInternalURL);
+            mockServer.url = new URL(serverURL);
+            mockServer.initialLoadURL = new URL(initialLoadURL);
+            const view = new MattermostView(mockServer, ViewType.TAB);
+
+            expect(view.getLoadingURL().toString()).toBe(mockServer.url.toString());
         });
     });
 });
