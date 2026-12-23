@@ -26,6 +26,15 @@ export const parseURL = (inputURL: string | URL) => {
     }
 };
 
+export const normalizeServerURL = (inputURL: string | URL): string | undefined => {
+    const parsed = parseURL(inputURL);
+    if (!parsed) {
+        return undefined;
+    }
+
+    return `${parsed.origin.toLowerCase()}${getFormattedPathName(parsed.pathname)}`;
+};
+
 /**
  * URL form checks
  */

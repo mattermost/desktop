@@ -1,18 +1,20 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {createHash} from 'crypto';
+
 import {type Certificate, type WebContents, type Event, app, type AuthenticationResponseDetails, type AuthInfo} from 'electron';
 
 import MainWindow from 'app/mainWindow/mainWindow';
 import ModalManager from 'app/mainWindow/modals/modalManager';
 import WebContentsManager from 'app/views/webContentsManager';
-import {SERVER_REMOVED} from 'common/communication';
-import {ModalConstants} from 'common/constants';
+import {SERVER_REMOVED, SERVER_URL_CHANGED} from 'common/communication';
+import {FILTERED_PROTOCOLS, ModalConstants} from 'common/constants';
 import {SECURE_STORAGE_KEYS} from 'common/constants/secureStorage';
 import {Logger} from 'common/log';
 import type {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
-import {isTrustedURL as isTrustedURLHelper, parseURL} from 'common/utils/url';
+import {isTrustedURL as isTrustedURLHelper, normalizeServerURL, parseURL} from 'common/utils/url';
 import secureStorage from 'main/secureStorage';
 import {getLocalPreload} from 'main/utils';
 
@@ -26,11 +28,18 @@ const preAuthModalHtml = 'mattermost-desktop://renderer/preAuthHeaderModal.html'
 const html = 'mattermost-desktop://renderer/certificateModal.html';
 
 export class PreAuthManager {
+    private rememberedClientCerts: Map<string, string>;
+    private knownServerUrls: Map<string, string>;
+
     constructor() {
+        this.rememberedClientCerts = new Map();
+        this.knownServerUrls = new Map();
+
         app.on('select-client-certificate', this.handleClientCert);
         app.on('login', this.handleBasicAuth);
 
         ServerManager.on(SERVER_REMOVED, this.handleServerRemoved);
+        ServerManager.on(SERVER_URL_CHANGED, this.handleServerUrlChanged);
     }
 
     preAuthHeaderOnHeadersReceivedHander = (
@@ -81,6 +90,7 @@ export class PreAuthManager {
         if (!server) {
             return;
         }
+        this.trackServerUrl(server.id, server.url);
         try {
             const secret = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.PREAUTH);
             if (secret) {
@@ -89,6 +99,94 @@ export class PreAuthManager {
         } catch (error) {
             log.warn('Failed to load pre-auth secret for server:', {serverId: server.id, error});
         }
+        await this.loadClientCertForServer(serverId);
+    };
+
+    loadClientCertForServer = async (serverId: string) => {
+        const server = ServerManager.getServer(serverId);
+        if (!server) {
+            return;
+        }
+        const serverUrl = this.trackServerUrl(server.id, server.url);
+        try {
+            const certId = await secureStorage.getSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT);
+            const currentServer = ServerManager.getServer(serverId);
+            if (certId && currentServer && serverUrl && this.knownServerUrls.get(server.id) === serverUrl && normalizeServerURL(currentServer.url) === serverUrl) {
+                this.rememberedClientCerts.set(serverUrl, certId);
+            }
+        } catch (error) {
+            log.warn('Failed to load remembered client certificate for server:', {serverId: server.id, error});
+        }
+    };
+
+    clearClientCertForServer = async (server: MattermostServer) => {
+        log.debug('clearClientCertForServer', {serverId: server.id});
+
+        const normalizedServerUrl = normalizeServerURL(server.url);
+        const urlsToDelete = new Set<string>([server.url.toString()]);
+
+        const trackedUrl = this.knownServerUrls.get(server.id);
+        if (trackedUrl) {
+            urlsToDelete.add(trackedUrl);
+            this.rememberedClientCerts.delete(trackedUrl);
+            this.knownServerUrls.delete(server.id);
+        }
+
+        if (normalizedServerUrl) {
+            this.rememberedClientCerts.delete(normalizedServerUrl);
+            for (const [id, url] of this.knownServerUrls.entries()) {
+                if (url === normalizedServerUrl) {
+                    urlsToDelete.add(url);
+                    this.knownServerUrls.delete(id);
+                }
+            }
+        }
+
+        await this.deletePersistedClientCerts(urlsToDelete);
+    };
+
+    clearAllClientCerts = async () => {
+        log.debug('clearAllClientCerts');
+
+        const urlsToDelete = new Set<string>();
+        for (const url of this.rememberedClientCerts.keys()) {
+            urlsToDelete.add(url);
+        }
+        this.rememberedClientCerts.clear();
+
+        for (const url of this.knownServerUrls.values()) {
+            urlsToDelete.add(url);
+        }
+        this.knownServerUrls.clear();
+
+        for (const server of ServerManager.getAllServers()) {
+            urlsToDelete.add(server.url.toString());
+        }
+
+        try {
+            const keys = await secureStorage.getAllSecretKeys();
+            const suffix = `:${SECURE_STORAGE_KEYS.CLIENT_CERT}`;
+            for (const key of keys) {
+                if (key.endsWith(suffix)) {
+                    urlsToDelete.add(key.slice(0, -suffix.length));
+                }
+            }
+        } catch (error) {
+            log.warn('Failed to list remembered client certificates:', {error});
+        }
+
+        await this.deletePersistedClientCerts(urlsToDelete);
+    };
+
+    private deletePersistedClientCerts = async (serverUrls: Iterable<string>) => {
+        await [...serverUrls].reduce(async (chain, serverUrl) => {
+            await chain;
+            try {
+                await secureStorage.deleteSecret(serverUrl, SECURE_STORAGE_KEYS.CLIENT_CERT);
+            } catch (error) {
+                log.warn('Failed to clear remembered client certificate:', {error});
+            }
+        }, Promise.resolve());
     };
 
     private handlePreAuthSecret = (
@@ -124,11 +222,58 @@ export class PreAuthManager {
     private handleServerRemoved = (server: MattermostServer) => {
         log.debug('handleServerRemoved', {serverId: server.id});
 
+        const trackedUrl = this.knownServerUrls.get(server.id);
+        this.knownServerUrls.delete(server.id);
+        if (trackedUrl) {
+            this.rememberedClientCerts.delete(trackedUrl);
+        }
+        const normalizedServerUrl = normalizeServerURL(server.url);
+        if (normalizedServerUrl) {
+            this.rememberedClientCerts.delete(normalizedServerUrl);
+        }
+
         // Clean up associated secret
         try {
-            secureStorage.deleteSecret(server.url.toString(), SECURE_STORAGE_KEYS.PREAUTH);
+            Promise.resolve(secureStorage.deleteSecret(server.url.toString(), SECURE_STORAGE_KEYS.PREAUTH)).catch((error) => {
+                log.warn('Failed to clean up secure secret for removed server:', {error});
+            });
         } catch (error) {
             log.warn('Failed to clean up secure secret for removed server:', {error});
+        }
+
+        const urlsToDelete = new Set<string>([server.url.toString()]);
+        if (trackedUrl) {
+            urlsToDelete.add(trackedUrl);
+        }
+        for (const url of urlsToDelete) {
+            this.deletePersistedClientCert(url);
+        }
+    };
+
+    private handleServerUrlChanged = (serverId: string) => {
+        log.debug('handleServerUrlChanged', {serverId});
+
+        const trackedUrl = this.knownServerUrls.get(serverId);
+        this.knownServerUrls.delete(serverId);
+
+        if (trackedUrl) {
+            this.rememberedClientCerts.delete(trackedUrl);
+            this.deletePersistedClientCert(trackedUrl);
+        }
+
+        const updatedServer = ServerManager.getServer(serverId);
+        if (updatedServer) {
+            this.trackServerUrl(serverId, updatedServer.url);
+        }
+    };
+
+    private deletePersistedClientCert = (serverUrl: string) => {
+        try {
+            Promise.resolve(secureStorage.deleteSecret(serverUrl, SECURE_STORAGE_KEYS.CLIENT_CERT)).catch((error) => {
+                log.warn('Failed to clean up remembered client certificate:', {error});
+            });
+        } catch (error) {
+            log.warn('Failed to clean up remembered client certificate:', {error});
         }
     };
 
@@ -141,12 +286,22 @@ export class PreAuthManager {
     ) => {
         log.debug('handleClientCert');
 
-        if (list.length <= 1) {
-            log.info(`There were ${list.length} candidate certificates. Skipping certificate selection`);
+        if (list.length === 0) {
+            log.info('There were 0 candidate certificates. Skipping certificate selection');
             return;
         }
 
         event.preventDefault(); // prevent the app from getting the first certificate available
+
+        const configuredServer = this.getConfiguredServer(url);
+        if (configuredServer) {
+            const rememberedCert = this.getRememberedClientCert(configuredServer, list);
+            if (rememberedCert) {
+                log.debug('Using remembered client certificate for configured server', {serverId: configuredServer.id});
+                callback(rememberedCert);
+                return;
+            }
+        }
 
         const mainWindow = MainWindow.get();
         if (!mainWindow) {
@@ -154,17 +309,133 @@ export class PreAuthManager {
             return;
         }
         const serverId = webContents ? WebContentsManager.getViewByWebContentsId(webContents.id)?.serverId : undefined;
-        const modalPromise = ModalManager.addModal<CertificateModalData, {cert: Certificate}>(
-            `${ModalConstants.CERTIFICATE_MODAL}-${url}`, html, preload, {url, list}, mainWindow, false,
+        const canRemember = Boolean(configuredServer);
+        const configuredServerUrl = configuredServer ? normalizeServerURL(configuredServer.url) : undefined;
+        const modalPromise = ModalManager.addModal<CertificateModalData, {cert: Certificate; remember?: boolean}>(
+            `${ModalConstants.CERTIFICATE_MODAL}-${url}`, html, preload, {url, list, canRemember}, mainWindow, false,
             serverId,
         );
         if (modalPromise) {
             modalPromise.then((data) => {
-                callback(data.cert);
+                const selectedCert = this.findCandidateClientCert(data?.cert, list);
+                if (!selectedCert) {
+                    callback();
+                    return;
+                }
+                if (data?.remember && configuredServer && configuredServerUrl) {
+                    const currentServer = ServerManager.getServer(configuredServer.id);
+                    if (currentServer && normalizeServerURL(currentServer.url) === configuredServerUrl) {
+                        this.rememberClientCert(currentServer, selectedCert, list);
+                    }
+                }
+                callback(selectedCert);
             }).catch((err) => {
                 log.error('Error processing certificate selection', {err});
                 callback();
             });
+        }
+    };
+
+    private trackServerUrl = (serverId: string, url: URL | string): string | undefined => {
+        const normalizedUrl = normalizeServerURL(url);
+        if (!normalizedUrl) {
+            return undefined;
+        }
+        const previousUrl = this.knownServerUrls.get(serverId);
+        if (previousUrl && previousUrl !== normalizedUrl) {
+            this.rememberedClientCerts.delete(previousUrl);
+        }
+        this.knownServerUrls.set(serverId, normalizedUrl);
+        return normalizedUrl;
+    };
+
+    private parseClientCertURL = (rawUrl: string): URL | undefined => {
+        if (!rawUrl) {
+            return undefined;
+        }
+
+        const hasScheme = rawUrl.includes('://');
+        if (!hasScheme && (/[/?#\\@]/).test(rawUrl)) {
+            return undefined;
+        }
+
+        const candidate = hasScheme ? rawUrl : `${rawUrl.endsWith(':80') ? 'http' : 'https'}://${rawUrl}`;
+        const parsed = parseURL(candidate);
+        if (!parsed || !FILTERED_PROTOCOLS.has(parsed.protocol) || parsed.username || parsed.password) {
+            return undefined;
+        }
+
+        return parsed;
+    };
+
+    private getConfiguredServer = (rawUrl: string): MattermostServer | undefined => {
+        const parsedURL = this.parseClientCertURL(rawUrl);
+        if (!parsedURL) {
+            return undefined;
+        }
+
+        return ServerManager.lookupServerByURL(parsedURL, false, true);
+    };
+
+    private getClientCertIdentifier = (cert: Certificate | undefined): string | undefined => {
+        if (!cert || typeof cert !== 'object') {
+            return undefined;
+        }
+
+        const parts: string[] = [];
+        if (typeof cert.fingerprint === 'string' && cert.fingerprint.length > 0) {
+            parts.push(`fp:${cert.fingerprint}`);
+        }
+        if (typeof cert.data === 'string' && cert.data.length > 0) {
+            const hash = createHash('sha256').update(cert.data).digest('hex');
+            parts.push(`data:${hash}`);
+        }
+
+        return parts.length > 0 ? parts.join('|') : undefined;
+    };
+
+    private findCandidateClientCert = (cert: Certificate | undefined, list: Certificate[]): Certificate | undefined => {
+        const certId = this.getClientCertIdentifier(cert);
+        if (!certId) {
+            return undefined;
+        }
+
+        return list.find((candidate) => this.getClientCertIdentifier(candidate) === certId);
+    };
+
+    private getRememberedClientCert = (server: MattermostServer, list: Certificate[]): Certificate | undefined => {
+        const currentServerUrl = normalizeServerURL(server.url);
+        if (!currentServerUrl) {
+            return undefined;
+        }
+
+        const certId = this.rememberedClientCerts.get(currentServerUrl);
+        if (!certId) {
+            return undefined;
+        }
+
+        return list.find((cert) => this.getClientCertIdentifier(cert) === certId);
+    };
+
+    private rememberClientCert = (server: MattermostServer, cert: Certificate, list: Certificate[]) => {
+        const selectedCert = this.findCandidateClientCert(cert, list);
+        const certId = this.getClientCertIdentifier(selectedCert);
+        if (!certId) {
+            return;
+        }
+
+        const serverUrl = this.trackServerUrl(server.id, server.url);
+        if (!serverUrl) {
+            return;
+        }
+
+        this.rememberedClientCerts.set(serverUrl, certId);
+        try {
+            Promise.resolve(secureStorage.setSecret(server.url.toString(), SECURE_STORAGE_KEYS.CLIENT_CERT, certId)).catch((error) => {
+                log.warn('Failed to persist remembered client certificate:', {serverId: server.id, error});
+            });
+        } catch (error) {
+            log.warn('Failed to persist remembered client certificate:', {serverId: server.id, error});
         }
     };
 

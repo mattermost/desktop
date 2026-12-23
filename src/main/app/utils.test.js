@@ -1,14 +1,16 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {screen} from 'electron';
+import {app, screen, session} from 'electron';
 
 import MainWindow from 'app/mainWindow/mainWindow';
+import MessageModal from 'app/mainWindow/modals/messageModal';
 import {MattermostServer} from 'common/servers/MattermostServer';
 import ServerManager from 'common/servers/serverManager';
+import PreAuthManager from 'main/security/preAuthManager';
 import {ServerInfo} from 'main/server/serverInfo';
 
-import {getDeeplinkingURL, resizeScreen, updateServerInfos} from './utils';
+import {clearAllData, clearDataForServer, getDeeplinkingURL, resizeScreen, updateServerInfos} from './utils';
 
 jest.mock('fs', () => ({
     readFileSync: jest.fn(),
@@ -19,8 +21,11 @@ jest.mock('fs', () => ({
 
 jest.mock('electron', () => ({
     app: {
+        name: 'Mattermost',
         getPath: () => '/path/to/data',
         getAppPath: () => '/path/to/app',
+        relaunch: jest.fn(),
+        exit: jest.fn(),
     },
     nativeImage: {
         createFromPath: jest.fn(),
@@ -31,6 +36,14 @@ jest.mock('electron', () => ({
     },
     screen: {
         getAllDisplays: jest.fn(),
+    },
+    session: {
+        defaultSession: {
+            clearData: jest.fn().mockResolvedValue(undefined),
+            clearAuthCache: jest.fn().mockResolvedValue(undefined),
+            clearCodeCaches: jest.fn().mockResolvedValue(undefined),
+            clearHostResolverCache: jest.fn().mockResolvedValue(undefined),
+        },
     },
 }));
 
@@ -90,10 +103,19 @@ jest.mock('common/servers/MattermostServer', () => ({
 
 jest.mock('common/servers/serverManager', () => ({
     updateRemoteInfo: jest.fn(),
+    reloadServer: jest.fn(),
 }));
 
 jest.mock('main/server/serverInfo', () => ({
     ServerInfo: jest.fn(),
+}));
+
+jest.mock('main/security/preAuthManager', () => ({
+    __esModule: true,
+    default: {
+        clearClientCertForServer: jest.fn(),
+        clearAllClientCerts: jest.fn(),
+    },
 }));
 
 describe('main/app/utils', () => {
@@ -298,6 +320,55 @@ describe('main/app/utils', () => {
 
             expect(MattermostServer).toHaveBeenCalledWith({name: 'temp', url: 'http://localhost:8065/'}, false);
             expect(ServerManager.updateRemoteInfo).toHaveBeenCalledWith('server-1', data, true);
+        });
+    });
+
+    describe('clear data actions', () => {
+        beforeEach(() => {
+            jest.clearAllMocks();
+            MainWindow.get.mockReturnValue({});
+            session.defaultSession.clearData.mockResolvedValue(undefined);
+            session.defaultSession.clearAuthCache.mockResolvedValue(undefined);
+            session.defaultSession.clearCodeCaches.mockResolvedValue(undefined);
+            session.defaultSession.clearHostResolverCache.mockResolvedValue(undefined);
+            PreAuthManager.clearClientCertForServer.mockResolvedValue(undefined);
+            PreAuthManager.clearAllClientCerts.mockResolvedValue(undefined);
+        });
+
+        it.each([
+            ['clearDataForServer confirmed', {action: 'server', response: 0, expectCleared: true}],
+            ['clearDataForServer cancelled', {action: 'server', response: 1, expectCleared: false}],
+            ['clearAllData confirmed', {action: 'all', response: 0, expectCleared: true}],
+            ['clearAllData cancelled', {action: 'all', response: 1, expectCleared: false}],
+        ])('should clear remembered client certificates when %s', async (_, {action, response, expectCleared}) => {
+            const removeListenersSpy = jest.spyOn(process, 'removeAllListeners').mockImplementation(() => process);
+            MessageModal.showMessageModal.mockResolvedValue({response});
+            const server = {id: 'server-1', name: 'Test Server', url: new URL('https://configured.example.com/')};
+
+            try {
+                if (action === 'server') {
+                    await clearDataForServer(server);
+                    if (expectCleared) {
+                        expect(PreAuthManager.clearClientCertForServer).toHaveBeenCalledWith(server);
+                        expect(ServerManager.reloadServer).toHaveBeenCalledWith('server-1');
+                    } else {
+                        expect(PreAuthManager.clearClientCertForServer).not.toHaveBeenCalled();
+                        expect(ServerManager.reloadServer).not.toHaveBeenCalled();
+                    }
+                } else {
+                    await clearAllData();
+                    if (expectCleared) {
+                        expect(PreAuthManager.clearAllClientCerts).toHaveBeenCalledTimes(1);
+                        expect(app.relaunch).toHaveBeenCalledTimes(1);
+                        expect(app.exit).toHaveBeenCalledTimes(1);
+                    } else {
+                        expect(PreAuthManager.clearAllClientCerts).not.toHaveBeenCalled();
+                        expect(app.relaunch).not.toHaveBeenCalled();
+                    }
+                }
+            } finally {
+                removeListenersSpy.mockRestore();
+            }
         });
     });
 });

@@ -12,4 +12,5 @@ export type ComparableCertificate = {
 export type CertificateModalData = {
     url: string;
     list: Certificate[];
+    canRemember?: boolean;
 }

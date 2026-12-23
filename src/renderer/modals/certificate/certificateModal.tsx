@@ -14,9 +14,9 @@ import ShowCertificateModal from '../../components/showCertificateModal';
 import 'renderer/css/components/CertificateModal.scss';
 
 type Props = {
-    onSelect: (cert: Certificate) => void;
+    onSelect: (cert: Certificate, remember?: boolean) => void;
     onCancel: () => void;
-    getCertInfo: () => Promise<{url: string; list: Certificate[]}>;
+    getCertInfo: () => Promise<{url: string; list: Certificate[]; canRemember?: boolean}>;
 }
 
 type State = {
@@ -24,6 +24,8 @@ type State = {
     showCertificate?: Certificate;
     url?: string;
     list?: Certificate[];
+    canRemember?: boolean;
+    remember?: boolean;
 }
 
 export default class SelectCertificateModal extends React.PureComponent<Props, State> {
@@ -37,8 +39,8 @@ export default class SelectCertificateModal extends React.PureComponent<Props, S
     }
 
     getCertInfo = async () => {
-        const {url, list} = await this.props.getCertInfo();
-        this.setState({url, list});
+        const {url, list, canRemember} = await this.props.getCertInfo();
+        this.setState({url, list, canRemember: Boolean(canRemember), remember: false});
     };
 
     selectfn = (index: number) => {
@@ -105,7 +107,7 @@ export default class SelectCertificateModal extends React.PureComponent<Props, S
     handleOk = () => {
         const cert = this.getSelectedCert();
         if (cert) {
-            this.props.onSelect(cert);
+            this.props.onSelect(cert, Boolean(this.state.canRemember && this.state.remember));
         }
     };
 
@@ -221,6 +223,19 @@ export default class SelectCertificateModal extends React.PureComponent<Props, S
                             {this.renderCerts(this.state.list!)}
                         </tbody>
                     </table>
+                    {this.state.canRemember && (
+                        <label className='CertificateModal_remember'>
+                            <input
+                                type='checkbox'
+                                checked={Boolean(this.state.remember)}
+                                onChange={(e) => this.setState({remember: e.target.checked})}
+                            />
+                            <FormattedMessage
+                                id='renderer.modals.certificate.certificateModal.remember'
+                                defaultMessage='Remember my choice for this server'
+                            />
+                        </label>
+                    )}
                 </Modal>
             </IntlProvider>
         );

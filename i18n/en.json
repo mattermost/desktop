@@ -1447,6 +1447,10 @@
     "defaultMessage": "No certificates available",
     "description": "Empty-state row in the client-certificate selection table when the system has no certificates to offer."
   },
+  "renderer.modals.certificate.certificateModal.remember": {
+    "defaultMessage": "Remember my choice for this server",
+    "description": "Checkbox label in the client-certificate selection modal; saves the chosen certificate for future connections to the configured server."
+  },
   "renderer.modals.certificate.certificateModal.serial": {
     "defaultMessage": "Serial",
     "description": "Column header in the client-certificate selection table; the certificate's serial number. Compact space."
