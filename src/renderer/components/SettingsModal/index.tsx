@@ -11,7 +11,7 @@ import {FormattedMessage, useIntl} from 'react-intl';
 import {Modal} from 'renderer/components/Modal';
 
 import type {CurrentConfig, LocalConfiguration} from 'types/config';
-import type {SaveQueueItem, SettingsDefinition} from 'types/settings';
+import type {SaveQueueItem, SettingsDefinition, SettingsSaveError} from 'types/settings';
 
 import generateDefinition from './definition';
 
@@ -20,8 +20,11 @@ import './SettingsModal.scss';
 enum SavingState {
     SAVING = 1,
     SAVED,
+    NOT_SAVED,
     DONE
 }
+
+type SaveErrors = Partial<Record<keyof CurrentConfig, string>>;
 
 export default function SettingsModal({
     onClose,
@@ -31,14 +34,21 @@ export default function SettingsModal({
     const intl = useIntl();
 
     const saveQueue = useRef<SaveQueueItem[]>([]);
-    const saveDebounce = useRef<boolean>(false);
+    const saveTimeout = useRef<NodeJS.Timeout>();
     const resetDebounce = useRef<boolean>(false);
+    const saveErrors = useRef<SaveErrors>({});
 
     const [savingState, setSavingState] = useState<SavingState>(SavingState.DONE);
     const [selectedCategory, setSelectedCategory] = useState<string>();
     const [config, setConfig] = useState<LocalConfiguration>();
     const [definition, setDefinition] = useState<SettingsDefinition>();
     const [cache, setCache] = useState<EmotionCache>();
+    const [errors, setErrors] = useState<SaveErrors>({});
+
+    const updateErrors = useCallback((update: (current: SaveErrors) => SaveErrors) => {
+        saveErrors.current = update(saveErrors.current);
+        setErrors(saveErrors.current);
+    }, []);
 
     const getConfig = useCallback(() => {
         window.desktop.getLocalConfiguration().then((result) => {
@@ -66,10 +76,8 @@ export default function SettingsModal({
 
     const setSavingStateToDone = useCallback(() => {
         resetDebounce.current = false;
-        if (savingState !== SavingState.SAVING) {
-            setSavingState(SavingState.DONE);
-        }
-    }, [savingState]);
+        setSavingState((state) => (state === SavingState.SAVED ? SavingState.DONE : state));
+    }, []);
 
     const resetSaveState = useCallback(() => {
         if (resetDebounce.current) {
@@ -80,7 +88,9 @@ export default function SettingsModal({
     }, [setSavingStateToDone]);
 
     const updateConfiguration = useCallback(() => {
-        if (saveQueue.current.length === 0) {
+        if (Object.keys(saveErrors.current).length) {
+            setSavingState(SavingState.NOT_SAVED);
+        } else if (saveQueue.current.length === 0) {
             setSavingState(SavingState.SAVED);
             resetSaveState();
         }
@@ -88,18 +98,36 @@ export default function SettingsModal({
         getDefinition();
     }, [getConfig, getDefinition, resetSaveState]);
 
+    const handleSaveErrors = useCallback((items: SaveQueueItem[], rejected: SettingsSaveError[]) => {
+        updateErrors((current) => {
+            const next = {...current};
+            items.forEach(({key}) => delete next[key]);
+            rejected.forEach(({key, message}) => {
+                next[key] = message;
+            });
+            return next;
+        });
+        if (rejected.length) {
+            setSavingState(SavingState.NOT_SAVED);
+        }
+    }, [updateErrors]);
+
     const sendSave = useCallback(() => {
-        saveDebounce.current = false;
-        window.desktop.updateConfiguration(saveQueue.current.splice(0, saveQueue.current.length));
-    }, []);
+        clearTimeout(saveTimeout.current);
+        saveTimeout.current = undefined;
+        const items = saveQueue.current.splice(0, saveQueue.current.length);
+        if (!items.length) {
+            return;
+        }
+        window.desktop.updateConfiguration(items).then((rejected) => handleSaveErrors(items, rejected));
+    }, [handleSaveErrors]);
 
     const processSaveQueue = useCallback(() => {
-        if (saveDebounce.current) {
+        if (saveTimeout.current) {
             return;
         }
 
-        saveDebounce.current = true;
-        setTimeout(sendSave, 500);
+        saveTimeout.current = setTimeout(sendSave, 500);
     }, [sendSave]);
 
     const save = useCallback((key: keyof CurrentConfig, data: CurrentConfig[keyof CurrentConfig]) => {
@@ -107,9 +135,19 @@ export default function SettingsModal({
             key,
             data,
         });
+        updateErrors((current) => {
+            const next = {...current};
+            delete next[key];
+            return next;
+        });
         setSavingState(SavingState.SAVING);
         processSaveQueue();
-    }, [processSaveQueue]);
+    }, [processSaveQueue, updateErrors]);
+
+    const handleExited = useCallback(() => {
+        sendSave();
+        onClose();
+    }, [sendSave, onClose]);
 
     useEffect(() => {
         window.desktop.getNonce().then((nonce) => {
@@ -138,6 +176,17 @@ export default function SettingsModal({
                 />
             </div>
         );
+    } else if (savingState === SavingState.NOT_SAVED) {
+        savingText = (
+            <div className='SettingsModal__saving SettingsModal__saving___error'>
+                <i className='icon-alert-circle-outline'/>
+                <FormattedMessage
+                    id='renderer.components.settingsPage.changesNotSaved'
+                    defaultMessage='Changes not saved'
+                    description='Shown in the Settings header when a changed setting was rejected; the reason is shown under that setting.'
+                />
+            </div>
+        );
     } else if (savingState === SavingState.SAVED) {
         savingText = (
             <div className='SettingsModal__saving'>
@@ -160,7 +209,7 @@ export default function SettingsModal({
                 id='settingsModal'
                 className='SettingsModal'
                 show={Boolean(config && definition && selectedCategory)}
-                onExited={onClose}
+                onExited={handleExited}
                 modalHeaderText={
                     <FormattedMessage
                         id='renderer.components.settingsPage.header'
@@ -192,6 +241,7 @@ export default function SettingsModal({
                             id={setting.id}
                             onSave={save}
                             value={config[setting.id]}
+                            error={errors[setting.id]}
                             {...setting.props}
                         />
                     ))}

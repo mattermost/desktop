@@ -10,6 +10,11 @@ export type SaveQueueItem = {
     data: CurrentConfig[keyof CurrentConfig];
 };
 
+export type SettingsSaveError = {
+    key: keyof CurrentConfig;
+    message: string;
+};
+
 export type DeveloperSettings = {
     browserOnly?: boolean;
     disableNotificationStorage?: boolean;

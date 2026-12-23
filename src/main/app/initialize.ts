@@ -268,7 +268,7 @@ function initializeInterCommunicationEventListeners() {
     ipcMain.handle(PING_DOMAIN, handlePingDomain);
     ipcMain.handle(GET_CONFIGURATION, handleGetConfiguration);
     ipcMain.handle(GET_LOCAL_CONFIGURATION, handleGetLocalConfiguration);
-    ipcMain.on(UPDATE_CONFIGURATION, updateConfiguration);
+    ipcMain.handle(UPDATE_CONFIGURATION, updateConfiguration);
 
     ipcMain.handle(GET_DARK_MODE, handleGetDarkMode);
     ipcMain.on(DOUBLE_CLICK_ON_WINDOW, handleDoubleClick);

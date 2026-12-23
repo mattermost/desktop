@@ -9,7 +9,7 @@ import type {CombinedConfig, LocalConfiguration, UniqueServer, Server, UniqueVie
 import type {DownloadedItem, DownloadedItems, DownloadsMenuOpenEventPayload} from './downloads';
 import type {UniqueServerWithPermissions, Permissions} from './permissions';
 import type {URLValidationResult} from './server';
-import type {SaveQueueItem} from './settings';
+import type {SaveQueueItem, SettingsSaveError} from './settings';
 
 import type {Language} from '../../i18n/i18n';
 
@@ -51,7 +51,7 @@ declare global {
             openDownloadsDropdown: () => void;
             goBack: () => void;
             checkForUpdates: () => void;
-            updateConfiguration: (saveQueueItems: SaveQueueItem[]) => void;
+            updateConfiguration: (saveQueueItems: SaveQueueItem[]) => Promise<SettingsSaveError[]>;
             getNonce: () => Promise<string | undefined>;
             isDeveloperModeEnabled: () => Promise<boolean>;
             getSecret: (serverUrl: string, keySuffix?: string) => Promise<string | null>;

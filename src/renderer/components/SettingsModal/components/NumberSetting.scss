@@ -29,6 +29,20 @@
             }
         }
     }
+
+    .NumberSetting__error {
+        display: flex;
+        align-items: center;
+        margin-top: 8px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--error-text);
+
+        .icon {
+            margin-right: 4px;
+            font-size: 14.4px;
+        }
+    }
 }
 
 div + .NumberSetting {

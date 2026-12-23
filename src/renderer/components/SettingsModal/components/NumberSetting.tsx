@@ -20,6 +20,8 @@ type Props = {
     bottomBorder?: boolean;
     defaultValue?: number;
     allowUndefinedValue?: boolean;
+    emptyValue?: number;
+    error?: string;
 };
 
 export default function NumberSetting({
@@ -34,29 +36,35 @@ export default function NumberSetting({
     bottomBorder,
     defaultValue,
     allowUndefinedValue,
+    emptyValue,
+    error,
 }: Props) {
-    const [value, setValue] = useState<number | undefined>(allowUndefinedValue ? propValue : propValue ?? defaultValue);
+    let initialValue = allowUndefinedValue ? propValue : propValue ?? defaultValue;
+    if (allowUndefinedValue && initialValue === emptyValue) {
+        initialValue = undefined;
+    }
+    const [text, setText] = useState(initialValue?.toString() ?? '');
 
     const handleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        if (allowUndefinedValue && event.target.value === '') {
-            setValue(undefined);
-            onSave(id, undefined);
+        setText(event.target.value);
+
+        if (event.target.validity.badInput) {
             return;
         }
-        const newValue = parseInt(event.target.value, 10);
-        if (!isNaN(newValue)) {
-            if (min !== undefined && newValue < min) {
-                setValue(min);
-                onSave(id, min);
-            } else if (max !== undefined && newValue > max) {
-                setValue(max);
-                onSave(id, max);
-            } else {
-                setValue(newValue);
-                onSave(id, newValue);
+        if (event.target.value === '') {
+            if (allowUndefinedValue) {
+                onSave(id, emptyValue);
             }
+            return;
         }
-    }, [allowUndefinedValue, id, min, max, onSave]);
+        onSave(id, Number(event.target.value));
+    }, [allowUndefinedValue, emptyValue, id, onSave]);
+
+    const handleBlur = useCallback((event: React.FocusEvent<HTMLInputElement>) => {
+        if (allowUndefinedValue && emptyValue !== undefined && event.target.value !== '' && Number(event.target.value) === emptyValue) {
+            setText('');
+        }
+    }, [allowUndefinedValue, emptyValue]);
 
     return (
         <div className={classNames('NumberSetting', {'NumberSetting-bottomBorder': bottomBorder})}>
@@ -69,13 +77,24 @@ export default function NumberSetting({
             <Input
                 id={`numberSetting_${id}`}
                 type='number'
-                value={value}
+                value={text}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 min={min}
                 max={max}
                 step={step}
                 inputSize={SIZE.MEDIUM}
+                hasError={Boolean(error)}
             />
+            {error && (
+                <div
+                    id={`numberSettingError_${id}`}
+                    className='NumberSetting__error'
+                >
+                    <i className='icon icon-alert-circle-outline'/>
+                    <span>{error}</span>
+                </div>
+            )}
         </div>
     );
 }
