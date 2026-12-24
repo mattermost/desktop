@@ -404,7 +404,7 @@ export function validateConfigData(data: AnyConfig): AnyConfig {
         schema = configDataSchemaV0;
     }
 
-    const {error, value} = schema.validate(data);
+    const {error, value} = schema.validate(configData);
     if (error) {
         throw error;
     }
