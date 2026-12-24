@@ -18,6 +18,7 @@ export class MattermostServer {
     isLoggedIn: boolean;
     preAuthSecret?: string;
     theme?: Theme;
+    trustedEmbeddedOrigins?: string[];
 
     constructor(server: Server, isPredefined: boolean, initialLoadURL?: URL, preAuthSecret?: string) {
         this.id = uuid();
@@ -29,6 +30,7 @@ export class MattermostServer {
         this.initialLoadURL = initialLoadURL;
         this.isLoggedIn = false;
         this.preAuthSecret = preAuthSecret;
+        this.trustedEmbeddedOrigins = server.trustedEmbeddedOrigins;
     }
 
     updateURL = (url: string | URL) => {
@@ -46,6 +48,7 @@ export class MattermostServer {
             id: this.id,
             isPredefined: this.isPredefined,
             isLoggedIn: this.isLoggedIn,
+            trustedEmbeddedOrigins: this.trustedEmbeddedOrigins,
         };
     };
 }

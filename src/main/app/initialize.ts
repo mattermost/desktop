@@ -109,7 +109,7 @@ import {
 const log = new Logger('App.Initialize');
 
 /**
- * Main entry point for the application, ensures that everything initializes in the proper order
+- Main entry point for the application, ensures that everything initializes in the proper order
  */
 export async function initialize() {
     CriticalErrorHandler.init();
@@ -338,6 +338,15 @@ async function initializeAfterAppReady() {
             const shouldCancel = await LocalNetworkAccessManager.shouldCancelLocalNetworkRequest(details);
 
             if (shouldCancel) {
+                const owningServerId = details.webContentsId ?
+                    WebContentsManager.getViewByWebContentsId(details.webContentsId)?.serverId :
+                    undefined;
+
+                if (LocalNetworkAccessManager.isTrustedEmbeddedOriginForServer(owningServerId, details.url)) {
+                    callback({});
+                    return;
+                }
+
                 log.warn('Blocked server content from accessing local or private network URL', {
                     resourceType: details.resourceType,
                     origin: parseURL(details.url)?.origin,

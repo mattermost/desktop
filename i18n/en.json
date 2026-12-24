@@ -883,6 +883,22 @@
     "defaultMessage": "Edit Server",
     "description": "Title of the same modal when editing an existing server's details."
   },
+  "renderer.components.newServerModal.trustedOriginInvalid": {
+    "defaultMessage": "Enter a valid http or https origin (e.g. https://docs.example.com).",
+    "description": "Validation error shown in the Edit Server modal when a user enters an invalid origin in the Trusted Embedded Origins field."
+  },
+  "renderer.components.newServerModal.trustedOriginPending": {
+    "defaultMessage": "Add or clear the pending trusted origin before saving.",
+    "description": "Warning shown in the Edit Server modal when trying to save while a typed trusted embedded origin has not been added or cleared."
+  },
+  "renderer.components.newServerModal.trustedOrigins.hide": {
+    "defaultMessage": "Hide Trusted Embedded Origins",
+    "description": "Button label in the Edit Server modal that collapses the Trusted Embedded Origins section."
+  },
+  "renderer.components.newServerModal.trustedOrigins.title": {
+    "defaultMessage": "Trusted Embedded Origins",
+    "description": "Button label and section title in the Edit Server modal that expands the Trusted Embedded Origins configuration."
+  },
   "renderer.components.newServerModal.validating": {
     "defaultMessage": "Validating…",
     "description": "Status text under the server URL field in the Add/Edit Server modal while the URL is being checked."

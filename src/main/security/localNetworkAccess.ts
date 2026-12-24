@@ -59,6 +59,10 @@ export class LocalNetworkAccessManager {
         this.monitoredWebContents.clear();
     };
 
+isTrustedEmbeddedOriginForServer = (serverId: string | undefined, targetUrl: string): boolean => {
+        return ServerManager.isOriginTrustedForServer(serverId, targetUrl);
+    };
+
     shouldCancelLocalNetworkRequest = async (
         details: LocalNetworkRequestDetails,
         lookup: LookupFunction = defaultLookup,

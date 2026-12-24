@@ -41,6 +41,10 @@ type State = {
     cameraDisabled: boolean;
     microphoneDisabled: boolean;
     appName: string;
+    trustedEmbeddedOrigins: string[];
+    trustedEmbeddedOriginInput: string;
+    trustedEmbeddedOriginError: string;
+    showTrustedEmbeddedOrigins: boolean;
 }
 
 class NewServerModal extends React.PureComponent<Props, State> {
@@ -64,6 +68,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             cameraDisabled: false,
             microphoneDisabled: false,
             appName: '',
+            trustedEmbeddedOrigins: [],
+            trustedEmbeddedOriginInput: '',
+            trustedEmbeddedOriginError: '',
+            showTrustedEmbeddedOrigins: false,
         };
     }
 
@@ -98,6 +106,10 @@ class NewServerModal extends React.PureComponent<Props, State> {
             cameraDisabled,
             microphoneDisabled,
             appName,
+            trustedEmbeddedOrigins: this.props.server?.trustedEmbeddedOrigins ?? [],
+            trustedEmbeddedOriginInput: '',
+            trustedEmbeddedOriginError: '',
+            showTrustedEmbeddedOrigins: false,
         });
 
         if (this.props.editMode && this.props.server) {
@@ -129,6 +141,62 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 },
             });
         };
+    };
+
+    toggleTrustedEmbeddedOrigins = () => {
+        this.setState((prevState) => ({
+            showTrustedEmbeddedOrigins: !prevState.showTrustedEmbeddedOrigins,
+            trustedEmbeddedOriginError: '',
+        }));
+    };
+
+    handleTrustedEmbeddedOriginInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        this.setState({
+            trustedEmbeddedOriginInput: e.target.value,
+            trustedEmbeddedOriginError: '',
+        });
+    };
+
+    handleAddTrustedEmbeddedOrigin = () => {
+        const raw = this.state.trustedEmbeddedOriginInput.trim();
+        if (!raw) {
+            return;
+        }
+
+        try {
+            const parsed = new URL(raw);
+            const origin = parsed.origin;
+            if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !origin || origin === 'null') {
+                this.setState({
+                    trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                        id: 'renderer.components.newServerModal.trustedOriginInvalid',
+                        defaultMessage: 'Enter a valid http or https origin (e.g. https://docs.example.com).',
+                    }),
+                });
+                return;
+            }
+
+            const nextOrigins = this.state.trustedEmbeddedOrigins.includes(origin) ? this.state.trustedEmbeddedOrigins : [...this.state.trustedEmbeddedOrigins, origin];
+
+            this.setState({
+                trustedEmbeddedOrigins: nextOrigins,
+                trustedEmbeddedOriginInput: '',
+                trustedEmbeddedOriginError: '',
+            });
+        } catch {
+            this.setState({
+                trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                    id: 'renderer.components.newServerModal.trustedOriginInvalid',
+                    defaultMessage: 'Enter a valid http or https origin (e.g. https://docs.example.com).',
+                }),
+            });
+        }
+    };
+
+    handleRemoveTrustedEmbeddedOrigin = (originToRemove: string) => {
+        this.setState((prevState) => ({
+            trustedEmbeddedOrigins: prevState.trustedEmbeddedOrigins.filter((origin) => origin !== originToRemove),
+        }));
     };
 
     validateServerURL = (serverUrl: string) => {
@@ -304,11 +372,24 @@ class NewServerModal extends React.PureComponent<Props, State> {
     };
 
     save = () => {
+        if (this.state.trustedEmbeddedOriginInput.trim().length > 0) {
+            this.setState({
+                trustedEmbeddedOriginError: this.props.intl.formatMessage({
+                    id: 'renderer.components.newServerModal.trustedOriginPending',
+                    defaultMessage: 'Add or clear the pending trusted origin before saving.',
+                }),
+            });
+            return;
+        }
+
         if (this.props.editMode && this.props.server?.isPredefined) {
             this.setState({
                 saveStarted: true,
             }, () => {
-                this.props.onSave?.(this.props.server!, this.state.permissions);
+                this.props.onSave?.({
+                    ...this.props.server!,
+                    trustedEmbeddedOrigins: this.state.trustedEmbeddedOrigins,
+                }, this.state.permissions);
             });
         } else {
             if (!this.state.validationResult) {
@@ -326,6 +407,7 @@ class NewServerModal extends React.PureComponent<Props, State> {
                     url: this.state.serverUrl,
                     name: this.state.serverName,
                     id: this.state.serverId,
+                    trustedEmbeddedOrigins: this.state.trustedEmbeddedOrigins,
                 }, this.state.permissions);
             });
         }
@@ -383,6 +465,9 @@ class NewServerModal extends React.PureComponent<Props, State> {
             ),
         };
 
+        const isPredefinedServer = Boolean(this.props.server?.isPredefined);
+        const hasPendingTrustedOrigin = this.state.trustedEmbeddedOriginInput.trim().length > 0;
+
         return (
             <Modal
                 show={this.props.show}
@@ -393,13 +478,13 @@ class NewServerModal extends React.PureComponent<Props, State> {
                 confirmButtonText={this.getSaveButtonLabel()}
                 handleEnterKeyPress={this.save}
                 handleConfirm={this.save}
-                isConfirmDisabled={!this.state.serverName.length || !this.state.validationResult || this.isServerURLErrored()}
+                isConfirmDisabled={!this.state.serverName.length || !this.state.validationResult || this.isServerURLErrored() || hasPendingTrustedOrigin}
                 handleCancel={this.props.onClose}
                 bodyDivider={true}
                 footerDivider={true}
             >
                 <>
-                    {!(this.props.editMode && this.props.server?.isPredefined) &&
+                    {!(this.props.editMode && isPredefinedServer) &&
                         <>
                             <Input
                                 autoFocus={true}
@@ -549,6 +634,97 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                     defaultMessage='Screen Share'
                                 />
                             </Toggle>
+                            <hr/>
+                            <div className='NewServerModal__trustedOrigins'>
+                                <button
+                                    type='button'
+                                    className='btn btn-link'
+                                    aria-expanded={this.state.showTrustedEmbeddedOrigins}
+                                    onClick={this.toggleTrustedEmbeddedOrigins}
+                                >
+                                    {this.state.showTrustedEmbeddedOrigins ? (
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOrigins.hide'
+                                            defaultMessage='Hide Trusted Embedded Origins'
+                                        />
+                                    ) : (
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOrigins.title'
+                                            defaultMessage='Trusted Embedded Origins'
+                                        />
+                                    )}
+                                </button>
+                                {this.state.showTrustedEmbeddedOrigins && (
+                                    <div>
+                                        {!isPredefinedServer && (
+                                            <>
+                                                <Input
+                                                    type='text'
+                                                    value={this.state.trustedEmbeddedOriginInput}
+                                                    placeholder='https://docs.example.com'
+                                                    onChange={this.handleTrustedEmbeddedOriginInputChange}
+                                                    onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                                                        if (e.key === 'Enter') {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            this.handleAddTrustedEmbeddedOrigin();
+                                                        }
+                                                    }}
+                                                />
+                                                <button
+                                                    type='button'
+                                                    className='btn btn-tertiary'
+                                                    onClick={this.handleAddTrustedEmbeddedOrigin}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            e.stopPropagation();
+                                                        }
+                                                    }}
+                                                >
+                                                    <FormattedMessage
+                                                        id='label.add'
+                                                        defaultMessage='Add'
+                                                    />
+                                                </button>
+                                            </>
+                                        )}
+                                        {this.state.trustedEmbeddedOriginError && (
+                                            <div className='error'>{this.state.trustedEmbeddedOriginError}</div>
+                                        )}
+                                        <ul>
+                                            {this.state.trustedEmbeddedOrigins.map((origin) => (
+                                                <li key={origin}>
+                                                    <span>{origin}</span>
+                                                    {!isPredefinedServer && (
+                                                        <button
+                                                            type='button'
+                                                            onClick={() => this.handleRemoveTrustedEmbeddedOrigin(origin)}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    e.stopPropagation();
+                                                                }
+                                                            }}
+                                                        >
+                                                            <FormattedMessage
+                                                                id='label.remove'
+                                                                defaultMessage='Remove'
+                                                            />
+                                                        </button>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                {this.state.trustedEmbeddedOriginInput.trim().length > 0 && (
+                                    <div className='error'>
+                                        <FormattedMessage
+                                            id='renderer.components.newServerModal.trustedOriginPending'
+                                            defaultMessage='Add or clear the pending trusted origin before saving.'
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         </>
                     }
                 </>
