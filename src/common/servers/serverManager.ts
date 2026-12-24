@@ -39,6 +39,11 @@ export class ServerManager extends EventEmitter {
         }
         try {
             const parsed = new URL(targetUrl);
+            if (parsed.protocol === "ws:") {
+                parsed.protocol = "http:";
+            } else if (parsed.protocol === "wss:") {
+                parsed.protocol = "https:";
+            }
             if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
                 return false;
             }
@@ -340,9 +345,13 @@ export class ServerManager extends EventEmitter {
         let initialServers: MattermostServer[] = [];
 
         // Add the unordered predefined servers first
-        const unorderedPredefinedServers = Config.predefinedServers.filter((server) =>
-            !Config.localServers.some((localServer) =>
-                localServer.isPredefined && parseURL(localServer.url)?.toString() === parseURL(server.url)?.toString()));
+        const unorderedPredefinedServers = Config.predefinedServers.filter((server) => {
+            if (!parseURL(server.url)) {
+                return false;
+            }
+            return !Config.localServers.some((localServer) =>
+                localServer.isPredefined && parseURL(localServer.url)?.toString() === parseURL(server.url)?.toString());
+        });
 
         // Then add the rest of the servers, sorted by order
         const restOfServers: ConfigServer[] = [];
