@@ -356,6 +356,9 @@ describe('common/Validator', () => {
 
     describe('validateAllowedProtocols', () => {
         const allowedProtocols = [
+            't3code:',
+            'git+ssh:',
+            'com.example.app:',
             'spotify:',
             'steam:',
             'mattermost:',
@@ -365,8 +368,8 @@ describe('common/Validator', () => {
             expect(Validator.validateAllowedProtocols(allowedProtocols)).toStrictEqual(allowedProtocols);
         });
 
-        it('should reject invalid protocols', () => {
-            expect(Validator.validateAllowedProtocols([...allowedProtocols, 'not-a-protocol'])).toStrictEqual(null);
+        it.each(['not-a-protocol', '3code:', '-app:', 'my_app:', 'https://'])('should reject invalid protocol %s', (protocol) => {
+            expect(Validator.validateAllowedProtocols([...allowedProtocols, protocol])).toStrictEqual(null);
         });
     });
 
