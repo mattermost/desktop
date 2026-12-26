@@ -220,7 +220,7 @@ const certificateStoreSchema = Joi.object().pattern(
     }),
 );
 
-const allowedProtocolsSchema = Joi.array().items(Joi.string().regex(/^[a-z-]+:$/i));
+const allowedProtocolsSchema = Joi.array().items(Joi.string().regex(/^[a-z][a-z0-9+.-]*:$/i));
 
 // validate bounds_info.json
 export function validateArgs(data: Args) {
