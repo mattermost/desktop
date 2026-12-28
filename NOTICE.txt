@@ -221,6 +221,21 @@ This product contains '@formatjs/icu-messageformat-parser'.
 
 ---
 
+## @formatjs/intl-localematcher
+
+This product contains '@formatjs/intl-localematcher'.
+
+Intl.LocaleMatcher ponyfill
+
+* HOMEPAGE:
+  * https://github.com/formatjs/formatjs#readme
+
+* LICENSE: MIT
+
+
+
+---
+
 ## @mattermost/compass-icons
 
 This product contains '@mattermost/compass-icons' by Mattermost.
