@@ -18,6 +18,9 @@ function getMacVersions() {
     return {bundleShortVersion: stableVersion, bundleVersion: buildVersion};
 }
 
+// Shown in the macOS prompt for System Audio Recording, used to share computer audio with a screen share in Calls.
+const AUDIO_CAPTURE_USAGE_DESCRIPTION = 'Audio capture is used to share your computer\'s sound when you share your screen in a call.';
+
 const config = {
     appId: 'Mattermost.Desktop',
     artifactName: '${version}/${name}-${version}-${os}-${arch}.${ext}',
@@ -143,6 +146,7 @@ const config = {
             NSMicrophoneUsageDescription: 'Microphone access is used to capture audio for voice communication and recordings.',
             NSCameraUsageDescription: 'Camera access is used to capture video for video conferencing and recordings.',
             NSFocusStatusUsageDescription: 'Focus status is used by Mattermost to determine whether to send notifications or not.',
+            NSAudioCaptureUsageDescription: AUDIO_CAPTURE_USAGE_DESCRIPTION,
             LSFileQuarantineEnabled: true,
         },
         x64ArchFiles: '**/node_modules/@koromix/koffi-darwin-*/darwin_*/koffi.node',
@@ -156,6 +160,7 @@ const config = {
         extendInfo: {
             ITSAppUsesNonExemptEncryption: false,
             NSUserActivityTypes: ['INSendMessageIntent'],
+            NSAudioCaptureUsageDescription: AUDIO_CAPTURE_USAGE_DESCRIPTION,
         },
         singleArchFiles: '*',
         x64ArchFiles: '**/node_modules/@koromix/koffi-darwin-*/darwin_*/koffi.node',
