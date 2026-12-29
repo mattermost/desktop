@@ -222,12 +222,12 @@ export class MainWindow extends EventEmitter {
     };
 
     private saveWindowState = (file: string, window: BrowserWindow) => {
-        if (window.isDestroyed()) {
+        if (window.isDestroyed() || window.isMinimized()) {
             return;
         }
 
         const windowState: SavedWindowState = {
-            ...window.getBounds(),
+            ...window.getNormalBounds(),
             maximized: window.isMaximized(),
             fullscreen: window.isFullScreen(),
         };
