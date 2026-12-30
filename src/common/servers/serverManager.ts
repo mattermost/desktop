@@ -387,7 +387,7 @@ export class ServerManager extends EventEmitter {
         const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
         unorderedPredefinedServers.forEach((server) => {
             const predefinedOrigins = (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins;
-            const effectiveServer = policyOrigins !== undefined || predefinedOrigins !== undefined ? {...server, trustedEmbeddedOrigins: policyOrigins ?? predefinedOrigins} : server;
+            const effectiveServer = policyOrigins !== undefined || predefinedOrigins !== undefined ? {...server, trustedEmbeddedOrigins: predefinedOrigins ?? policyOrigins} : server;
             initialServers.push(this.createServer(effectiveServer, true));
         });
         restOfServers.forEach((server) => {
