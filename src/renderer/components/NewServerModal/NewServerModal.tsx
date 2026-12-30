@@ -656,6 +656,15 @@ class NewServerModal extends React.PureComponent<Props, State> {
                                 </button>
                                 {this.state.showTrustedEmbeddedOrigins && (
                                     <div>
+                                        <div
+                                            className='NewServerModal__trustedOriginsWarning'
+                                            role='alert'
+                                        >
+                                            <FormattedMessage
+                                                id='renderer.components.newServerModal.trustedOrigins.warning'
+                                                defaultMessage='Warning: Allowlisting an origin disables the local/private network shield for this server, including loopback and RFC1918 hosts. Because this bypass runs before resourceType checks, it also grants script, XHR, and WebSocket access to internal services. Only add origins you fully trust.'
+                                            />
+                                        </div>
                                         {!isPredefinedServer && (
                                             <>
                                                 <Input

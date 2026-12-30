@@ -27,7 +27,6 @@ import type {RemoteInfo} from 'types/server';
 const log = new Logger('ServerManager');
 
 export class ServerManager extends EventEmitter {
-
     isOriginTrustedForServer = (serverId: string | undefined, targetUrl: string): boolean => {
         if (!serverId) {
             return false;
@@ -39,15 +38,15 @@ export class ServerManager extends EventEmitter {
         }
         try {
             const parsed = new URL(targetUrl);
-            if (parsed.protocol === "ws:") {
-                parsed.protocol = "http:";
-            } else if (parsed.protocol === "wss:") {
-                parsed.protocol = "https:";
+            if (parsed.protocol === 'ws:') {
+                parsed.protocol = 'http:';
+            } else if (parsed.protocol === 'wss:') {
+                parsed.protocol = 'https:';
             }
-            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
                 return false;
             }
-            if (!parsed.origin || parsed.origin === "null") {
+            if (!parsed.origin || parsed.origin === 'null') {
                 return false;
             }
             return trustedOrigins.includes(parsed.origin);
@@ -376,7 +375,7 @@ export class ServerManager extends EventEmitter {
                 return {
                     ...server,
                     name: predefinedServer.name,
-                    ...(trustedEmbeddedOrigins !== undefined ? {trustedEmbeddedOrigins} : {}),
+                    ...(trustedEmbeddedOrigins === undefined ? {} : {trustedEmbeddedOrigins}),
                 };
             }).filter((server): server is ConfigServer => server !== undefined),
         );

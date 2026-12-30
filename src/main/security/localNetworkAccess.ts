@@ -66,7 +66,7 @@ export class LocalNetworkAccessManager {
         this.monitoredWebContents.clear();
     };
 
-isTrustedEmbeddedOriginForServer = (serverId: string | undefined, targetUrl: string): boolean => {
+    isTrustedEmbeddedOriginForServer = (serverId: string | undefined, targetUrl: string): boolean => {
         return ServerManager.isOriginTrustedForServer(serverId, targetUrl);
     };
 
