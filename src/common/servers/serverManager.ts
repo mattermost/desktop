@@ -367,6 +367,9 @@ export class ServerManager extends EventEmitter {
                 if (!predefinedServer) {
                     return undefined;
                 }
+
+                // Predefined servers take trustedEmbeddedOrigins only from build config or policy (Config.data),
+                // not from persisted config.json entries, so removing a policy reliably revokes trust.
                 const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
                 const trustedEmbeddedOrigins =
                     (predefinedServer as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins ??
