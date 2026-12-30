@@ -17,6 +17,13 @@ type LocalNetworkRequestDetails = {
 
 const defaultLookup: LookupFunction = (hostname: string) => dns.lookup(hostname, {all: true, verbatim: true});
 
+export type LocalNetworkRequestEvaluation = {
+    shouldCancel: boolean;
+    allowedByTrustedOrigin?: boolean;
+    serverId?: string;
+    matchedOrigin?: string;
+};
+
 export class LocalNetworkAccessManager {
     private monitoredWebContents: Set<number>;
     private blockList: BlockList;
@@ -75,6 +82,50 @@ isTrustedEmbeddedOriginForServer = (serverId: string | undefined, targetUrl: str
         return this.shouldBlockLocalNetworkRequest(details.url, serverURLs, lookup);
     };
 
+    evaluateLocalNetworkRequest = async (
+        details: LocalNetworkRequestDetails,
+        lookup: LookupFunction = defaultLookup,
+    ): Promise<LocalNetworkRequestEvaluation> => {
+        if (details.webContentsId && !this.isMonitored(details.webContentsId)) {
+            return {shouldCancel: false};
+        }
+
+        let url: URL;
+        try {
+            url = new URL(details.url);
+        } catch {
+            return {shouldCancel: true};
+        }
+
+        if (!FILTERED_PROTOCOLS.has(url.protocol)) {
+            return {shouldCancel: false};
+        }
+
+        const servers = ServerManager.getAllServers();
+        const serverURLs = servers.map((server) => server.url);
+
+        if (this.isAllowedServerOrigin(url, serverURLs)) {
+            return {shouldCancel: false};
+        }
+
+        const isPrivateOrLocal = await this.isLocalOrPrivateHostname(url.hostname, lookup);
+        if (!isPrivateOrLocal) {
+            return {shouldCancel: false};
+        }
+
+        const trustedMatch = this.findTrustedEmbeddedOrigin(url, servers);
+        if (trustedMatch) {
+            return {
+                shouldCancel: false,
+                allowedByTrustedOrigin: true,
+                serverId: trustedMatch.serverId,
+                matchedOrigin: trustedMatch.matchedOrigin,
+            };
+        }
+
+        return {shouldCancel: true};
+    };
+
     shouldBlockLocalNetworkRequest = async (
         rawURL: string,
         serverURLs: URL[],
@@ -114,6 +165,32 @@ isTrustedEmbeddedOriginForServer = (serverId: string | undefined, targetUrl: str
     private isAllowedServerOrigin = (url: URL, serverURLs: URL[]): boolean => {
         const targetOrigin = this.getComparableOrigin(url);
         return serverURLs.some((serverURL) => this.getComparableOrigin(serverURL) === targetOrigin);
+    };
+
+    private findTrustedEmbeddedOrigin = (
+        url: URL,
+        servers: ReturnType<typeof ServerManager.getAllServers>,
+    ): {serverId: string; matchedOrigin: string} | undefined => {
+        const targetOrigin = this.getComparableOrigin(url);
+
+        for (const server of servers) {
+            const trustedOrigins = (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins ?? [];
+            for (const entry of trustedOrigins) {
+                try {
+                    const entryOrigin = this.getComparableOrigin(new URL(entry));
+                    if (entryOrigin === targetOrigin) {
+                        return {
+                            serverId: server.id,
+                            matchedOrigin: entry,
+                        };
+                    }
+                } catch {
+                    // Ignore malformed entries
+                }
+            }
+        }
+
+        return undefined;
     };
 
     private isLocalOrPrivateHostname = async (

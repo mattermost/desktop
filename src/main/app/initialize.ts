@@ -335,18 +335,9 @@ async function initializeAfterAppReady() {
     const defaultSession = session.defaultSession;
     defaultSession.webRequest.onBeforeRequest(async (details, callback) => {
         try {
-            const shouldCancel = await LocalNetworkAccessManager.shouldCancelLocalNetworkRequest(details);
+            const evaluation = await LocalNetworkAccessManager.evaluateLocalNetworkRequest(details);
 
-            if (shouldCancel) {
-                const owningServerId = details.webContentsId ?
-                    WebContentsManager.getViewByWebContentsId(details.webContentsId)?.serverId :
-                    undefined;
-
-                if (LocalNetworkAccessManager.isTrustedEmbeddedOriginForServer(owningServerId, details.url)) {
-                    callback({});
-                    return;
-                }
-
+            if (evaluation.shouldCancel) {
                 log.warn('Blocked server content from accessing local or private network URL', {
                     resourceType: details.resourceType,
                     origin: parseURL(details.url)?.origin,
@@ -354,6 +345,15 @@ async function initializeAfterAppReady() {
                 });
                 callback({cancel: true});
                 return;
+            }
+
+            if (evaluation.allowedByTrustedOrigin) {
+                log.info('Allowed server content to access trusted local or private network URL', {
+                    serverId: evaluation.serverId,
+                    resourceType: details.resourceType,
+                    origin: evaluation.matchedOrigin ?? parseURL(details.url)?.origin,
+                    webContentsId: details.webContentsId,
+                });
             }
         } catch (error) {
             log.warn('Error while checking local network request policy', {error});

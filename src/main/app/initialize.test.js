@@ -415,7 +415,7 @@ describe('main/app/initialize', () => {
 
             it('cancels the request when the policy check rejects', async () => {
                 const handler = await getRegisteredHandler();
-                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'shouldCancelLocalNetworkRequest').mockRejectedValueOnce(new Error('boom'));
+                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'evaluateLocalNetworkRequest').mockRejectedValueOnce(new Error('boom'));
                 const callback = jest.fn();
 
                 await handler({url: 'http://127.0.0.1:7777/secret', webContentsId: SERVER_WEBCONTENTS_ID, resourceType: 'xhr'}, callback);
@@ -427,7 +427,7 @@ describe('main/app/initialize', () => {
 
             it('cancels the request when the policy check throws synchronously', async () => {
                 const handler = await getRegisteredHandler();
-                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'shouldCancelLocalNetworkRequest').mockImplementationOnce(() => {
+                const spy = jest.spyOn(jest.mocked(LocalNetworkAccessManager), 'evaluateLocalNetworkRequest').mockImplementationOnce(() => {
                     throw new Error('boom');
                 });
                 const callback = jest.fn();
