@@ -84,6 +84,7 @@ export class LocalNetworkAccessManager {
 
     evaluateLocalNetworkRequest = async (
         details: LocalNetworkRequestDetails,
+        owningServerId?: string,
         lookup: LookupFunction = defaultLookup,
     ): Promise<LocalNetworkRequestEvaluation> => {
         if (details.webContentsId && !this.isMonitored(details.webContentsId)) {
@@ -113,7 +114,8 @@ export class LocalNetworkAccessManager {
             return {shouldCancel: false};
         }
 
-        const trustedMatch = this.findTrustedEmbeddedOrigin(url, servers);
+        const owningServer = servers.find((server) => server.id === owningServerId);
+        const trustedMatch = owningServer ? this.findTrustedEmbeddedOrigin(url, [owningServer]) : undefined;
         if (trustedMatch) {
             return {
                 shouldCancel: false,

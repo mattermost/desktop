@@ -10,6 +10,7 @@ import installExtension, {REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS} from 'electron-
 import isDev from 'electron-is-dev';
 import Joi from 'joi';
 
+import CallsWidgetWindow from 'app/callsWidgetWindow';
 import MainWindow from 'app/mainWindow/mainWindow';
 import MenuManager from 'app/menus';
 import NavigationManager from 'app/navigationManager';
@@ -335,7 +336,21 @@ async function initializeAfterAppReady() {
     const defaultSession = session.defaultSession;
     defaultSession.webRequest.onBeforeRequest(async (details, callback) => {
         try {
-            const evaluation = await LocalNetworkAccessManager.evaluateLocalNetworkRequest(details);
+            let owningServerId: string | undefined;
+            const webContentsId = details.webContentsId;
+            if (webContentsId !== undefined) {
+                const isCallsWidget = typeof CallsWidgetWindow?.isCallsWidget === 'function' &&
+                    CallsWidgetWindow.isCallsWidget(webContentsId);
+                if (isCallsWidget) {
+                    const mainViewId = CallsWidgetWindow.mainViewId;
+                    if (mainViewId) {
+                        owningServerId = WebContentsManager.getView(mainViewId)?.serverId;
+                    }
+                } else {
+                    owningServerId = WebContentsManager.getViewByWebContentsId(webContentsId)?.serverId;
+                }
+            }
+            const evaluation = await LocalNetworkAccessManager.evaluateLocalNetworkRequest(details, owningServerId);
 
             if (evaluation.shouldCancel) {
                 log.warn('Blocked server content from accessing local or private network URL', {
