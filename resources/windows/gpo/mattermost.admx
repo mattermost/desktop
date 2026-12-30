@@ -48,5 +48,12 @@
 				<list id="TrustedEmbeddedMediaOrigins" key="Software\Policies\Mattermost\TrustedEmbeddedMediaOrigins" additive="true" explicitValue="true" />
 			</elements>
 		</policy>
+		<policy name="TrustedEmbeddedOrigins" class="Both" displayName="$(string.TrustedEmbeddedOrigins)" explainText="$(string.TrustedEmbeddedOriginsDescription)" presentation="$(presentation.TrustedEmbeddedOrigins)" key="Software\Policies\Mattermost">
+		        <parentCategory ref="mattermost" />
+		        <supportedOn ref="RequiresMattermost51" />
+		        <elements>
+		                <list id="TrustedEmbeddedOrigins" key="Software\Policies\Mattermost\TrustedEmbeddedOrigins" additive="true" explicitValue="true" />
+		        </elements>
+		</policy>
 	</policies>
 </policyDefinitions>

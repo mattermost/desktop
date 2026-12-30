@@ -883,6 +883,22 @@
     "defaultMessage": "Edit Server",
     "description": "Title of the same modal when editing an existing server's details."
   },
+  "renderer.components.newServerModal.trustedOriginInvalid": {
+    "defaultMessage": "Enter a valid http or https origin (e.g. https://docs.example.com).",
+    "description": "Validation error shown in the Edit Server modal when a user enters an invalid origin in the Trusted Embedded Origins field."
+  },
+  "renderer.components.newServerModal.trustedOriginPending": {
+    "defaultMessage": "Add or clear the pending trusted origin before saving.",
+    "description": "Warning shown in the Edit Server modal when trying to save while a typed trusted embedded origin has not been added or cleared."
+  },
+  "renderer.components.newServerModal.trustedOrigins.hide": {
+    "defaultMessage": "Hide Trusted Embedded Origins",
+    "description": "Button label in the Edit Server modal that collapses the Trusted Embedded Origins section."
+  },
+  "renderer.components.newServerModal.trustedOrigins.title": {
+    "defaultMessage": "Trusted Embedded Origins",
+    "description": "Button label and section title in the Edit Server modal that expands the Trusted Embedded Origins configuration."
+  },
   "renderer.components.newServerModal.validating": {
     "defaultMessage": "Validating…",
     "description": "Status text under the server URL field in the Add/Edit Server modal while the URL is being checked."
@@ -1498,5 +1514,9 @@
   "shortcuts.generic.shift": {
     "defaultMessage": "Shift",
     "description": "Name of the Shift key, shown as part of a keyboard shortcut in a tooltip, such as \"Ctrl + Shift + Tab\". Use the label printed on the key on keyboards in this language."
+  },
+  "renderer.components.newServerModal.trustedOrigins.warning": {
+    "defaultMessage": "Warning: Allowlisting an origin disables the local/private network shield for this server, including loopback and RFC1918 hosts. Because this bypass runs before resourceType checks, it also grants script, XHR, and WebSocket access to internal services. Only add origins you fully trust.",
+    "description": "Security warning shown in the expanded Trusted Embedded Origins section of the Add/Edit Server modal."
   }
 }

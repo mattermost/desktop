@@ -27,6 +27,33 @@ import type {RemoteInfo} from 'types/server';
 const log = new Logger('ServerManager');
 
 export class ServerManager extends EventEmitter {
+    isOriginTrustedForServer = (serverId: string | undefined, targetUrl: string): boolean => {
+        if (!serverId) {
+            return false;
+        }
+        const server = this.getServer(serverId);
+        const trustedOrigins = server?.trustedEmbeddedOrigins;
+        if (!Array.isArray(trustedOrigins) || trustedOrigins.length === 0) {
+            return false;
+        }
+        try {
+            const parsed = new URL(targetUrl);
+            if (parsed.protocol === 'ws:') {
+                parsed.protocol = 'http:';
+            } else if (parsed.protocol === 'wss:') {
+                parsed.protocol = 'https:';
+            }
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                return false;
+            }
+            if (!parsed.origin || parsed.origin === 'null') {
+                return false;
+            }
+            return trustedOrigins.includes(parsed.origin);
+        } catch {
+            return false;
+        }
+    };
     private servers: Map<string, MattermostServer>;
     private remoteInfo: Map<string, RemoteInfo>;
     private serverOrder: string[];
@@ -163,6 +190,9 @@ export class ServerManager extends EventEmitter {
 
         existingServer.name = server.name;
         existingServer.updateURL(server.url);
+        if (server.trustedEmbeddedOrigins !== undefined) {
+            existingServer.trustedEmbeddedOrigins = server.trustedEmbeddedOrigins;
+        }
         this.servers.set(serverId, existingServer);
 
         this.persistServers();
@@ -314,9 +344,13 @@ export class ServerManager extends EventEmitter {
         let initialServers: MattermostServer[] = [];
 
         // Add the unordered predefined servers first
-        const unorderedPredefinedServers = Config.predefinedServers.filter((server) =>
-            !Config.localServers.some((localServer) =>
-                localServer.isPredefined && parseURL(localServer.url)?.toString() === parseURL(server.url)?.toString()));
+        const unorderedPredefinedServers = Config.predefinedServers.filter((server) => {
+            if (!parseURL(server.url)) {
+                return false;
+            }
+            return !Config.localServers.some((localServer) =>
+                localServer.isPredefined && parseURL(localServer.url)?.toString() === parseURL(server.url)?.toString());
+        });
 
         // Then add the rest of the servers, sorted by order
         const restOfServers: ConfigServer[] = [];
@@ -333,16 +367,28 @@ export class ServerManager extends EventEmitter {
                 if (!predefinedServer) {
                     return undefined;
                 }
+
+                // Predefined servers take trustedEmbeddedOrigins only from build config or policy (Config.data),
+                // not from persisted config.json entries, so removing a policy reliably revokes trust.
+                const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
+                const trustedEmbeddedOrigins =
+                    (predefinedServer as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins ??
+                    policyOrigins;
+
                 return {
                     ...server,
                     name: predefinedServer.name,
+                    ...(trustedEmbeddedOrigins === undefined ? {} : {trustedEmbeddedOrigins}),
                 };
             }).filter((server): server is ConfigServer => server !== undefined),
         );
         restOfServers.sort((a, b) => a.order - b.order);
 
+        const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
         unorderedPredefinedServers.forEach((server) => {
-            initialServers.push(this.createServer(server, true));
+            const predefinedOrigins = (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins;
+            const effectiveServer = policyOrigins !== undefined || predefinedOrigins !== undefined ? {...server, trustedEmbeddedOrigins: predefinedOrigins ?? policyOrigins} : server;
+            initialServers.push(this.createServer(effectiveServer, true));
         });
         restOfServers.forEach((server) => {
             initialServers.push(this.createServer(server, server.isPredefined ?? false));
@@ -378,6 +424,7 @@ export class ServerManager extends EventEmitter {
                 url: srv.url.toString(),
                 isPredefined: srv.isPredefined,
                 order: this.serverOrder.indexOf(srv.id),
+                trustedEmbeddedOrigins: srv.trustedEmbeddedOrigins,
             }));
         Config.setServers(localServers, this.currentServerId ? this.getOrderedServers().findIndex((server) => server.id === this.currentServerId) : undefined);
     };

@@ -228,6 +228,7 @@ describe('common/Validator', () => {
                     name: 'server-1',
                     url: 'http://server-1.com',
                     order: 1,
+                    trustedEmbeddedOrigins: [],
                 },
             ],
             trayIconTheme: 'use_system',

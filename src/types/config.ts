@@ -4,6 +4,7 @@
 export type Server = {
     name: string;
     url: string;
+    trustedEmbeddedOrigins?: string[];
 }
 
 export type TrustedEmbeddedMediaOrigin = {
@@ -151,6 +152,7 @@ export type RegistryConfig = {
     enableServerManagement: boolean;
     enableUpdateNotifications: boolean;
     trustedEmbeddedMediaOrigins: TrustedEmbeddedMediaOrigin[];
+    trustedEmbeddedOrigins?: string[];
 }
 
 export type CombinedConfig = Omit<CurrentConfig, 'servers'> & Omit<BuildConfig, 'defaultServers'> & {

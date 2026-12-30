@@ -10,6 +10,7 @@ import installExtension, {REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS} from 'electron-
 import isDev from 'electron-is-dev';
 import Joi from 'joi';
 
+import CallsWidgetWindow from 'app/callsWidgetWindow';
 import MainWindow from 'app/mainWindow/mainWindow';
 import MenuManager from 'app/menus';
 import NavigationManager from 'app/navigationManager';
@@ -109,7 +110,7 @@ import {
 const log = new Logger('App.Initialize');
 
 /**
- * Main entry point for the application, ensures that everything initializes in the proper order
+- Main entry point for the application, ensures that everything initializes in the proper order
  */
 export async function initialize() {
     CriticalErrorHandler.init();
@@ -335,9 +336,23 @@ async function initializeAfterAppReady() {
     const defaultSession = session.defaultSession;
     defaultSession.webRequest.onBeforeRequest(async (details, callback) => {
         try {
-            const shouldCancel = await LocalNetworkAccessManager.shouldCancelLocalNetworkRequest(details);
+            let owningServerId: string | undefined;
+            const webContentsId = details.webContentsId;
+            if (webContentsId !== undefined) {
+                const isCallsWidget = typeof CallsWidgetWindow?.isCallsWidget === 'function' &&
+                    CallsWidgetWindow.isCallsWidget(webContentsId);
+                if (isCallsWidget) {
+                    const mainViewId = CallsWidgetWindow.mainViewId;
+                    if (mainViewId) {
+                        owningServerId = WebContentsManager.getView(mainViewId)?.serverId;
+                    }
+                } else {
+                    owningServerId = WebContentsManager.getViewByWebContentsId(webContentsId)?.serverId;
+                }
+            }
+            const evaluation = await LocalNetworkAccessManager.evaluateLocalNetworkRequest(details, owningServerId);
 
-            if (shouldCancel) {
+            if (evaluation.shouldCancel) {
                 log.warn('Blocked server content from accessing local or private network URL', {
                     resourceType: details.resourceType,
                     origin: parseURL(details.url)?.origin,
@@ -345,6 +360,15 @@ async function initializeAfterAppReady() {
                 });
                 callback({cancel: true});
                 return;
+            }
+
+            if (evaluation.allowedByTrustedOrigin) {
+                log.info('Allowed server content to access trusted local or private network URL', {
+                    serverId: evaluation.serverId,
+                    resourceType: details.resourceType,
+                    origin: evaluation.matchedOrigin ?? parseURL(details.url)?.origin,
+                    webContentsId: details.webContentsId,
+                });
             }
         } catch (error) {
             log.warn('Error while checking local network request policy', {error});
