@@ -367,10 +367,10 @@ export class ServerManager extends EventEmitter {
                 if (!predefinedServer) {
                     return undefined;
                 }
+                const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
                 const trustedEmbeddedOrigins =
                     (predefinedServer as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins ??
-                    (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins ??
-                    (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins;
+                    policyOrigins;
 
                 return {
                     ...server,
@@ -381,8 +381,11 @@ export class ServerManager extends EventEmitter {
         );
         restOfServers.sort((a, b) => a.order - b.order);
 
+        const policyOrigins = (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins;
         unorderedPredefinedServers.forEach((server) => {
-            initialServers.push(this.createServer(server, true));
+            const predefinedOrigins = (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins;
+            const effectiveServer = policyOrigins !== undefined || predefinedOrigins !== undefined ? {...server, trustedEmbeddedOrigins: policyOrigins ?? predefinedOrigins} : server;
+            initialServers.push(this.createServer(effectiveServer, true));
         });
         restOfServers.forEach((server) => {
             initialServers.push(this.createServer(server, server.isPredefined ?? false));

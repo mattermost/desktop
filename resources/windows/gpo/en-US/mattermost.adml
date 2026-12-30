@@ -19,6 +19,8 @@ If this policy is disabled, the Server Management section is hidden in the app s
 			<string id="DefaultServerListDescription">If this policy is enabled, you can define one or more Mattermost servers that will be pre-configured for users when they launch the app. "Value name" represents the name of the corresponding server tab and "Value" is the URL of the Mattermost server.</string>
 			<string id="TrustedEmbeddedMediaOrigins">TrustedEmbeddedMediaOrigins</string>
 			<string id="TrustedEmbeddedMediaOriginsDescription">If this policy is enabled, you can define one or more embedded origins that may reuse media permissions granted to a Mattermost server origin. "Value name" must be unique and "Value" must be a JSON object with serverOrigin and embeddedOrigin string properties, for example {"serverOrigin":"https://chat.example.com","embeddedOrigin":"https://meet.example.com"}.</string>
+			<string id="TrustedEmbeddedOrigins">TrustedEmbeddedOrigins</string>
+			<string id="TrustedEmbeddedOriginsDescription">If this policy is enabled, you can define one or more origins (for example https://docs.example.com) that may bypass local and private network restrictions for configured servers.</string>
 		</stringTable>
 		<presentationTable>
 			<presentation id="DefaultServerList">
@@ -26,6 +28,9 @@ If this policy is disabled, the Server Management section is hidden in the app s
 			</presentation>
 			<presentation id="TrustedEmbeddedMediaOrigins">
 				<listBox refId="TrustedEmbeddedMediaOrigins">List of trusted embedded media origins:</listBox>
+			</presentation>
+			<presentation id="TrustedEmbeddedOrigins">
+			        <listBox refId="TrustedEmbeddedOrigins">List of trusted embedded origins:</listBox>
 			</presentation>
 		</presentationTable>
 	</resources>
