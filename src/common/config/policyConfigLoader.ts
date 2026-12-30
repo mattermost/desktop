@@ -21,6 +21,7 @@ export class PolicyConfigLoader {
             enableServerManagement: this.getSingleBooleanValue('EnableServerManagement'),
             enableUpdateNotifications: this.getSingleBooleanValue('EnableAutoUpdater'),
             trustedEmbeddedMediaOrigins: this.getTrustedEmbeddedMediaOrigins(),
+            trustedEmbeddedOrigins: this.getTrustedEmbeddedOrigins(),
         };
     };
 
@@ -49,6 +50,32 @@ export class PolicyConfigLoader {
         default:
             return [];
         }
+    };
+
+    private getTrustedEmbeddedOrigins = (): string[] => {
+        switch (process.platform) {
+        case 'win32':
+            return this.getWindowsTrustedEmbeddedOrigins();
+        case 'darwin':
+            return this.getMacOSTrustedEmbeddedOrigins();
+        default:
+            return [];
+        }
+    };
+
+    private getWindowsTrustedEmbeddedOrigins = (): string[] => {
+        const results = this.getWindowsValues('TrustedEmbeddedOrigins');
+        return results.
+            map((item) => item.data).
+            filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+    };
+
+    private getMacOSTrustedEmbeddedOrigins = (): string[] => {
+        const results = this.getMacOSValue('TrustedEmbeddedOrigins');
+        if (!Array.isArray(results)) {
+            return [];
+        }
+        return results.filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
     };
 
     private getTrustedEmbeddedMediaOrigins = (): TrustedEmbeddedMediaOrigin[] => {

@@ -368,11 +368,15 @@ export class ServerManager extends EventEmitter {
                 if (!predefinedServer) {
                     return undefined;
                 }
-                const trustedEmbeddedOrigins = predefinedServer.trustedEmbeddedOrigins ?? server.trustedEmbeddedOrigins;
+                const trustedEmbeddedOrigins =
+                    (predefinedServer as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins ??
+                    (Config.data as {trustedEmbeddedOrigins?: string[]} | undefined)?.trustedEmbeddedOrigins ??
+                    (server as {trustedEmbeddedOrigins?: string[]}).trustedEmbeddedOrigins;
+
                 return {
                     ...server,
                     name: predefinedServer.name,
-                    ...(trustedEmbeddedOrigins === undefined ? {} : {trustedEmbeddedOrigins}),
+                    ...(trustedEmbeddedOrigins !== undefined ? {trustedEmbeddedOrigins} : {}),
                 };
             }).filter((server): server is ConfigServer => server !== undefined),
         );
